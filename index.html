@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPE &amp; Percentuali — Strumento + Biblioteca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15161A;
+  --panel:#1D1F24;
+  --panel-alt:#24262C;
+  --line:#33353B;
+  --chalk:#ECE8DF;
+  --chalk-dim:#9C9C98;
+  --brass:#C9A24B;
+  --brass-dim:#786332;
+  --steel:#5D8CA6;
+  --steel-dim:#38505C;
+  --rust:#B06A4C;
+  --rust-dim:#5C3D2E;
+  --moss:#7C9A5B;
+  --moss-dim:#465634;
+  --radius:10px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--chalk);font-family:'Inter',sans-serif;}
+body{padding-bottom:60px;}
+h1,h2,h3,.display{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:0.02em;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+/* ---- App bar ---- */
+.appbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#15161A 80%,rgba(21,22,26,0));padding:18px 16px 10px;}
+.appbar-title{display:flex;align-items:baseline;gap:10px;}
+.appbar-title h1{font-size:22px;margin:0;color:var(--chalk);font-weight:700;}
+.appbar-title span{color:var(--brass);font-size:12px;letter-spacing:0.15em;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;}
+.appbar-sub{color:var(--chalk-dim);font-size:12.5px;margin-top:4px;}
+
+/* plate stack week progress */
+.plates{display:flex;gap:5px;padding:14px 16px 4px;}
+.plate{flex:1;height:14px;border-radius:4px;background:var(--panel-alt);border:1px solid var(--line);position:relative;cursor:pointer;transition:transform .15s ease;}
+.plate:hover{transform:translateY(-2px);}
+.plate.active{border-color:var(--brass);box-shadow:0 0 0 1px rgba(201,162,75,.55);}
+.plate-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--brass);opacity:.5;}
+.plate.full .plate-fill{opacity:.9;}
+.plate::after{content:attr(data-w);position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;}
+.plate.active::after{color:var(--brass);}
+
+/* ---- tabs ---- */
+.tabbar{display:flex;gap:8px;padding:16px 16px 6px;position:sticky;top:0;background:var(--bg);z-index:15;}
+.tabbar button{flex:1;padding:13px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
+.tabbar button.active{background:var(--brass);color:#1a1508;border-color:var(--brass);}
+
+.subtabbar{display:flex;gap:8px;padding:16px 16px 10px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);z-index:15;}
+.subtabbar button{flex:1;min-width:130px;padding:13px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);font-size:14px;font-weight:600;font-family:'Oswald',sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
+.subtabbar button.active{background:var(--steel);color:#0c1b22;border-color:var(--steel);}
+.subtabbar button.subtab-back{flex:0 0 auto;padding:13px 14px;background:transparent;color:var(--chalk-dim);border-color:var(--line);}
+
+/* ---- day chip nav ---- */
+.week-block{padding:0 16px 4px;}
+.week-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);letter-spacing:.1em;margin:14px 0 6px;text-transform:uppercase;}
+.chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;}
+.chip{flex:0 0 auto;min-width:44px;height:44px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);cursor:pointer;position:relative;}
+.chip small{font-size:8px;font-weight:500;letter-spacing:.05em;margin-top:1px;opacity:.85;}
+.chip.strength{border-color:var(--brass-dim);}
+.chip.emom{border-color:var(--steel-dim);}
+.chip.rest,.chip.test{border-color:var(--rust-dim);min-width:64px;}
+.chip.selected.strength{background:var(--brass);color:#1a1508;border-color:var(--brass);}
+.chip.selected.emom{background:var(--steel);color:#0c1b22;border-color:var(--steel);}
+.chip.selected.rest,.chip.selected.test{background:var(--rust);color:#241209;border-color:var(--rust);}
+
+/* upper body: week dropdown + session chips */
+.upper-nav{display:flex;align-items:center;gap:10px;padding:14px 16px 4px;flex-wrap:wrap;}
+.upper-week-select{position:relative;flex:0 0 auto;}
+.upper-week-select select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background:var(--panel);color:var(--chalk);border:1px solid var(--brass-dim);border-radius:10px;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:12px 36px 12px 14px;cursor:pointer;min-width:170px;line-height:1;}
+.upper-week-select select:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 1px rgba(201,162,75,.35);}
+.upper-week-select select option{background:var(--panel);color:var(--chalk);text-transform:none;}
+.upper-week-select .chev{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--brass);display:flex;}
+.upper-week-select .chev svg{width:16px;height:16px;display:block;}
+.upper-sess-chips{display:flex;gap:6px;flex:1 1 auto;flex-wrap:wrap;}
+.upper-sess-chips .chip{appearance:none;-webkit-appearance:none;padding:0 14px;font-family:'IBM Plex Mono',monospace;line-height:1;}
+.inner-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.inner-tabs button{flex:1;padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
+.inner-tabs button.active{background:var(--steel);color:#0c1b22;border-color:var(--steel);}
+.home-btn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--chalk);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+.home-btn svg{width:20px;height:20px;}
+.catbar{padding:10px 16px 0;}
+.search-row{display:flex;align-items:center;gap:10px;margin:10px 0;}
+.search-row label{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);}
+.search-row input{width:110px;padding:10px 12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:9px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:16px;}
+.rpe-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;}
+.field{margin:10px 0;}
+.field>label{display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:6px;}
+.rl-muted{color:var(--chalk-dim);font-family:'Inter',sans-serif;font-size:12px;}
+.res-rpe .rr-big small{font-size:14px;font-weight:600;}
+.rm-tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.rm-tile{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 9px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--chalk);}
+.rm-tile b{color:var(--brass);}
+.rm-tile.now{border-color:var(--brass);background:rgba(201,162,75,.12);}
+.rm2-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rm2-mini{width:56px;padding:9px 8px;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:15px;text-align:center;}
+.rm2-kg{width:96px;padding:9px 10px;background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:15px;}
+.rm2-x{color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.04em;}
+.seg{display:flex;gap:6px;background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:4px;margin:10px 0;}
+.seg-btn{flex:1;padding:9px 6px;border:none;border-radius:7px;background:transparent;color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
+.seg-btn.on{background:var(--brass);color:#1a1205;}
+.res-onerm{font-family:'Oswald',sans-serif;font-size:24px;color:var(--brass);margin:12px 0 2px;}
+.res-onerm b{color:var(--brass);}
+.rm-title{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk);margin:14px 0 8px;}
+.rm-title span{font-family:'Inter',sans-serif;font-size:11px;letter-spacing:0;text-transform:none;color:var(--chalk-dim);}
+.calc-note{font-size:12.5px;line-height:1.55;color:var(--chalk-dim);margin-top:12px;border-left:2px solid var(--line);padding-left:10px;}
+.calc-note b{color:var(--chalk);}
+.rpe-chip{width:40px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel-alt);color:var(--chalk);font-family:'Oswald',sans-serif;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.rpe-chip.on{color:#0c1b22;font-weight:700;border-color:transparent;}
+.res-card{display:flex;gap:12px;align-items:stretch;background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px;}
+.res-rpe{flex:0 0 84px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0c1220;font-family:'Oswald',sans-serif;font-weight:700;}
+.res-rpe .rr-big{font-size:30px;line-height:1;}
+.res-rpe .rr-lab{font-size:10px;letter-spacing:.1em;opacity:.85;margin-top:2px;}
+.res-body{flex:1;min-width:0;}
+.res-pct{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);margin-bottom:6px;}
+.res-line{font-size:13px;line-height:1.5;color:var(--chalk);}
+.res-load{font-family:'Oswald',sans-serif;font-size:20px;color:var(--brass);margin:2px 0 7px;}
+.res-load .rl-note{font-family:'Inter',sans-serif;font-size:11px;color:var(--chalk-dim);}
+.res-line b{color:var(--chalk);}
+.res-hint{font-size:12.5px;color:var(--chalk-dim);margin-top:12px;}
+.biblio-btn{display:block;width:100%;margin-top:16px;padding:14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--brass);font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;}
+.biblio-btn:hover{border-color:var(--brass);}
+.expl-card h3{margin:0 0 8px;font-size:17px;color:var(--chalk);}
+.expl-card p{font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0 0 8px;}
+.expl-card .rpe-key{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.expl-card .rpe-key span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:5px 8px;border-radius:6px;background:var(--panel-alt);border:1px solid var(--line);color:var(--chalk);}
+
+/* ---- content card ---- */
+.content{padding:18px 16px 40px;max-width:760px;margin:0 auto;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;}
+.card-head h2{font-size:20px;margin:0;color:var(--chalk);}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 8px;border-radius:6px;white-space:nowrap;letter-spacing:.05em;text-transform:uppercase;}
+.badge.strength{background:rgba(201,162,75,.15);color:var(--brass);}
+.badge.emom{background:rgba(93,140,166,.15);color:var(--steel);}
+.badge.rest{background:rgba(176,106,76,.15);color:var(--rust);}
+.badge.test{background:rgba(176,106,76,.2);color:var(--rust);}
+.meta-row{display:flex;gap:14px;flex-wrap:wrap;color:var(--chalk-dim);font-size:12.5px;margin-bottom:14px;}
+.meta-row b{color:var(--chalk);font-weight:600;}
+.compare-note{font-size:12px;color:var(--brass);margin:10px 0 12px;font-style:italic;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);padding:6px 8px;border-bottom:1px solid var(--line);}
+td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+.ex-name{color:var(--chalk);font-weight:600;}
+.ex-sets{font-family:'IBM Plex Mono',monospace;color:var(--brass);white-space:nowrap;}
+.ex-cue{color:var(--chalk-dim);}
+.ex-cue:empty::before{content:"—";color:var(--chalk-dim);}
+
+.section-label{display:flex;align-items:center;gap:8px;margin:22px 0 10px;}
+.section-label .line{flex:1;height:1px;background:var(--line);}
+.section-label span{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);}
+
+.addin-block{background:var(--panel-alt);border:1px solid var(--line);border-left:3px solid var(--steel);border-radius:8px;padding:12px 14px;margin-bottom:10px;}
+.addin-block.core{border-left-color:var(--brass);}
+.addin-title{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--chalk);margin-bottom:2px;}
+.addin-meta{font-size:11.5px;color:var(--chalk-dim);margin-bottom:8px;font-family:'IBM Plex Mono',monospace;}
+.or-divider{text-align:center;color:var(--chalk-dim);font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.1em;margin:8px 0;text-transform:uppercase;}
+
+.log-table input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);color:var(--chalk);font-family:'Inter',sans-serif;font-size:12.5px;padding:4px 2px;}
+.log-table input::placeholder{color:#5c5d61;}
+.log-table th{font-size:10px;}
+
+.lib-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;}
+.lib-card h3{margin:0 0 2px;font-size:17px;color:var(--chalk);}
+.lib-meta{font-size:11.5px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;margin-bottom:10px;}
+.gap-note{font-size:12px;color:var(--rust);background:rgba(176,106,76,.1);border:1px solid var(--rust-dim);border-radius:8px;padding:10px 12px;margin:0 0 16px;}
+
+.empty-hint{color:var(--chalk-dim);font-size:13px;text-align:center;padding:40px 10px;}
+
+/* ---- frequency filter ---- */
+.freq-filter-wrap{padding:2px 16px 10px;}
+.freq-filter-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:8px;}
+.freq-filter{display:flex;gap:6px;}
+.freq-filter button{flex:1;padding:9px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;cursor:pointer;}
+.freq-filter button.active{background:var(--steel);border-color:var(--steel);color:#0c1b22;}
+.freq-info{margin-top:10px;font-size:12px;color:var(--chalk-dim);background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:9px 12px;line-height:1.5;}
+.freq-info b{color:var(--brass);}
+
+/* ---- category bar ---- */
+/* ---- home button (small) ---- */
+.catbar{padding:2px 16px 4px;}
+.home-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);cursor:pointer;padding:0;}
+.home-btn:hover{border-color:var(--brass);color:var(--brass);}
+.home-btn svg{width:16px;height:16px;}
+
+/* ---- source attribution ---- */
+.source-tag{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin-bottom:10px;}
+.source-tag a{color:var(--steel);text-decoration:none;}
+.level-tag{font-family:'IBM Plex Mono',monospace;font-size:9.5px;padding:2px 6px;border-radius:5px;background:rgba(93,140,166,.15);color:var(--steel);margin-left:6px;}
+.mistake-block{margin-top:10px;padding:9px 12px;background:rgba(176,106,76,.1);border:1px solid var(--rust-dim);border-radius:8px;font-size:12.5px;color:var(--chalk-dim);}
+.mistake-block b{color:var(--rust);}
+.variant-label{font-family:'Oswald',sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--brass);margin:12px 0 4px;}
+.session-block{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px;}
+.session-block:first-child{border-top:none;margin-top:0;padding-top:0;}
+.session-note{font-size:12px;color:var(--chalk-dim);margin-top:6px;font-style:italic;}
+.video-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.video-link{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:11.5px;color:var(--steel);background:rgba(93,140,166,.1);border:1px solid var(--steel-dim);border-radius:7px;padding:5px 9px;text-decoration:none;}
+.video-link:hover{background:rgba(93,140,166,.2);}
+.video-link svg{width:11px;height:11px;flex:none;}
+.ex-vids{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.ex-vids .video-link{font-size:11px;padding:3px 8px;color:var(--brass);background:rgba(201,162,75,.1);border-color:var(--brass-dim);}
+.ex-vids .video-link:hover{background:rgba(201,162,75,.2);}
+.ex-vids .video-link svg{width:10px;height:10px;}
+.action-btn{padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);color:var(--chalk);font-family:'Oswald',sans-serif;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
+.action-btn:hover{border-color:var(--brass);color:var(--brass);}
+.action-btn.primary{background:var(--brass);color:#1a1508;border-color:var(--brass);}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.exercise-glossary{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.exercise-glossary span{font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--panel-alt);border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--chalk-dim);}
+.workout-num{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;background:var(--brass);color:#1a1508;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;border-radius:5px;margin-right:8px;}
+.mini-wod{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5;}
+.mini-wod:last-child{border-bottom:none;}
+.mini-wod .wtitle{color:var(--chalk);font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:3px;}
+.mini-wod .wbody{color:var(--chalk-dim);white-space:pre-line;}
+.luke-photos{display:flex;gap:8px;margin:10px 0 12px;}
+.luke-photo{width:120px;text-align:center;flex:none;}
+.luke-photo img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;object-fit:cover;aspect-ratio:3/4;}
+.luke-photo .cap{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--chalk-dim);margin-top:5px;}
+
+/* ---- accordion (Luke Knapp exercise details) ---- */
+.accordion{border:1px solid var(--line);border-radius:9px;margin-top:10px;overflow:hidden;}
+.accordion-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--panel-alt);border:none;color:var(--chalk);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;text-align:left;}
+.accordion-toggle .chev{transition:transform .18s ease;color:var(--chalk-dim);flex:none;}
+.accordion-toggle .chev svg{width:14px;height:14px;display:block;}
+.accordion.open .accordion-toggle .chev{transform:rotate(180deg);}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .2s ease;}
+.accordion.open .accordion-body{max-height:2000px;}
+.accordion-body-inner{padding:14px;}
+
+/* ---- home ---- */
+.home-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:11px;cursor:pointer;transition:border-color .15s ease, transform .15s ease;}
+.home-card:hover{border-color:var(--brass);transform:translateY(-2px);}
+.home-card-kicker{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:5px;}
+.home-card h2{font-size:19px;margin:0 0 5px;color:var(--chalk);}
+.home-card p{font-size:12.5px;line-height:1.5;color:var(--chalk-dim);margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.home-card-cta{font-family:'Oswald',sans-serif;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--brass);}
+#homeCoreCard .home-card-kicker{color:var(--brass);}
+#homeCoreCard .home-card-cta{color:var(--steel);}
+#homeCoreCard:hover{border-color:var(--steel);}
+#homeUpperCard .home-card-kicker{color:var(--rust);}
+#homeUpperCard .home-card-cta{color:var(--rust);}
+#homeUpperCard:hover{border-color:var(--rust);}
+.upper-note{font-size:12px;color:var(--chalk-dim);background:var(--panel-alt);border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:8px;padding:11px 13px;line-height:1.55;margin:16px 16px 2px;}
+.upper-note b{color:var(--rust);}
+.upper-note.moss{border-left-color:var(--moss);}
+.upper-note.moss b{color:var(--moss);}
+.guide-link-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--moss-dim);background:transparent;color:var(--moss);font-family:'Oswald',sans-serif;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
+.guide-link-btn:hover{background:rgba(124,154,91,.12);}
+.onguide-hero{background:var(--panel-alt);border:1px solid var(--line);border-left:3px solid var(--moss);border-radius:10px;padding:16px 18px;margin-bottom:14px;}
+.onguide-hero h2{margin:0 0 6px;font-size:20px;color:var(--chalk);}
+.onguide-hero p{margin:0;font-size:13px;line-height:1.55;color:var(--chalk-dim);}
+.guide-step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+.guide-step:last-child{border-bottom:none;}
+.guide-step .gs-num{flex:0 0 26px;height:26px;border-radius:6px;background:rgba(124,154,91,.15);color:var(--moss);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;}
+.guide-step .gs-body{font-size:13px;line-height:1.55;color:var(--chalk);}
+.guide-step .gs-body b{color:var(--moss);}
+.guide-pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px;}
+.guide-pill{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:6px 10px;border-radius:7px;background:var(--panel-alt);border:1px solid var(--line);color:var(--chalk);}
+.guide-pill b{color:var(--moss);}
+.guide-warn{background:rgba(176,106,76,.12);border:1px solid var(--rust-dim);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.5;color:var(--chalk);margin-top:6px;}
+.guide-warn b{color:var(--rust);}
+.badge.upper{background:rgba(176,106,76,.15);color:var(--rust);}
+.home-section{display:flex;align-items:center;gap:10px;margin:6px 2px 14px;}
+.home-section + .home-card{margin-top:0;}
+.home-section.reference{margin-top:30px;}
+.home-section .hs-title{font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;}
+.home-section.programs .hs-title{color:var(--brass);}
+.home-section.reference .hs-title{color:var(--steel);}
+.home-section .hs-count{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:var(--chalk-dim);white-space:nowrap;}
+.home-section .line{flex:1;height:1px;background:var(--line);}
+
+/* ---- core library home ---- */
+.random-picker-card{background:linear-gradient(135deg,var(--panel) 0%,var(--panel-alt) 100%);border:1px solid var(--brass-dim);border-radius:14px;padding:22px 20px;margin-bottom:18px;}
+.random-picker-card h2{font-size:21px;margin:0 0 8px;color:var(--chalk);}
+.random-picker-card p{font-size:13px;line-height:1.55;color:var(--chalk-dim);margin:0 0 14px;}
+.random-picker-card .home-card-kicker{color:var(--brass);}
+#corePoolResult{margin-top:14px;}
+#corePoolResult .lib-card{margin-bottom:0;}
+#corePoolResult .action-row{margin-top:12px;}
+
+.core-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:520px){.core-grid{grid-template-columns:1fr;}}
+.mini-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:border-color .15s ease, transform .15s ease;}
+.mini-card:hover{border-color:var(--steel);transform:translateY(-2px);}
+.mini-card .home-card-kicker{margin-bottom:6px;font-size:9.5px;}
+.mini-card h3{font-size:16px;margin:0 0 6px;color:var(--chalk);}
+.mini-card p{font-size:12px;line-height:1.5;color:var(--chalk-dim);margin:0;}
+
+/* ---- guide ---- */
+.guide-card p{font-size:14px;line-height:1.6;color:var(--chalk);margin:0 0 12px;}
+.guide-card ul{margin:0 0 14px;padding-left:18px;}
+.guide-card li{font-size:13.5px;line-height:1.55;color:var(--chalk);margin-bottom:6px;}
+.guide-card li b{color:var(--brass);}
+.guide-card h3{font-size:16px;margin:0 0 10px;color:var(--chalk);}
+.guide-card .kicker{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-bottom:6px;}
+.guide-quote{border-left:3px solid var(--brass);padding-left:12px;color:var(--chalk-dim);font-size:13px;font-style:italic;margin:14px 0;}
+::-webkit-scrollbar{height:6px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+/* ============ PHONE (≤600px) ============ */
+@media (max-width:600px){
+  /* Turn exercise/reference tables into stacked blocks (log table stays a table) */
+  table:not(.log-table),
+  table:not(.log-table) tbody{display:block;width:100%;}
+  table:not(.log-table) thead{display:none;}
+  table:not(.log-table) tr{display:block;}
+  table:not(.log-table) td{display:block;border-bottom:none;padding:2px 0;}
+
+  /* rows that represent an exercise become a card */
+  table:not(.log-table) tr:has(td.ex-name){
+    border:1px solid var(--line);border-radius:9px;background:var(--panel-alt);
+    padding:11px 13px;margin-bottom:8px;
+  }
+  table:not(.log-table) tr:has(td.ex-name) td.ex-name{font-size:14px;font-weight:600;margin-bottom:5px;line-height:1.3;}
+  table:not(.log-table) tr:has(td.ex-name) td.ex-sets{
+    display:inline-block;white-space:normal;font-size:12px;
+    background:rgba(201,162,75,.13);color:var(--brass);padding:2px 8px;border-radius:5px;margin-bottom:6px;
+  }
+  table:not(.log-table) tr:has(td.ex-name) td.ex-cue{font-size:12.5px;line-height:1.5;}
+  table:not(.log-table) tr:has(td.ex-name) td.ex-cue:empty{display:none;}
+  table:not(.log-table) tr:has(td.ex-name) td.ex-cue:empty::before{content:none;}
+
+  /* single-column list tables (activation, coaching notes) read as a simple list */
+  table:not(.log-table) tr:not(:has(td.ex-name)) td{padding:5px 0;border-bottom:1px solid var(--line);}
+  table:not(.log-table) tr:not(:has(td.ex-name)):last-child td{border-bottom:none;}
+
+  /* compact the log table so 4 fields fit */
+  .log-table th{font-size:9px;padding:5px 3px;letter-spacing:.01em;}
+  .log-table td{padding:5px 3px;}
+  .log-table input{font-size:12px;padding:4px 1px;}
+
+  /* tighten containers and prevent horizontal overflow */
+  .card{padding:15px 14px;}
+  .addin-block{padding:11px 11px;}
+  .content{padding:16px 13px 40px;}
+  .appbar{padding:16px 14px 10px;}
+  .appbar-title h1{font-size:20px;}
+  .plates,.week-block,.freq-filter-wrap,.catbar,.tabbar,.subtabbar{padding-left:13px;padding-right:13px;}
+  .home-card{padding:18px 16px;}
+  .home-card h2{font-size:21px;}
+  .home-card p{font-size:13px;}
+  .card-head h2{font-size:18px;}
+  .luke-photos{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;}
+  .luke-photo{width:104px;}
+  .exercise-glossary{gap:5px;}
+}
+@media (max-width:380px){
+  .chip{min-width:40px;height:40px;}
+  .log-table th{font-size:8.5px;}
+  .home-section .hs-count{display:none;}
+}
+
+/* log / completion / resume */
+.log-wrap{display:flex;flex-direction:column;gap:8px;}
+.log-row{background:var(--panel-alt);border:1px solid var(--line);border-radius:9px;padding:10px 12px;}
+.log-ex{font-size:13px;color:var(--chalk);font-weight:600;margin-bottom:8px;line-height:1.3;}
+.log-fields{display:flex;gap:8px;flex-wrap:wrap;}
+.log-fields input{background:var(--bg);border:1px solid var(--line);border-radius:7px;color:var(--chalk);font-family:'Inter',system-ui,sans-serif;font-size:13px;padding:8px 9px;min-width:0;}
+.log-fields input:focus{outline:none;border-color:var(--brass);}
+.log-w{flex:1 1 90px;} .log-r{flex:0 0 66px;} .log-n{flex:1 1 100%;}
+.log-fields input::placeholder{color:#5c5d61;}
+.log-hint{font-size:11px;color:var(--brass);margin-top:7px;font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;}
+.log-hint:empty{display:none;}
+.complete-btn{width:100%;margin-top:18px;padding:14px;border-radius:12px;cursor:pointer;font-family:'Oswald',sans-serif;font-size:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--brass);color:#1a1508;border:1px solid var(--brass);transition:background .15s,color .15s;}
+.complete-btn.done{background:transparent;color:var(--brass);}
+.complete-btn:active{transform:scale(.99);}
+.done-chip{margin-top:12px;padding:8px 14px;border-radius:8px;cursor:pointer;font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:transparent;border:1px solid var(--brass-dim);color:var(--brass);}
+.done-chip.done{background:var(--brass);color:#1a1508;border-color:var(--brass);}
+.done-chip:active{transform:scale(.98);}
+#homeResume:empty{display:none;}
+.resume-card{background:linear-gradient(135deg,var(--panel),var(--panel-alt));border:1px solid var(--brass-dim);border-radius:14px;padding:15px 18px;margin-bottom:18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:border-color .15s;}
+.resume-card:hover{border-color:var(--brass);}
+.resume-card .rk{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);}
+.resume-card .rt{font-family:'Oswald',sans-serif;font-size:17px;text-transform:uppercase;color:var(--chalk);margin-top:4px;letter-spacing:.02em;}
+.resume-card .rcta{font-family:'Oswald',sans-serif;color:var(--brass);font-size:22px;flex:none;}
+.store-warn{font-size:12px;line-height:1.5;color:var(--chalk-dim);background:var(--panel-alt);border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:8px;padding:11px 13px;margin-bottom:16px;}
+.wod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;}
+.wod-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.wod-card.hl{border-color:var(--brass);background:linear-gradient(135deg,var(--panel),var(--panel-alt));}
+.wod-fmt{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:4px;}
+.wod-card h3{margin:0 0 8px;font-family:'Oswald',sans-serif;font-size:17px;text-transform:uppercase;letter-spacing:.02em;color:var(--chalk);}
+.wod-lines{margin:0;padding-left:18px;}
+.wod-lines li{font-size:13.5px;line-height:1.6;color:var(--chalk);margin-bottom:2px;}
+.filt-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.filt-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);margin-right:2px;}
+.filt-chip{appearance:none;-webkit-appearance:none;background:var(--panel);border:1px solid var(--line);color:var(--chalk-dim);border-radius:99px;font-family:'Inter',system-ui,sans-serif;font-size:12.5px;padding:6px 12px;cursor:pointer;transition:background .12s,border-color .12s,color .12s;}
+.filt-chip.on{background:var(--brass);border-color:var(--brass);color:#1a1508;font-weight:600;}
+.cal-open{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:border-color .15s;}
+.home-top-row{display:flex;gap:12px;align-items:stretch;margin-bottom:18px;flex-wrap:wrap;}
+.home-top-row>#homeResume{flex:1 1 44%;min-width:150px;display:flex;}
+.home-top-row>#homeResume:empty{display:none;}
+.home-top-row>#homeCalBtn{flex:1 1 44%;min-width:150px;margin-bottom:0;height:auto;}
+.home-top-row #homeResume .resume-card{flex:1;margin-bottom:0;}
+.home-top-row .rt{font-size:15px;}
+.cal-open:hover{border-color:var(--steel);}
+.cal-open .rk{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);}
+.cal-open .rt{font-family:'Oswald',sans-serif;font-size:17px;text-transform:uppercase;color:var(--chalk);margin-top:4px;letter-spacing:.02em;}
+.cal-open .rcta{font-size:22px;flex:none;}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.cal-month{font-family:'Oswald',sans-serif;font-size:20px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--chalk);}
+.cal-nav{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--brass);font-size:22px;line-height:1;cursor:pointer;}
+.cal-nav:hover{border-color:var(--brass);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.cal-dow{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);padding-bottom:4px;}
+.cal-cell{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--chalk);cursor:pointer;}
+.cal-cell.empty{border:none;background:none;cursor:default;}
+.cal-cell.has{border-color:var(--brass-dim);}
+.cal-cell.today{box-shadow:inset 0 0 0 1px var(--steel);}
+.cal-cell.sel{background:var(--brass);color:#1a1508;border-color:var(--brass);font-weight:600;}
+.cal-dot{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--brass);}
+.cal-cell.sel .cal-dot{background:#1a1508;}
+.cal-daylist{margin-top:18px;}
+.cal-daytitle{font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:.04em;color:var(--chalk);margin-bottom:10px;}
+.cal-act{font-size:13.5px;color:var(--chalk);background:var(--panel-alt);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:8px;padding:10px 12px;margin-bottom:7px;}
+.cal-empty{font-size:13px;color:var(--chalk-dim);font-style:italic;}
+.ex-weight{margin-top:8px;}
+.ex-weight select{appearance:none;-webkit-appearance:none;-moz-appearance:none;background:var(--bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9a24b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 9px center;border:1px solid var(--brass-dim);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:12.5px;padding:6px 28px 6px 10px;cursor:pointer;}
+.ex-weight select:focus{outline:none;border-color:var(--brass);}
+.ex-weight select option{background:var(--panel);color:var(--chalk);}
+.time-field{margin-top:16px;background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+.time-field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:8px;}
+.time-input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'Inter',system-ui,sans-serif;font-size:14px;padding:10px 11px;}
+.time-input:focus{outline:none;border-color:var(--brass);}
+.time-input::placeholder{color:#5c5d61;}
+.time-inline{background:var(--bg);border:1px solid var(--brass-dim);border-radius:6px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:13px;padding:4px 9px;width:130px;max-width:100%;}
+.time-inline:focus{outline:none;border-color:var(--brass);}
+.time-inline::placeholder{color:#5c5d61;}
+@media (max-width:600px){
+  table.test-table tr:has(td.ex-name) td.ex-sets{display:block;background:none;color:var(--brass);padding:0;margin:6px 0;border-radius:0;white-space:normal;}
+}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);background:var(--panel-alt);color:var(--chalk);border:1px solid var(--brass-dim);border-radius:10px;padding:11px 18px;font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.03em;box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;z-index:200;transition:opacity .2s,transform .2s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* home stats */
+.stats-card{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--panel),var(--panel-alt));border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;}
+.stats-card .stat{flex:1;text-align:center;}
+.stats-card .stat-num{font-family:'Oswald',sans-serif;font-size:30px;font-weight:700;color:var(--brass);line-height:1;}
+.stats-card .stat-lab{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-top:6px;}
+.stats-card .stat-div{width:1px;align-self:stretch;background:var(--line);}
+.stats-hint{font-size:12.5px;color:var(--chalk-dim);text-align:center;margin:-4px 0 16px;}
+/* program progress on cards */
+.card-prog{display:flex;align-items:center;gap:10px;margin:2px 0 14px;}
+.card-prog-bar{flex:1;height:6px;background:var(--panel-alt);border-radius:99px;overflow:hidden;}
+.card-prog-bar span{display:block;height:100%;width:0;background:var(--brass);border-radius:99px;transition:width .4s ease;}
+.card-prog-txt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);min-width:34px;text-align:right;}
+#homeUpperCard .card-prog-bar span{background:var(--rust);}
+#homeLowerCard .card-prog-bar span{background:var(--moss);}
+#homeLowerCard .home-card-kicker{color:var(--moss);}
+#homeLowerCard .home-card-cta{color:var(--moss);}
+#homeLowerCard:hover{border-color:var(--moss);}
+.badge.lower{background:rgba(124,154,91,.16);color:var(--moss);}
+.plate.moss.active{border-color:var(--moss);box-shadow:0 0 0 1px rgba(124,154,91,.55);}
+.plate.moss .plate-fill{background:var(--moss);}
+.chip.lower{border-color:var(--moss-dim);}
+.chip.selected.lower{background:var(--moss);color:#12180a;border-color:var(--moss);}
+.deload-note{border-left:3px solid var(--steel);}
+.pr-note{border-left:3px solid var(--rust);}
+/* backup */
+.backup-row{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap;}
+.backup-btn{flex:1;min-width:96px;padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:border-color .15s,color .15s;}
+.backup-btn:hover{border-color:var(--brass-dim);color:var(--chalk);}
+.backup-btn.danger:hover{border-color:var(--rust);color:var(--rust);}
+/* calendar extras */
+.cal-month-wrap{text-align:center;}
+.cal-count{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--chalk-dim);margin-top:3px;}
+.cal-toolbar{display:flex;justify-content:center;margin-bottom:14px;}
+.cal-today-btn{padding:6px 16px;border-radius:8px;border:1px solid var(--brass-dim);background:transparent;color:var(--brass);font-family:'Oswald',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
+.cal-today-btn:hover{border-color:var(--brass);}
+/* completed-week check on plates */
+.plate.full::before{content:"✓";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:700;color:#1a1508;line-height:1;z-index:1;}
+/* soft card transition */
+@keyframes cardIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+#dayDetail>.card,#upperDayDetail>.card,#coreDetail>.card{animation:cardIn .22s ease;}
+@media (prefers-reduced-motion:reduce){#dayDetail>.card,#upperDayDetail>.card,#coreDetail>.card{animation:none;}}
+.mini-list{margin:6px 0 0;padding-left:18px;}
+.mini-list li{font-size:12.5px;line-height:1.55;color:var(--chalk-dim);margin-bottom:4px;}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin:4px 0 6px;}
+.data-table{border-collapse:collapse;width:100%;}
+.data-table th{background:var(--panel-alt);color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:8px 10px;white-space:nowrap;}
+.data-table td{padding:7px 10px;border-top:1px solid var(--line);color:var(--chalk);white-space:nowrap;font-size:12.5px;}
+.data-table td:first-child{color:var(--brass);font-family:'IBM Plex Mono',monospace;}
+.scale-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px;}
+.scale-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.scale-head h3{margin:0;font-size:16px;color:var(--chalk);font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+.scale-rx{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--rust);white-space:nowrap;flex:none;letter-spacing:.03em;}
+.scale-card ol{margin:0;padding-left:20px;}
+.scale-card li{font-size:13px;line-height:1.55;color:var(--chalk-dim);margin-bottom:4px;}
+.scale-note{font-size:11.5px;color:var(--chalk-dim);line-height:1.5;margin-top:9px;padding-top:9px;border-top:1px solid var(--line);opacity:.85;}
+.rpe-list{display:flex;flex-direction:column;gap:6px;margin:2px 0 6px;}
+.rpe-row{display:flex;align-items:stretch;border-radius:8px;overflow:hidden;border:1px solid var(--line);}
+.rpe-n{flex:0 0 60px;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;color:#12160f;}
+.rpe-d{flex:1;display:flex;align-items:center;padding:9px 12px;font-size:13px;color:var(--chalk);background:var(--panel);}
+@media (max-width:600px){
+  .table-scroll table.data-table,
+  .table-scroll table.data-table thead,
+  .table-scroll table.data-table tbody,
+  .table-scroll table.data-table tr,
+  .table-scroll table.data-table th,
+  .table-scroll table.data-table td{display:revert !important;}
+  .table-scroll table.data-table{display:table !important;width:max-content;min-width:100%;}
+  .table-scroll table.data-table th,.table-scroll table.data-table td{white-space:nowrap;font-size:11.5px;padding:6px 9px;}
+}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="appbar-title">
+    <h1 id="appTitle">RPE &amp; Percentuali</h1><span id="appTitleTag">Calcolatore + Biblioteca</span>
+  </div>
+  <div class="appbar-sub" id="appSub">Calcola i carichi (1RM, RM, @RM) · biblioteca scaling, RPE e % del massimale</div>
+</div>
+
+<div class="catbar">
+  <button id="catHome" class="home-btn" title="Home" aria-label="Torna alla home" style="display:none;" onclick="showView('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg>
+  </button>
+</div>
+
+<div id="homeView">
+  <div class="content">
+    <div class="lib-card">
+      <div class="section-label"><span>Calcolatore carichi</span><div class="line"></div></div>
+      <p style="font-size:13px;line-height:1.55;color:var(--chalk-dim);margin:0 0 4px;">Inserisci una tua RM (es. il <b>10RM</b> che trovi nei programmi): ti calcolo l'<b>1RM</b> e i <b>carichi per ogni RM</b>, quelli da usare per i <b>@10RM / @8RM / @7RM</b>.</p>
+      <div class="field"><label>Conosco il mio RM <span style="text-transform:none;letter-spacing:0;color:var(--chalk-dim);font-size:11px;">(per il 1RM scrivi 1)</span></label>
+        <div class="rm2-row">
+          <input id="inRmReps" class="rm2-mini" type="number" min="1" max="12" step="1" inputmode="numeric" oninput="onRm()"><span class="rm2-x">RM =</span>
+          <input id="inRmKg" class="rm2-kg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="es. 60" oninput="onRm()"><span class="rm2-x">kg</span>
+        </div>
+      </div>
+      <div id="calcResult"></div>
+    </div>
+
+    <div class="lib-card expl-card">
+      <div class="source-tag">Cos'è l'RPE</div>
+      <h3>RPE — sforzo percepito (1–10)</h3>
+      <p>L'RPE (<i>Rate of Perceived Exertion</i>) misura quanto è intenso un lavoro su una scala da 1 a 10, in base a quante ripetizioni ti restano "in riserva" (RIR): RPE&nbsp;8 = potresti farne ancora 2, RPE&nbsp;9 = ancora 1, RPE&nbsp;10 = nessuna.</p>
+      <p>Per il <b>carico</b>, la percentuale del massimale non dipende solo dall'RPE ma anche dalle <b>ripetizioni</b>: 1&nbsp;rip&nbsp;@&nbsp;RPE&nbsp;10 = 100%, ma 5&nbsp;rip&nbsp;@&nbsp;RPE&nbsp;8 ≈ 81%. Usa il calcolatore qui sopra per i carichi esatti.</p>
+      <p style="color:var(--chalk-dim);font-size:12px;">Nota: nel <b>conditioning</b> l'RPE si lega invece al ritmo/frequenza cardiaca (RPE&nbsp;8 ≈ 80% del pace) — vedi la tabella nella biblioteca.</p>
+      <div class="rpe-key">
+        <span>1–4 · molto leggero</span><span>5–6 · moderato</span><span>7 · +3 rip</span><span>8 · +2 rip</span><span>9 · +1 rip</span><span>10 · max</span>
+      </div>
+    </div>
+
+    <button class="biblio-btn" onclick="showView('lib')">📚 Apri la biblioteca →</button>
+  </div>
+</div>
+
+<div id="libraryView" style="display:none;">
+  <div class="content" id="guideContent"></div>
+</div>
+
+<script>
+/* ============== MAYHEM ATHLETE — SCALING & RPE (riferimento) ============== */
+const scalingTips=["Preserva lo stimolo originale del workout","Mantieni il time domain (durata) del workout e del movimento","Mantieni il pattern di movimento","Riduci le ripetizioni","Riduci il carico"];
+const scalingQuestions=["Riesco a fare il peso RX e le ripetizioni RX?","Ho la skill per l'RX?","Riesco a finire il workout nel time domain RX?"];
+const mayhemScaling=[
+ {move:"Handstand Walk", rx:"100'", opts:["20/16 cal Ski","15 HSPU","100' Bear Crawl","6 Wall Walks","40 HS Shoulder Taps","1:00 Handstand Hold","20 DB Strict Shoulder Press"]},
+ {move:"Rope Climb", rx:"1 a 15'", opts:["3-4 Toes-to-Bar","3 Strict Pull-Ups","25' Hand over Hand Sled Pull (145/125)","4-5 Strict Knees-to-Elbows"]},
+ {move:"Legless Rope Climb", rx:"1 a 15'", opts:["4 Strict Pull-Ups","25' Sled Pull"]},
+ {move:"Squat Snatch", rx:"135/95", opts:["1 Power Snatch (135/95)","1 Overhead Squat (135/95)"]},
+ {move:"Pegboard", rx:"1", opts:["1 Legless Rope Climb","2 Rope Climbs","5 Strict Pull-Ups"]},
+ {move:"Toes to Bar", rx:"10", opts:["12 GHD Sit-Ups","14 V-Ups","16 Alternating V-Ups","20 Abmat Sit-Ups","10 Weighted Abmat Sit-Ups (peso leggero-mod)"]},
+ {move:"GHD Sit-Ups", rx:"10", opts:["8 Toes-to-Bar","12 V-Ups","14 Alternating V-Ups","16 Abmat Sit-Ups","8 Weighted Abmat Sit-Ups (peso leggero-mod)"]},
+ {move:"Heavy Double Unders", rx:"50", opts:["75 Double-Unders","150 Single-Unders"]},
+ {move:"Sled Push", rx:"100' a 190/145 lbs · slitta vuota = 100 lbs", opts:["50' Front Rack Lunge (95/65)","50' Back Rack Lunge (135/95)","100' Front Rack Walking Carry (155/105)","100' Sandbag Carry on Shoulder (100/75)","15/12 cal Assault o 12/9 cal Echo Bike"], note:"Se aumenta il peso della slitta, gli incrementi del bilanciere sono 95/65, 115/80, 135/95, 155/105, 185/125. Se aumenta la distanza, fai metà distanza in lunges o distanza intera in carries."},
+ {move:"Sled Pull (Hand over Hand)", rx:"100' a 190/145 lbs · slitta vuota = 100 lbs", opts:["5 Strict Pull-Ups","1 Legless Rope Climb","2 Rope Climbs","100' Farmers Carry (2 KB o manubri di peso moderato)"]},
+ {move:"Sled Drag", rx:"slitta vuota = 100 lbs", opts:["Backwards Sandbag Carry","Lega un disco/DB/KB in vita con una cinghia e cammina"]},
+ {move:"Ring Muscle-Up", rx:"", opts:["Bar Muscle-Up","Burpee Pull-Up","2 Pull-Ups per RMU se manca l'attrezzatura","1 Pull-Up per RMU se manca la skill del RMU"]},
+ {move:"Pull-Up (Kipping)", rx:"10", opts:["10-15 Banded Pull-Ups","10-15 Jumping Pull-Ups","5 Strict Pull-Ups","15 Ring Rows","15 Body Rows"]},
+ {move:"Parallette HSPU", rx:"1", opts:["1 Deficit HSPU (6\"/4\")","1 Strict HSPU","HSPU","2 HSPU per rep se manca l'attrezzatura","1 HSPU per rep se manca la skill del PHSPU"]},
+ {move:"Sandbag Clean", rx:"", opts:["150/100 Sandbag = Power Clean (185/125)","100/70 Sandbag = Power Clean (115/80)"]},
+ {move:"Sandbag Squat", rx:"", opts:["150/100 Sandbag = Front Squat (185/125)","100/70 Sandbag = Front Squat (115/80)"]},
+ {move:"Wall Ball", rx:"", opts:["Empty Bar Thruster (45/35)","DB Thruster (2x35/2x25)","Sandbag Thruster"]},
+ {move:"Shuttle Run", rx:"10 · 1 shuttle = 50' (25' andata, 25' ritorno)", opts:["Row: 250m / 200m","Bike Erg: 500m","Ski: 250m / 200m","Assault Bike: 15/12 cal","Echo Bike: 12/10 cal"]}
+];
+const mayhemDistHead=["Run","Row","Bike Erg","Ski Erg","Assault Bike","Echo Bike"];
+const mayhemDistance=[
+ ["100m","125/100m","250/200m","125/100m","8/6 cal","6/5 cal"],
+ ["200m","250/200m","500/400m","250/200m","15/12 cal","12/10 cal"],
+ ["400m","500/400m","1.000/800m","500/400m","30/24 cal","24/19 cal"],
+ ["600m","750/600m","1.500/1.200m","750/600m","45/36 cal","36/29 cal"],
+ ["800m","1.000/800m","2.000/1.600m","1.000/800m","60/48 cal","48/38 cal"],
+ ["1.000m","1.250/1.000m","2.500/2.000m","1.250/1.000m","75/60 cal","60/48 cal"],
+ ["1.600m","2.000/1.600m","4.000/3.200m","2.000/1.600m","120/96 cal","96/77 cal"],
+ ["2.000m","2.500/2.000m","5.000/4.000m","2.500/2.000m","150/120 cal","120/96 cal"],
+ ["5.000m","6.250/5.000m","12.500/10.000m","6.250/5.000m","375/300 cal","300/240 cal"],
+ ["10.000m","12.500/10.000m","25.000/20.000m","12.500/10.000m","750/600 cal","600/480 cal"]
+];
+const mayhemCalHead=["Row / Bike Erg / Ski Erg","Assault Bike","Echo Bike","Air Runner"];
+const mayhemCalorie=[
+ ["10/8","8/6","6/5","8/6"],["12/10","9/7","7/6","9/7"],["13/11","10/8","8/6","10/8"],["15/12","11/9","9/7","11/9"],
+ ["16/13","12/10","10/8","12/10"],["20/16","15/12","12/10","15/12"],["21/17","16/13","13/10","16/13"],["24/19","18/14","14/11","18/14"],
+ ["25/20","19/15","15/12","19/15"],["28/22","21/17","17/14","21/17"],["30/24","23/18","18/14","23/18"],["33/26","25/20","20/16","25/20"],
+ ["35/28","26/21","21/17","26/21"],["40/32","30/24","24/19","30/24"],["45/36","34/27","27/22","34/27"],["50/40","38/30","30/24","38/30"],
+ ["55/44","41/33","33/26","41/33"],["60/48","45/36","36/29","45/36"],["65/52","49/39","39/31","49/39"],["70/56","53/42","42/34","53/42"],
+ ["75/60","56/45","45/36","56/45"],["80/64","60/48","48/38","60/48"],["85/68","64/51","51/41","64/51"],["90/72","68/54","54/43","68/54"],
+ ["95/76","71/57","57/46","71/57"],["100/80","75/60","60/48","75/60"]
+];
+const rpeCondHead=["RPE","Livello","% max","HR%","Zona / stimolo","Sensazione"];
+const rpeCond=[
+ ["1","Il più facile","10","60%","1 · Active Recovery","Pace più facile, per warm-up e cool-down"],
+ ["2","Più facile","20","60%","1 · Active Recovery","Richiede concentrazione per restare così leggero"],
+ ["3","Facile","30","60%","2 · Aerobic Threshold","Pace da tutto il giorno, minima fatica"],
+ ["4","Facile / mod","40","70%","2 · Aerobic Threshold","Pace da un'ora a sforzo max, sostenibile"],
+ ["5","Moderato","50","75%","3 · Lactate Threshold","Pace 20-30 min a sforzo max"],
+ ["6","Mod / hard","60","80%","3 · Lactate Threshold","Impegnativo da mantenere"],
+ ["7","Hard (fast)","70","85%","4 · VO2max","Pace 6-8 min a sforzo max"],
+ ["8","Harder (faster)","80","90%","4 · VO2max","Pace 6-8 min a sforzo max"],
+ ["9","Hardest (fastest)","90","95%","5 · Anaerobic","Near-max, solo ~1-2 min"],
+ ["10","Sprint / max","100","100%","6 · CNS neuromuscolare","Sprint massimo fino a ~20 sec"]
+];
+const rpeStrength=[
+ ["1-4","Sforzo da molto leggero a leggero"],["5-6","Potresti fare 4-6 ripetizioni in più"],["7","Potresti fare 3 ripetizioni in più"],
+ ["7,5","Potresti fare 2 ripetizioni in più (forse 3)"],["8","Potresti fare 2 ripetizioni in più"],["8,5","Potresti fare 1 ripetizione in più (forse 2)"],
+ ["9","Potresti fare 1 ripetizione in più"],["9,5","Nessuna rip in più, ma un po' più di carico"],["10","Nessuna ripetizione né carico in più"]
+];
+const rpeBody=[
+ ["5","10+ ripetizioni in riserva"],["5,5","8+ ripetizioni in riserva"],["6","6+ ripetizioni in riserva"],["6,5","4 ripetizioni in riserva"],
+ ["7","3 ripetizioni in riserva"],["8","2 ripetizioni in riserva"],["8,5","1-2 ripetizioni in riserva"],["9","1 ripetizione in riserva"],
+ ["9,5","Forse 1 ripetizione in riserva"],["10","0 ripetizioni (sforzo massimo)"]
+];
+function rpeColor(n){ if(n<=4) return "#2f9e57"; if(n<=6) return "#7cb342"; if(n<7.5) return "#c9a24b"; if(n<8.5) return "#e0a13c"; if(n<9.5) return "#e07b3c"; return "#c0392b"; }
+function rpeRow(n,d){ const num=parseFloat((""+n).split("-")[0].replace(",",".")); const c=rpeColor(num); return `<div class="rpe-row"><div class="rpe-n" style="background:${c}">${n}</div><div class="rpe-d">${d}</div></div>`; }
+function dataTable(head, rows){ return `<div class="table-scroll"><table class="data-table"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }
+let guideView="scaling";
+
+const pctCols=[40,45,50,55,60,65,70,75,80,85,90,95,100];
+const pctReps={40:"Oltre 30",45:"Oltre 30",50:"25-21",55:"20-17",60:"16-15",65:"14-12",70:"11-10",75:"9-8",80:"7-6",85:"5-4",90:"3-2",95:"2-1",100:"1"};
+function pctFmt(v){ v=Math.round(v*100)/100; return Number.isInteger(v) ? (""+v) : (""+v).replace(".",","); }
+function pctCalc(){
+  const el=document.getElementById("pctCalcInput"), out=document.getElementById("pctCalcOut");
+  if(!el||!out) return;
+  const m=parseFloat((el.value||"").replace(",",".")); 
+  if(!m||m<=0){ out.innerHTML=""; return; }
+  out.innerHTML=pctCols.map(p=>`<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--chalk);"><b style="color:var(--brass);">${p}%</b> ${pctFmt(m*p/100)} kg</span>`).join("");
+}
+function renderPctTab(){
+  const head=["Max (kg)"].concat(pctCols.map(p=>p+"%"));
+  let rows=[];
+  for(let m=5;m<=270;m+=5){ rows.push([""+m].concat(pctCols.map(p=>pctFmt(m*p/100)))); }
+  let h=`<div class="lib-card"><div class="source-tag">Fonte: S. Beraldo & E. Pignatti — Fed. Pesistica (manuali federali)</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">Per ogni massimale (1RM) trovi il carico corrispondente a ciascuna percentuale (calcolato come <b>massimale × percentuale</b> — arrotonda al peso caricabile più vicino). In fondo, le ripetizioni massime indicative a ritmo lento e controllato per ogni percentuale.</p></div>`;
+  h+=`<div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;"><label style="display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:6px;">Calcola dal tuo massimale (kg)</label><input id="pctCalcInput" type="number" inputmode="decimal" min="1" step="0.5" placeholder="es. 100" oninput="pctCalc()" value="${(typeof st!=="undefined"&&st.one)?st.one:""}" style="width:130px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:14px;"><div id="pctCalcOut" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div></div>`;
+  h+=`<div class="section-label"><span>Percentuali del massimale</span><div class="line"></div></div>`+dataTable(head, rows);
+  h+=`<div class="section-label"><span>Ripetizioni max a ritmo lento</span><div class="line"></div></div>`+dataTable(pctCols.map(p=>p+"%"), [pctCols.map(p=>pctReps[p])]);
+  return h;
+}
+function renderGuideDetail(){
+  const wrap=document.getElementById("guideContent"); if(!wrap) return;
+  let h=`<div class="inner-tabs">
+    <button data-guide-view="scaling" class="${guideView==="scaling"?"active":""}">Scaling & sostituzioni</button>
+    <button data-guide-view="rpe" class="${guideView==="rpe"?"active":""}">Guide RPE</button>
+    <button data-guide-view="pct" class="${guideView==="pct"?"active":""}">% del massimale</button>
+  </div>`;
+  h += guideView==="rpe" ? renderRpeTab() : guideView==="pct" ? renderPctTab() : renderScalingTab();
+  wrap.innerHTML=h;
+  wrap.querySelectorAll("[data-guide-view]").forEach(b=>{
+    b.addEventListener("click", ()=>{ guideView=b.getAttribute("data-guide-view"); renderGuideDetail(); window.scrollTo(0,0); });
+  });
+  if(guideView==="pct" && typeof st!=="undefined" && st.one){ try{ pctCalc(); }catch(e){} }
+}
+function renderScalingTab(){
+  let h=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — Scaling & Movement Substitutions</div>`;
+  h+=`<h3>Come scalare</h3><ul class="mini-list">`+scalingTips.map(t=>`<li>${t}</li>`).join("")+`</ul>`;
+  h+=`<p style="font-size:12.5px;color:var(--chalk);margin:12px 0 4px;"><b>Prima di scalare, chiediti:</b></p><ol class="mini-list">`+scalingQuestions.map(q=>`<li>${q}</li>`).join("")+`</ol>`;
+  h+=`<p style="font-size:12px;color:var(--chalk-dim);margin:8px 0 0;">Se rispondi "no" a una qualsiasi, scala per mantenere lo stimolo del workout.</p></div>`;
+  h+=`<div class="section-label"><span>Sostituzioni movimenti</span><div class="line"></div></div>`;
+  mayhemScaling.forEach(m=>{
+    h+=`<div class="scale-card"><div class="scale-head"><h3>${m.move}</h3>${m.rx?`<div class="scale-rx">${m.rx}</div>`:""}</div><ol>`+m.opts.map(o=>`<li>${o}</li>`).join("")+`</ol>${m.note?`<div class="scale-note">${m.note}</div>`:""}</div>`;
+  });
+  h+=`<div class="section-label"><span>Conversioni cardio — distanza</span><div class="line"></div></div>`+dataTable(mayhemDistHead, mayhemDistance);
+  h+=`<div class="section-label"><span>Conversioni cardio — calorie</span><div class="line"></div></div>`+dataTable(mayhemCalHead, mayhemCalorie);
+  return h;
+}
+function renderRpeTab(){
+  let h=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — RPE Guides</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">L'RPE (Rate of Perceived Exertion) misura l'intensità dello sforzo su scala 1-10: regola il pace nel conditioning e carico/ripetizioni in forza e bodybuilding.</p></div>`;
+  h+=`<div class="section-label"><span>Conditioning</span><div class="line"></div></div>`+dataTable(rpeCondHead, rpeCond);
+  h+=`<div class="section-label"><span>Forza</span><div class="line"></div></div><div class="rpe-list">`+rpeStrength.map(r=>rpeRow(r[0],r[1])).join("")+`</div>`;
+  h+=`<div class="section-label"><span>Bodybuilding</span><div class="line"></div></div><div class="rpe-list">`+rpeBody.map(r=>rpeRow(r[0],r[1])).join("")+`</div>`;
+  return h;
+}
+
+/* ============== CALCOLATORE CARICHI (RM → carichi) ============== */
+/* Ripetizioni max ↔ % del massimale A RITMO LENTO (S. Beraldo — Fed. Pesistica),
+   la stessa relazione usata dai programmi O.N. (tempo T301). Punti = (ripetizioni max, %). */
+const REP_PCT_PTS=[[1,100],[1.5,95],[2.5,90],[4.5,85],[6.5,80],[8.5,75],[10.5,70],[13,65],[15.5,60],[18.5,55],[23,50]];
+function clampReps(r){ return Math.max(1,Math.min(12, r||1)); }
+function pctFromReps(r){ r=clampReps(r); const p=REP_PCT_PTS;
+  if(r<=p[0][0]) return p[0][1];
+  for(let i=1;i<p.length;i++){ if(r<=p[i][0]){ const a=p[i-1],b=p[i]; return a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0]); } }
+  return p[p.length-1][1];
+}
+function fmtKg(v){ v=Math.round(v*2)/2; return (Number.isInteger(v)?(""+v):(""+v).replace(".",","))+" kg"; }
+
+const CALC_KEY="rpeCalcState_v1";
+let st={rmReps:10, rmKg:null};
+try{ const s=JSON.parse(localStorage.getItem(CALC_KEY)); if(s) st=Object.assign(st,s); }catch(e){}
+function saveSt(){ try{ localStorage.setItem(CALC_KEY, JSON.stringify(st)); }catch(e){} }
+
+function onRm(){
+  const a=document.getElementById("inRmReps"), b=document.getElementById("inRmKg");
+  st.rmReps=parseInt(a.value,10); st.rmKg=parseFloat((b.value||"").replace(",","."));
+  saveSt(); computeCalc();
+}
+function computeCalc(){
+  const el=document.getElementById("calcResult"); if(!el) return;
+  let n=st.rmReps, k=st.rmKg;
+  if(!n||n<1||!k||k<=0){ st.one=null; saveSt(); el.innerHTML='<div class="res-hint">Scrivi una tua RM: ripetizioni (es. 10) e kg. Per il 1RM scrivi 1.</div>'; return; }
+  n=clampReps(n);
+  const one=k/(pctFromReps(n)/100);
+  st.one=Math.round(one*2)/2; saveSt();
+  const rmSet=[1,2,3,5,6,7,8,10,12];
+  const chips=rmSet.map(r=>`<span class="rm-tile${r===n?" now":""}"><b>${r}RM</b> ${fmtKg(one*pctFromReps(r)/100)}</span>`).join("");
+  el.innerHTML=`
+    <div class="res-onerm">1RM ≈ <b>${fmtKg(one)}</b></div>
+    <div class="res-pct">dal tuo ${n}RM = ${fmtKg(k)}</div>
+    <div class="rm-title">Carichi per RM<span> — usali per i <b>@10RM</b>, <b>@8RM</b>, <b>@7RM</b> dei programmi</span></div>
+    <div class="rm-tiles">${chips}</div>
+    <div class="rm-title">% del massimale<span> — carico e ripetizioni max a ritmo lento</span></div>
+    <div class="rm-tiles">${pctCols.map(p=>`<span class="rm-tile"><b>${p}%</b> ${fmtKg(one*p/100)} · ${pctReps[p]} rip</span>`).join("")}</div>
+    <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → il carico è il tuo <b>10RM</b> (il valore qui sopra): mettilo e fai 8 ripetizioni, con un paio di rip di margine. Percentuali a <b>ritmo lento</b> (T301), coerenti con i programmi.</div>`;
+}
+function initCalc(){
+  const a=document.getElementById("inRmReps"), b=document.getElementById("inRmKg");
+  if(a) a.value=(st.rmReps??10);
+  if(b) b.value=(st.rmKg??"");
+  computeCalc();
+}
+
+/* ---- Router home <-> biblioteca ---- */
+let currentView="home";
+function showView(v){
+  currentView=v;
+  document.getElementById("homeView").style.display = v==="home" ? "block" : "none";
+  document.getElementById("libraryView").style.display = v==="lib" ? "block" : "none";
+  document.getElementById("catHome").style.display = v==="home" ? "none" : "inline-flex";
+  if(v==="lib"){ renderGuideDetail(); window.scrollTo(0,0); }
+  else window.scrollTo(0,0);
+}
+/* swipe dal bordo sinistro = torna alla home */
+(function(){
+  let x0=0,y0=0,t0=0,tracking=false; const EDGE=28,DX=70,DYMAX=45,TMAX=700;
+  document.addEventListener("touchstart",e=>{ if(e.touches.length!==1){tracking=false;return;} const t=e.touches[0]; tracking=t.clientX<=EDGE && currentView!=="home"; x0=t.clientX;y0=t.clientY;t0=Date.now(); },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!tracking)return; const t=e.touches[0]; if(Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0)&&Math.abs(t.clientY-y0)>12) tracking=false; },{passive:true});
+  document.addEventListener("touchend",e=>{ if(!tracking)return; tracking=false; const t=e.changedTouches[0]; if(t.clientX-x0>DX && Math.abs(t.clientY-y0)<DYMAX && Date.now()-t0<TMAX) showView("home"); },{passive:true});
+})();
+
+/* ============== INIT ============== */
+initCalc();
+showView("home");
+</script>
+</body>
+</html>
