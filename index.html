@@ -2,7 +2,12 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#15161A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RPE &amp; %">
 <title>RPE &amp; Percentuali — Strumento + Biblioteca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -521,56 +526,142 @@ tr:last-child td{border-bottom:none;}
   .table-scroll table.data-table{display:table !important;width:max-content;min-width:100%;}
   .table-scroll table.data-table th,.table-scroll table.data-table td{white-space:nowrap;font-size:11.5px;padding:6px 9px;}
 }
+
+/* ================= UI v2 ================= */
+html{-webkit-text-size-adjust:100%;}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;}
+button{-webkit-tap-highlight-color:transparent;}
+button:active{transform:scale(.97);}
+input,select{font-size:16px !important;}
+input:focus,select:focus{outline:none;border-color:var(--brass) !important;box-shadow:0 0 0 3px rgba(201,162,75,.18);}
+
+.topbar{position:sticky;top:0;z-index:30;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:rgba(21,22,26,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(51,53,59,.7);}
+.topbar-in{max-width:760px;margin:0 auto;}
+.tb-brand{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);}
+.tb-title{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin:1px 0 0;line-height:1.1;}
+.tb-sub{font-size:12.5px;color:var(--chalk-dim);margin-top:3px;}
+
+.view{max-width:760px;margin:0 auto;padding:16px 16px 24px;animation:cardIn .2s ease;}
+@media (prefers-reduced-motion:reduce){.view{animation:none;}}
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;}
+.card2.accent{background:linear-gradient(160deg,rgba(201,162,75,.10),rgba(201,162,75,0) 55%),var(--panel);border-color:rgba(201,162,75,.35);}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);margin:0 0 10px;}
+.card2 p{font-size:13.5px;line-height:1.6;color:var(--chalk-dim);margin:0 0 8px;}
+.card2 p b{color:var(--chalk);}
+.card2 h3{font-family:'Oswald',sans-serif;font-size:18px;text-transform:uppercase;margin:0 0 8px;}
+
+/* bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(24,25,30,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+.bnav-in{display:flex;width:100%;max-width:560px;}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 5px;background:none;border:0;border-radius:12px;color:var(--chalk-dim);font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;}
+.bnav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.bnav button.on{color:var(--brass);}
+.bnav button.on .bn-ic{background:rgba(201,162,75,.16);}
+.bn-ic{display:flex;align-items:center;justify-content:center;width:52px;height:30px;border-radius:15px;transition:background .15s;}
+
+/* inputs */
+.big-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.num{background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-weight:600;padding:12px 12px;text-align:center;}
+.num.sm{width:74px;}
+.num.lg{width:130px;font-size:22px !important;}
+.unit{font-family:'Oswald',sans-serif;font-size:15px;color:var(--chalk-dim);letter-spacing:.04em;text-transform:uppercase;}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-top:10px;scrollbar-width:none;}
+.quick::-webkit-scrollbar{display:none;}
+.quick button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel-alt);color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:12.5px;cursor:pointer;}
+.quick button.on{border-color:var(--brass);color:var(--brass);background:rgba(201,162,75,.10);}
+.segm{display:flex;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;}
+.segm button{flex:1;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;}
+.segm button.on{background:var(--brass);color:#1a1508;}
+.segm.steel button.on{background:var(--steel);color:#0c1b22;}
+.lbl{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--chalk-dim);margin:14px 0 7px;}
+.lbl:first-child{margin-top:0;}
+
+/* calc results */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+.hero-num{font-family:'Oswald',sans-serif;font-size:44px;font-weight:700;color:var(--brass);line-height:1;}
+.hero-num small{font-size:18px;color:var(--chalk-dim);margin-left:4px;}
+.hero-lab{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:4px;}
+.hero-from{font-size:12px;color:var(--chalk-dim);text-align:right;}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+@media (min-width:520px){.tgrid{grid-template-columns:repeat(4,1fr);}}
+.tl{background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:9px 10px;}
+.tl small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--brass);letter-spacing:.04em;}
+.tl b{display:block;font-family:'IBM Plex Mono',monospace;font-size:15.5px;color:var(--chalk);margin-top:2px;}
+.tl i{display:block;font-style:normal;font-size:10.5px;color:var(--chalk-dim);margin-top:1px;}
+.tl.now{border-color:var(--brass);background:rgba(201,162,75,.10);}
+.empty{font-size:13px;color:var(--chalk-dim);text-align:center;padding:18px 8px 4px;}
+
+/* cardio */
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;}
+@media (min-width:520px){.mgrid{grid-template-columns:repeat(4,1fr);}}
+.mbtn{padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel-alt);color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;text-align:left;}
+.mbtn small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.04em;text-transform:none;opacity:.75;margin-top:1px;}
+.mbtn.on{border-color:var(--brass);color:var(--chalk);background:rgba(201,162,75,.12);}
+.res-list{display:flex;flex-direction:column;gap:7px;}
+.res-it{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;}
+.res-it.src{border-color:var(--brass);background:rgba(201,162,75,.08);}
+.res-n{font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.03em;}
+.res-n small{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:var(--brass);}
+.res-v{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:var(--chalk);text-align:right;min-width:64px;}
+.res-v.cal{color:var(--steel);}
+.res-v.na{color:var(--line);font-weight:400;}
+.res-head{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:0 13px 4px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);}
+.res-head span{text-align:right;min-width:64px;}
+.foot-note{font-size:11.5px;line-height:1.55;color:var(--chalk-dim);margin-top:12px;}
+
+/* collapsible tables */
+details.fold{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;}
+details.fold summary{list-style:none;cursor:pointer;padding:14px 16px;font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;}
+details.fold summary::-webkit-details-marker{display:none;}
+details.fold summary::after{content:"+";font-family:'IBM Plex Mono',monospace;color:var(--brass);font-size:18px;}
+details.fold[open] summary::after{content:"−";}
+details.fold .table-scroll{margin:0 12px 12px;}
+
+/* tables */
+.table-scroll{border-radius:12px;max-height:70vh;overflow:auto;}
+.data-table th{position:sticky;top:0;z-index:2;}
+.data-table th:first-child,.data-table td:first-child{position:sticky;left:0;z-index:1;background:var(--panel-alt);}
+.data-table th:first-child{z-index:3;}
+.data-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.018);}
+.data-table tbody tr:nth-child(even) td:first-child{background:var(--panel-alt);}
+
+/* scaling search */
+.search{width:100%;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--chalk);font-family:'Inter',sans-serif;margin-bottom:12px;}
+.scale-card{border-radius:14px;}
+.scale-head{flex-wrap:wrap;}
+.scale-rx{white-space:normal;text-align:left;}
+.view{overflow-x:clip;}
 </style>
 </head>
 <body>
 
-<div class="appbar">
-  <div class="appbar-title">
-    <h1 id="appTitle">RPE &amp; Percentuali</h1><span id="appTitleTag">Calcolatore + Biblioteca</span>
-  </div>
-  <div class="appbar-sub" id="appSub">Calcola i carichi (1RM, RM, @RM) · biblioteca scaling, RPE e % del massimale</div>
-</div>
+<header class="topbar"><div class="topbar-in">
+  <div class="tb-brand">RPE &amp; Percentuali</div>
+  <h1 class="tb-title" id="pageTitle">Carichi</h1>
+  <div class="tb-sub" id="pageSub"></div>
+</div></header>
 
-<div class="catbar">
-  <button id="catHome" class="home-btn" title="Home" aria-label="Torna alla home" style="display:none;" onclick="showView('home')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1v-9"/></svg>
-  </button>
-</div>
-
-<div id="homeView">
-  <div class="content">
-    <div class="lib-card">
-      <div class="section-label"><span>Calcolatore carichi</span><div class="line"></div></div>
-      <p style="font-size:13px;line-height:1.55;color:var(--chalk-dim);margin:0 0 4px;">Inserisci una tua RM (es. il <b>10RM</b> che trovi nei programmi): ti calcolo l'<b>1RM</b> e i <b>carichi per ogni RM</b>, quelli da usare per i <b>@10RM / @8RM / @7RM</b>.</p>
-      <div class="field"><label>Conosco il mio RM <span style="text-transform:none;letter-spacing:0;color:var(--chalk-dim);font-size:11px;">(per il 1RM scrivi 1)</span></label>
-        <div class="rm2-row">
-          <input id="inRmReps" class="rm2-mini" type="number" min="1" max="12" step="1" inputmode="numeric" oninput="onRm()"><span class="rm2-x">RM =</span>
-          <input id="inRmKg" class="rm2-kg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="es. 60" oninput="onRm()"><span class="rm2-x">kg</span>
-        </div>
-      </div>
-      <div id="calcResult"></div>
+<main id="v-calc" class="view">
+  <div class="card2 accent">
+    <div class="eyebrow">Conosco il mio RM</div>
+    <div class="big-in">
+      <input id="inRmReps" class="num sm" type="number" min="1" max="12" step="1" inputmode="numeric" oninput="onRm()" aria-label="Ripetizioni">
+      <span class="unit">RM =</span>
+      <input id="inRmKg" class="num lg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="60" oninput="onRm()" aria-label="Chilogrammi">
+      <span class="unit">kg</span>
     </div>
-
-    <div class="lib-card expl-card">
-      <div class="source-tag">Cos'è l'RPE</div>
-      <h3>RPE — sforzo percepito (1–10)</h3>
-      <p>L'RPE (<i>Rate of Perceived Exertion</i>) misura quanto è intenso un lavoro su una scala da 1 a 10, in base a quante ripetizioni ti restano "in riserva" (RIR): RPE&nbsp;8 = potresti farne ancora 2, RPE&nbsp;9 = ancora 1, RPE&nbsp;10 = nessuna.</p>
-      <p>Per il <b>carico</b>, la percentuale del massimale non dipende solo dall'RPE ma anche dalle <b>ripetizioni</b>: 1&nbsp;rip&nbsp;@&nbsp;RPE&nbsp;10 = 100%, ma 5&nbsp;rip&nbsp;@&nbsp;RPE&nbsp;8 ≈ 81%. Usa il calcolatore qui sopra per i carichi esatti.</p>
-      <p style="color:var(--chalk-dim);font-size:12px;">Nota: nel <b>conditioning</b> l'RPE si lega invece al ritmo/frequenza cardiaca (RPE&nbsp;8 ≈ 80% del pace) — vedi la tabella nella biblioteca.</p>
-      <div class="rpe-key">
-        <span>1–4 · molto leggero</span><span>5–6 · moderato</span><span>7 · +3 rip</span><span>8 · +2 rip</span><span>9 · +1 rip</span><span>10 · max</span>
-      </div>
-    </div>
-
-    <button class="biblio-btn" onclick="guideView='cardio';showView('lib')">🚣 Conversioni cardio macchinari →</button>
-    <button class="biblio-btn" style="margin-top:10px;" onclick="showView('lib')">📚 Apri la biblioteca →</button>
+    <div class="quick" id="rmQuick"></div>
+    <div id="calcResult"></div>
   </div>
-</div>
+  <div class="card2">
+    <div class="eyebrow">Come si usa</div>
+    <p>Scrivi una tua RM, per esempio il <b>10RM</b> che trovi nei programmi. Ti calcolo l'<b>1RM</b> e il carico per ogni RM, da usare per i <b>@10RM / @8RM / @7RM</b>. Per il massimale scrivi 1.</p>
+  </div>
+</main>
 
-<div id="libraryView" style="display:none;">
-  <div class="content" id="guideContent"></div>
-</div>
+<main id="v-lib" class="view" style="display:none;"><div id="guideContent"></div></main>
+
+<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="rpe" onclick="showView('rpe')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 16l3.5-5"/></svg></span>RPE</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button><button data-nav="pct" onclick="showView('pct')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span>% Max</button></div></nav>
 
 <script>
 /* ============== MAYHEM ATHLETE — SCALING & RPE (riferimento) ============== */
@@ -663,23 +754,13 @@ function renderPctTab(){
   for(let m=5;m<=270;m+=5){ rows.push([""+m].concat(pctCols.map(p=>pctFmt(m*p/100)))); }
   let h=`<div class="lib-card"><div class="source-tag">Fonte: S. Beraldo & E. Pignatti — Fed. Pesistica (manuali federali)</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">Per ogni massimale (1RM) trovi il carico corrispondente a ciascuna percentuale (calcolato come <b>massimale × percentuale</b> — arrotonda al peso caricabile più vicino). In fondo, le ripetizioni massime indicative a ritmo lento e controllato per ogni percentuale.</p></div>`;
   h+=`<div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;"><label style="display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:6px;">Calcola dal tuo massimale (kg)</label><input id="pctCalcInput" type="number" inputmode="decimal" min="1" step="0.5" placeholder="es. 100" oninput="pctCalc()" value="${(typeof st!=="undefined"&&st.one)?st.one:""}" style="width:130px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:14px;"><div id="pctCalcOut" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div></div>`;
-  h+=`<div class="section-label"><span>Percentuali del massimale</span><div class="line"></div></div>`+dataTable(head, rows);
+  h+=`<details class="fold"><summary>Tabella completa 5–270 kg</summary>`+dataTable(head, rows)+`</details>`;
   h+=`<div class="section-label"><span>Ripetizioni max a ritmo lento</span><div class="line"></div></div>`+dataTable(pctCols.map(p=>p+"%"), [pctCols.map(p=>pctReps[p])]);
   return h;
 }
 function renderGuideDetail(){
   const wrap=document.getElementById("guideContent"); if(!wrap) return;
-  let h=`<div class="inner-tabs">
-    <button data-guide-view="scaling" class="${guideView==="scaling"?"active":""}">Scaling & sostituzioni</button>
-    <button data-guide-view="rpe" class="${guideView==="rpe"?"active":""}">Guide RPE</button>
-    <button data-guide-view="pct" class="${guideView==="pct"?"active":""}">% del massimale</button>
-    <button data-guide-view="cardio" class="${guideView==="cardio"?"active":""}">Conversioni cardio</button>
-  </div>`;
-  h += guideView==="rpe" ? renderRpeTab() : guideView==="pct" ? renderPctTab() : guideView==="cardio" ? renderCardioTab() : renderScalingTab();
-  wrap.innerHTML=h;
-  wrap.querySelectorAll("[data-guide-view]").forEach(b=>{
-    b.addEventListener("click", ()=>{ guideView=b.getAttribute("data-guide-view"); renderGuideDetail(); window.scrollTo(0,0); });
-  });
+  wrap.innerHTML = guideView==="rpe" ? renderRpeTab() : guideView==="pct" ? renderPctTab() : guideView==="cardio" ? renderCardioTab() : renderScalingTab();
   if(guideView==="pct" && typeof st!=="undefined" && st.one){ try{ pctCalc(); }catch(e){} }
   if(guideView==="cardio"){ cvRender(); }
 }
@@ -689,69 +770,89 @@ function renderScalingTab(){
   h+=`<p style="font-size:12.5px;color:var(--chalk);margin:12px 0 4px;"><b>Prima di scalare, chiediti:</b></p><ol class="mini-list">`+scalingQuestions.map(q=>`<li>${q}</li>`).join("")+`</ol>`;
   h+=`<p style="font-size:12px;color:var(--chalk-dim);margin:8px 0 0;">Se rispondi "no" a una qualsiasi, scala per mantenere lo stimolo del workout.</p></div>`;
   h+=`<div class="section-label"><span>Sostituzioni movimenti</span><div class="line"></div></div>`;
+  h+=`<input class="search" type="search" placeholder="Cerca un movimento…" oninput="scaleFilter(this.value)">`;
   mayhemScaling.forEach(m=>{
-    h+=`<div class="scale-card"><div class="scale-head"><h3>${m.move}</h3>${m.rx?`<div class="scale-rx">${m.rx}</div>`:""}</div><ol>`+m.opts.map(o=>`<li>${o}</li>`).join("")+`</ol>${m.note?`<div class="scale-note">${m.note}</div>`:""}</div>`;
+    h+=`<div class="scale-card" data-q="${(m.move+" "+m.opts.join(" ")).toLowerCase().replace(/"/g,"")}"><div class="scale-head"><h3>${m.move}</h3>${m.rx?`<div class="scale-rx">${m.rx}</div>`:""}</div><ol>`+m.opts.map(o=>`<li>${o}</li>`).join("")+`</ol>${m.note?`<div class="scale-note">${m.note}</div>`:""}</div>`;
   });
   h+=`<p style="font-size:12.5px;color:var(--chalk-dim);margin:18px 0 0;">Le tabelle per convertire corsa, row, bike, ski e air bike sono nella scheda <b>Conversioni cardio</b>.</p>`;
   return h;
 }
+
+function scaleFilter(q){ q=(q||"").toLowerCase().trim(); document.querySelectorAll(".scale-card[data-q]").forEach(c=>{ c.style.display=!q||c.getAttribute("data-q").includes(q)?"":"none"; }); }
 
 /* ============== CONVERSIONI CARDIO (convertitore) ============== */
 /* Tutto passa per i metri di corsa equivalenti, con i rapporti delle tabelle Mayhem:
    400 m run = 500/400 m Row e Ski = 1000/800 m Bike Erg = 30/24 cal Assault = 24/19 cal Echo.
    Calorie erg (Row/Ski/Bike Erg): 40/32 cal = 30/24 cal Assault (Assault = Air Runner = 0,75 × cal erg). */
 const CV_MACHINES=[
- {id:"run",  name:"Run",              unit:"m",   per:{M:1,      F:1}},
- {id:"row",  name:"Row",              unit:"m",   per:{M:1.25,   F:1}},
- {id:"ski",  name:"Ski Erg",          unit:"m",   per:{M:1.25,   F:1}},
- {id:"bike", name:"Bike Erg",         unit:"m",   per:{M:2.5,    F:2}},
- {id:"aslt", name:"Assault Bike",     unit:"cal", per:{M:0.075,  F:0.06}},
- {id:"echo", name:"Echo Bike",        unit:"cal", per:{M:0.06,   F:0.0475}},
- {id:"air",  name:"Air Runner",       unit:"cal", per:{M:0.075,  F:0.06}},
- {id:"ergc", name:"Row / Ski / Bike Erg", unit:"cal", per:{M:0.1, F:0.08}}
+ {id:"run",  name:"Run",          m:{M:1,   F:1},  cal:null},
+ {id:"row",  name:"Row",          m:{M:1.25,F:1},  cal:{M:0.1,F:0.08}},
+ {id:"ski",  name:"Ski Erg",      m:{M:1.25,F:1},  cal:{M:0.1,F:0.08}},
+ {id:"bike", name:"Bike Erg",     m:{M:2.5, F:2},  cal:{M:0.1,F:0.08}},
+ {id:"aslt", name:"Assault Bike", m:null,          cal:{M:0.075,F:0.06}},
+ {id:"echo", name:"Echo Bike",    m:null,          cal:{M:0.06, F:0.0475}},
+ {id:"air",  name:"Air Runner",   m:null,          cal:{M:0.075,F:0.06}}
 ];
-const CV_KEY="rpeCardioConv_v1";
-let cv={from:"run", val:400, sex:"M"};
+const CV_QUICK={m:[100,200,400,500,800,1000,1600,2000,5000],cal:[8,10,12,15,20,25,30,40,50]};
+const CV_KEY="rpeCardioConv_v2";
+let cv={from:"run", unit:"m", val:400, sex:"M"};
 try{ const s=JSON.parse(localStorage.getItem(CV_KEY)); if(s) cv=Object.assign(cv,s); }catch(e){}
 function cvSave(){ try{ localStorage.setItem(CV_KEY, JSON.stringify(cv)); }catch(e){} }
-function cvFmt(v,unit){
-  if(unit==="cal") return Math.max(1,Math.round(v))+" cal";
-  const r=v>=1000?Math.round(v/50)*50:Math.round(v/5)*5;
-  return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" m";
-}
+function cvSrc(){ return CV_MACHINES.find(m=>m.id===cv.from)||CV_MACHINES[0]; }
+function cvFixUnit(){ const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal"; }
+function cvFmtM(v){ const r=v>=1000?Math.round(v/50)*50:Math.round(v/5)*5; return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" m"; }
+function cvFmtC(v){ return Math.max(1,Math.round(v))+" cal"; }
 function cvRender(){
   const out=document.getElementById("cvOut"); if(!out) return;
-  const src=CV_MACHINES.find(m=>m.id===cv.from)||CV_MACHINES[0];
+  cvFixUnit();
+  const src=cvSrc();
+  document.querySelectorAll("[data-cv-sex]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-sex")===cv.sex));
+  document.querySelectorAll("[data-cv-m]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-m")===cv.from));
+  const us=document.getElementById("cvUnitSeg");
+  us.innerHTML=["m","cal"].filter(u=>src[u]).map(u=>`<button class="${u===cv.unit?"on":""}" onclick="cvSetUnit('${u}')">${u==="m"?"Metri":"Calorie"}</button>`).join("");
+  us.style.display=(src.m&&src.cal)?"flex":"none";
+  document.getElementById("cvUnit").textContent=cv.unit;
+  const inp=document.getElementById("cvVal"); if(inp && document.activeElement!==inp) inp.value=cv.val??"";
   const v=parseFloat((""+(cv.val??"")).replace(",","."));
-  const u=document.getElementById("cvUnit"); if(u) u.textContent=src.unit;
-  document.querySelectorAll("[data-cv-sex]").forEach(b=>b.classList.toggle("active", b.getAttribute("data-cv-sex")===cv.sex));
-  if(!v||v<=0){ out.innerHTML='<div class="res-hint">Scrivi la distanza o le calorie del workout.</div>'; return; }
-  const runM=v/src.per[cv.sex];
-  out.innerHTML=CV_MACHINES.map(m=>`<div class="cv-tile${m.id===src.id?" src":""}"><small>${m.name}</small><b>${cvFmt(runM*m.per[cv.sex],m.unit)}</b></div>`).join("");
+  document.getElementById("cvQuick").innerHTML=CV_QUICK[cv.unit].map(q=>`<button class="${q===v?"on":""}" onclick="cvSetVal(${q})">${q}</button>`).join("");
+  if(!v||v<=0){ out.innerHTML='<div class="empty">Scrivi la distanza o le calorie del workout.</div>'; return; }
+  const runM=v/src[cv.unit][cv.sex];
+  out.innerHTML=`<div class="res-head"><span style="text-align:left">Macchinario</span><span>Metri</span><span>Calorie</span></div><div class="res-list">`+
+    CV_MACHINES.map(m=>`<div class="res-it${m.id===src.id?" src":""}"><div class="res-n">${m.id===src.id?"<small>Il tuo workout</small>":""}${m.name}</div>`+
+      `<div class="res-v${m.m?"":" na"}">${m.m?cvFmtM(runM*m.m[cv.sex]):"—"}</div>`+
+      `<div class="res-v cal${m.cal?"":" na"}">${m.cal?cvFmtC(runM*m.cal[cv.sex]):"—"}</div></div>`).join("")+`</div>`;
 }
-function cvInput(){
-  cv.from=document.getElementById("cvFrom").value;
-  cv.val=document.getElementById("cvVal").value;
-  cvSave(); cvRender();
-}
+function cvSetVal(q){ cv.val=q; const i=document.getElementById("cvVal"); if(i) i.value=q; cvSave(); cvRender(); }
+function cvInput(){ cv.val=document.getElementById("cvVal").value; cvSave(); cvRender(); }
+function cvSetUnit(u){ if(u===cv.unit) return; const src=cvSrc(); const v=parseFloat(cv.val);
+  if(v>0 && src[u]){ const runM=v/src[cv.unit][cv.sex]; const nv=runM*src[u][cv.sex]; cv.val=u==="cal"?Math.round(nv):Math.round(nv/5)*5; }
+  cv.unit=u; cvSave(); cvRender(); }
+function cvSetMachine(id){ const v=parseFloat(cv.val), old=cvSrc(); const runM=v>0?v/old[cv.unit][cv.sex]:null;
+  cv.from=id; const src=cvSrc(); if(!src[cv.unit]) cv.unit=src.m?"m":"cal";
+  if(runM){ const nv=runM*src[cv.unit][cv.sex]; cv.val=cv.unit==="cal"?Math.round(nv):(nv>=1000?Math.round(nv/50)*50:Math.round(nv/5)*5); }
+  cvSave(); cvRender(); }
 function cvSex(x){ cv.sex=x; cvSave(); cvRender(); }
 function renderCardioTab(){
-  let h=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — Cardio Conversions</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">Converti distanze e calorie tra i macchinari mantenendo lo stesso stimolo. Valori indicativi: dove trovi <b>uomo/donna</b> (es. 500/400 m) il primo è per gli uomini, il secondo per le donne.</p></div>`;
-  h+=`<div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
-    <label style="display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:8px;">Convertitore</label>
-    <div class="cv-row">
-      <select id="cvFrom" onchange="cvInput()">${CV_MACHINES.map(m=>`<option value="${m.id}"${m.id===cv.from?" selected":""}>${m.name} (${m.unit})</option>`).join("")}</select>
-      <input id="cvVal" type="number" inputmode="decimal" min="1" placeholder="es. 400" value="${cv.val??""}" oninput="cvInput()"><span id="cvUnit" class="rm2-x">m</span>
-    </div>
-    <div class="cv-row"><div class="cv-seg"><button data-cv-sex="M" onclick="cvSex('M')">Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">Donna</button></div></div>
-    <div id="cvOut" class="cv-out"></div>
-  </div>`;
-  h+=`<div class="section-label"><span>Tabella — distanza</span><div class="line"></div></div>`+dataTable(mayhemDistHead, mayhemDistance);
-  h+=`<div class="section-label"><span>Tabella — calorie</span><div class="line"></div></div>`+dataTable(mayhemCalHead, mayhemCalorie);
+  let h=`<div class="card2 accent">
+    <div class="lbl">Categoria</div>
+    <div class="segm steel"><button data-cv-sex="M" onclick="cvSex('M')">Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">Donna</button></div>
+    <div class="lbl">Macchinario del workout</div>
+    <div class="mgrid">${CV_MACHINES.map(m=>`<button class="mbtn" data-cv-m="${m.id}" onclick="cvSetMachine('${m.id}')">${m.name}<small>${[m.m?"metri":"",m.cal?"calorie":""].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>
+    <div class="lbl">Quanto</div>
+    <div class="segm" id="cvUnitSeg" style="margin-bottom:10px;"></div>
+    <div class="big-in"><input id="cvVal" class="num lg" type="number" inputmode="decimal" min="1" placeholder="400" oninput="cvInput()"><span class="unit" id="cvUnit">m</span></div>
+    <div class="quick" id="cvQuick"></div>
+  </div>
+  <div class="card2"><div class="eyebrow">Equivalenze</div><div id="cvOut"></div>
+  <div class="foot-note">Valori indicativi (fonte: Mayhem Athlete — Cardio Conversions), arrotondati. Le calorie di Row / Ski / Bike Erg sono collegate ai metri tramite l'Assault Bike (400 m run ≈ 30 cal Assault ≈ 40 cal Row, uomo).</div></div>`;
+  h+=`<details class="fold"><summary>Tabella distanza</summary>`+dataTable(mayhemDistHead, mayhemDistance)+`</details>`;
+  h+=`<details class="fold"><summary>Tabella calorie</summary>`+dataTable(mayhemCalHead, mayhemCalorie)+`</details>`;
   return h;
 }
+
 function renderRpeTab(){
-  let h=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — RPE Guides</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">L'RPE (Rate of Perceived Exertion) misura l'intensità dello sforzo su scala 1-10: regola il pace nel conditioning e carico/ripetizioni in forza e bodybuilding.</p></div>`;
+  let h=`<div class="card2 accent"><div class="eyebrow">Cos'è l'RPE</div><p>L'RPE (<i>Rate of Perceived Exertion</i>) misura quanto è intenso un lavoro su una scala da 1 a 10, in base a quante ripetizioni ti restano "in riserva" (RIR): <b>RPE 8</b> = potresti farne ancora 2, <b>RPE 9</b> = ancora 1, <b>RPE 10</b> = nessuna.</p><p>Per il <b>carico</b> la percentuale del massimale dipende anche dalle ripetizioni: 1 rip @ RPE 10 = 100%, ma 5 rip @ RPE 8 ≈ 81%. Usa la scheda <b>Carichi</b> per i carichi esatti.</p><p style="margin:0;">Nel <b>conditioning</b> l'RPE si lega al ritmo / frequenza cardiaca: vedi la tabella qui sotto.</p></div>`;
+  h+=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — RPE Guides</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">L'RPE (Rate of Perceived Exertion) misura l'intensità dello sforzo su scala 1-10: regola il pace nel conditioning e carico/ripetizioni in forza e bodybuilding.</p></div>`;
   h+=`<div class="section-label"><span>Conditioning</span><div class="line"></div></div>`+dataTable(rpeCondHead, rpeCond);
   h+=`<div class="section-label"><span>Forza</span><div class="line"></div></div><div class="rpe-list">`+rpeStrength.map(r=>rpeRow(r[0],r[1])).join("")+`</div>`;
   h+=`<div class="section-label"><span>Bodybuilding</span><div class="line"></div></div><div class="rpe-list">`+rpeBody.map(r=>rpeRow(r[0],r[1])).join("")+`</div>`;
@@ -783,21 +884,25 @@ function onRm(){
 function computeCalc(){
   const el=document.getElementById("calcResult"); if(!el) return;
   let n=st.rmReps, k=st.rmKg;
-  if(!n||n<1||!k||k<=0){ st.one=null; saveSt(); el.innerHTML='<div class="res-hint">Scrivi una tua RM: ripetizioni (es. 10) e kg. Per il 1RM scrivi 1.</div>'; return; }
+  if(!n||n<1||!k||k<=0){ st.one=null; saveSt(); el.innerHTML='<div class="empty">Scrivi ripetizioni e kg per vedere i tuoi carichi.</div>'; renderRmQuick(); return; }
+  renderRmQuick();
   n=clampReps(n);
   const one=k/(pctFromReps(n)/100);
   st.one=Math.round(one*2)/2; saveSt();
   const rmSet=[1,2,3,5,6,7,8,10,12];
   const chips=rmSet.map(r=>`<span class="rm-tile${r===n?" now":""}"><b>${r}RM</b> ${fmtKg(one*pctFromReps(r)/100)}</span>`).join("");
+  const pctTiles=pctCols.filter(p=>p>=50).slice().reverse();
   el.innerHTML=`
-    <div class="res-onerm">1RM ≈ <b>${fmtKg(one)}</b></div>
-    <div class="res-pct">dal tuo ${n}RM = ${fmtKg(k)}</div>
-    <div class="rm-title">Carichi per RM<span> — usali per i <b>@10RM</b>, <b>@8RM</b>, <b>@7RM</b> dei programmi</span></div>
-    <div class="rm-tiles">${chips}</div>
-    <div class="rm-title">% del massimale<span> — carico e ripetizioni max a ritmo lento</span></div>
-    <div class="rm-tiles">${pctCols.map(p=>`<span class="rm-tile"><b>${p}%</b> ${fmtKg(one*p/100)} · ${pctReps[p]} rip</span>`).join("")}</div>
-    <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → il carico è il tuo <b>10RM</b> (il valore qui sopra): mettilo e fai 8 ripetizioni, con un paio di rip di margine. Percentuali a <b>ritmo lento</b> (T301), coerenti con i programmi.</div>`;
+    <div class="hero"><div><div class="hero-lab">Massimale stimato</div><div class="hero-num">${fmtKg(one).replace(" kg","")}<small>kg</small></div></div><div class="hero-from">dal tuo ${n}RM<br>di ${fmtKg(k)}</div></div>
+    <div class="lbl">Carichi per RM <span style="text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;font-size:11px;">— per i @10RM, @8RM, @7RM</span></div>
+    <div class="tgrid">${rmSet.map(r=>`<div class="tl${r===n?" now":""}"><small>${r}RM</small><b>${fmtKg(one*pctFromReps(r)/100)}</b></div>`).join("")}</div>
+    <div class="lbl">% del massimale</div>
+    <div class="tgrid">${pctTiles.map(p=>`<div class="tl"><small>${p}%</small><b>${fmtKg(one*p/100)}</b><i>${pctReps[p]} rip</i></div>`).join("")}</div>
+    <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → usa il tuo <b>10RM</b> e fai 8 ripetizioni, con un paio di rip di margine. Percentuali a <b>ritmo lento</b> (T301), coerenti con i programmi.</div>`;
 }
+function renderRmQuick(){ const q=document.getElementById("rmQuick"); if(!q) return;
+  q.innerHTML=[1,3,5,8,10,12].map(r=>`<button class="${r===st.rmReps?"on":""}" onclick="setRmReps(${r})">${r}RM</button>`).join(""); }
+function setRmReps(r){ document.getElementById("inRmReps").value=r; onRm(); }
 function initCalc(){
   const a=document.getElementById("inRmReps"), b=document.getElementById("inRmKg");
   if(a) a.value=(st.rmReps??10);
@@ -805,27 +910,34 @@ function initCalc(){
   computeCalc();
 }
 
-/* ---- Router home <-> biblioteca ---- */
-let currentView="home";
+/* ---- Router (bottom nav) ---- */
+const VIEWS={
+ calc:{t:"Carichi", s:"Dal tuo RM: 1RM, carichi per RM e % del massimale"},
+ cardio:{t:"Cardio", s:"Converti metri e calorie tra i macchinari"},
+ rpe:{t:"Guide RPE", s:"Sforzo percepito: conditioning, forza, bodybuilding"},
+ scaling:{t:"Scaling", s:"Come scalare e sostituzioni dei movimenti"},
+ pct:{t:"% del massimale", s:"Carichi per ogni percentuale del 1RM"}
+};
+const VIEW_KEY="rpeView_v1";
+let currentView="calc";
 function showView(v){
-  currentView=v;
-  document.getElementById("homeView").style.display = v==="home" ? "block" : "none";
-  document.getElementById("libraryView").style.display = v==="lib" ? "block" : "none";
-  document.getElementById("catHome").style.display = v==="home" ? "none" : "inline-flex";
-  if(v==="lib"){ renderGuideDetail(); window.scrollTo(0,0); }
-  else window.scrollTo(0,0);
+  if(v==="home") v="calc"; if(v==="lib") v=guideView||"scaling";
+  if(!VIEWS[v]) v="calc";
+  currentView=v; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){}
+  document.getElementById("pageTitle").textContent=VIEWS[v].t;
+  document.getElementById("pageSub").textContent=VIEWS[v].s;
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-nav")===v));
+  document.getElementById("v-calc").style.display = v==="calc" ? "block" : "none";
+  const lib=document.getElementById("v-lib");
+  lib.style.display = v==="calc" ? "none" : "block";
+  if(v!=="calc"){ guideView=v; renderGuideDetail(); lib.style.animation="none"; void lib.offsetWidth; lib.style.animation=""; }
+  window.scrollTo(0,0);
 }
-/* swipe dal bordo sinistro = torna alla home */
-(function(){
-  let x0=0,y0=0,t0=0,tracking=false; const EDGE=28,DX=70,DYMAX=45,TMAX=700;
-  document.addEventListener("touchstart",e=>{ if(e.touches.length!==1){tracking=false;return;} const t=e.touches[0]; tracking=t.clientX<=EDGE && currentView!=="home"; x0=t.clientX;y0=t.clientY;t0=Date.now(); },{passive:true});
-  document.addEventListener("touchmove",e=>{ if(!tracking)return; const t=e.touches[0]; if(Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0)&&Math.abs(t.clientY-y0)>12) tracking=false; },{passive:true});
-  document.addEventListener("touchend",e=>{ if(!tracking)return; tracking=false; const t=e.changedTouches[0]; if(t.clientX-x0>DX && Math.abs(t.clientY-y0)<DYMAX && Date.now()-t0<TMAX) showView("home"); },{passive:true});
-})();
 
 /* ============== INIT ============== */
 initCalc();
-showView("home");
+let _v="calc"; try{ _v=localStorage.getItem(VIEW_KEY)||"calc"; }catch(e){}
+showView(_v);
 </script>
 </body>
 </html>
