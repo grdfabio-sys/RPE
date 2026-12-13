@@ -643,6 +643,9 @@ details.fold .table-scroll{margin:0 12px 12px;}
 .sx-l{font-size:12px;color:var(--chalk-dim);}
 .sexs{flex:1 1 170px;}
 .sexs button{font-size:12.5px;}
+.segm button.off{opacity:.55;}
+.unit-hint{font-size:12px;color:var(--brass);margin:-4px 0 10px;}
+.unit-hint:empty{display:none;}
 </style>
 </head>
 <body>
@@ -865,8 +868,8 @@ function cvRender(){
   document.querySelectorAll("[data-cv-src]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-src")===cv.src));
   document.getElementById("cvMachines").innerHTML=cvList().map(m=>`<button class="mbtn${m.id===cv.from?" on":""}" onclick="cvSetMachine('${m.id}')">${m.name}<small>${[m.m?"metri":"",m.cal?"calorie":""].filter(Boolean).join(" · ")}</small></button>`).join("");
   const us=document.getElementById("cvUnitSeg");
-  us.innerHTML=["m","cal"].filter(u=>src[u]).map(u=>`<button class="${u===cv.unit?"on":""}" onclick="cvSetUnit('${u}')">${u==="m"?"Metri":"Calorie"}</button>`).join("");
-  us.style.display=(src.m&&src.cal)?"flex":"none";
+  us.innerHTML=["m","cal"].map(u=>`<button class="${u===cv.unit?"on":""}${src[u]?"":" off"}" onclick="cvSetUnit('${u}')">${u==="m"?"Metri":"Calorie"}</button>`).join("");
+  const hint=document.getElementById("cvUnitHint"); if(hint) hint.textContent="";
   const sx=document.getElementById("cvSexWrap");
   sx.style.display=src.id==="run"?"none":"flex";
   sx.querySelectorAll("[data-cv-sex]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-sex")===cv.sex));
@@ -888,7 +891,16 @@ function cvApply(change){
   if(runM){ const m=cvSrc(); const sex=m.id==="run"?"M":cv.sex; const nv=runM*m[cv.unit][sex]; cv.val=cv.unit==="cal"?Math.round(nv):cvRoundM(nv); }
   cvSave(); cvRender();
 }
-function cvSetUnit(u){ if(u!==cv.unit) cvApply(()=>{cv.unit=u;}); }
+function cvSetUnit(u){
+  if(u===cv.unit) return;
+  const cur=cvSrc();
+  if(cur[u]){ cvApply(()=>{cv.unit=u;}); return; }
+  /* la macchina scelta non ha questa unità (es. Run in calorie): passo alla più vicina che ce l'ha */
+  const alt=u==="cal"?"row":"run";
+  cvApply(()=>{cv.from=cvList().some(m=>m.id===alt)?alt:cvList().find(m=>m[u]).id; cv.unit=u;});
+  const hint=document.getElementById("cvUnitHint");
+  if(hint) hint.textContent=`${cur.name} non ha ${u==="cal"?"calorie":"metri"}: ho selezionato ${cvSrc().name} con lo stesso sforzo.`;
+}
 function cvSetMachine(id){ cvApply(()=>{cv.from=id; const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal";}); }
 function cvSex(x){ cv.sex=x; cvSave(); cvRender(); }
 function cvSetSource(k){ cv.src=k; cvFix(); cvSave(); cvRender(); renderCardioTables(); }
@@ -904,7 +916,7 @@ function renderCardioTab(){
     <div class="lbl">Macchinario del workout</div>
     <div class="mgrid" id="cvMachines"></div>
     <div class="lbl">Quanto</div>
-    <div class="segm" id="cvUnitSeg" style="margin-bottom:10px;"></div>
+    <div class="segm" id="cvUnitSeg" style="margin-bottom:10px;"></div><div class="unit-hint" id="cvUnitHint"></div>
     <div class="big-in"><input id="cvVal" class="num lg" type="number" inputmode="decimal" min="1" placeholder="400" oninput="cvInput()"><span class="unit" id="cvUnit">m</span></div>
     <div class="sexrow" id="cvSexWrap"><span class="sx-l">Il valore scritto è per</span><div class="segm sexs"><button data-cv-sex="M" onclick="cvSex('M')">♂ Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">♀ Donna</button></div></div>
     <div class="quick" id="cvQuick"></div>
