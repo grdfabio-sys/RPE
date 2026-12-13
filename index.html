@@ -631,6 +631,18 @@ details.fold .table-scroll{margin:0 12px 12px;}
 .scale-head{flex-wrap:wrap;}
 .scale-rx{white-space:normal;text-align:left;}
 .view{overflow-x:clip;}
+
+.res-v{display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.2;}
+.res-v .mv{color:var(--chalk);}
+.res-v .fv{color:#D98AA6;font-size:14px;}
+.res-v.cal .mv{color:var(--steel);}
+.res-v.cal .fv{color:#D98AA6;}
+.res-legend{display:flex;justify-content:flex-end;gap:12px;padding:0 13px 6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;}
+.res-legend .mv{color:var(--chalk);} .res-legend .fv{color:#D98AA6;}
+.sexrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+.sx-l{font-size:12px;color:var(--chalk-dim);}
+.sexs{flex:1 1 170px;}
+.sexs button{font-size:12.5px;}
 </style>
 </head>
 <body>
@@ -784,69 +796,122 @@ function scaleFilter(q){ q=(q||"").toLowerCase().trim(); document.querySelectorA
 /* Tutto passa per i metri di corsa equivalenti, con i rapporti delle tabelle Mayhem:
    400 m run = 500/400 m Row e Ski = 1000/800 m Bike Erg = 30/24 cal Assault = 24/19 cal Echo.
    Calorie erg (Row/Ski/Bike Erg): 40/32 cal = 30/24 cal Assault (Assault = Air Runner = 0,75 × cal erg). */
-const CV_MACHINES=[
- {id:"run",  name:"Run",          m:{M:1,   F:1},  cal:null},
- {id:"row",  name:"Row",          m:{M:1.25,F:1},  cal:{M:0.1,F:0.08}},
- {id:"ski",  name:"Ski Erg",      m:{M:1.25,F:1},  cal:{M:0.1,F:0.08}},
- {id:"bike", name:"Bike Erg",     m:{M:2.5, F:2},  cal:{M:0.1,F:0.08}},
- {id:"aslt", name:"Assault Bike", m:null,          cal:{M:0.075,F:0.06}},
- {id:"echo", name:"Echo Bike",    m:null,          cal:{M:0.06, F:0.0475}},
- {id:"air",  name:"Air Runner",   m:null,          cal:{M:0.075,F:0.06}}
+/* Ogni fattore = unità della macchina per 1 metro di corsa, per uomo (M) e donna (F).
+   CrossFit: "CAP Machine Conversion Chart" (CrossFit Affiliate Programming, 2023), riga 400 m.
+   Mayhem: "Cardio Conversions" (Mayhem Athlete). */
+const CV_SOURCES={
+ cf:{name:"CrossFit ufficiale", short:"CrossFit", note:"CrossFit Affiliate Programming — Machine Conversions (2023). Riferimento 400 m run = 500/400 m Row = 40/32 cal Row = 32/24 cal Assault o Echo.",
+  machines:[
+   {id:"run", name:"Run",          m:{M:1,F:1}, cal:null},
+   {id:"row", name:"Row",          m:{M:1.25,F:1}, cal:{M:0.1,F:0.08}},
+   {id:"ski", name:"Ski Erg",      m:{M:1.25,F:1}, cal:{M:0.1,F:0.08}},
+   {id:"bike",name:"Bike Erg",     m:{M:2.5,F:2},  cal:{M:0.1,F:0.08}},
+   {id:"aslt",name:"Assault Bike", m:{M:2,F:1.625},cal:{M:0.08,F:0.06}},
+   {id:"echo",name:"Echo Bike",    m:{M:2,F:1.625},cal:{M:0.08,F:0.06}}
+  ]},
+ mh:{name:"Mayhem Athlete", short:"Mayhem", note:"Mayhem Athlete — Cardio Conversions. Riferimento 400 m run = 500/400 m Row = 30/24 cal Assault = 24/19 cal Echo. Le calorie di Row/Ski/Bike Erg sono collegate ai metri tramite l'Assault Bike.",
+  machines:[
+   {id:"run", name:"Run",          m:{M:1,F:1}, cal:null},
+   {id:"row", name:"Row",          m:{M:1.25,F:1}, cal:{M:0.1,F:0.08}},
+   {id:"ski", name:"Ski Erg",      m:{M:1.25,F:1}, cal:{M:0.1,F:0.08}},
+   {id:"bike",name:"Bike Erg",     m:{M:2.5,F:2},  cal:{M:0.1,F:0.08}},
+   {id:"aslt",name:"Assault Bike", m:null, cal:{M:0.075,F:0.06}},
+   {id:"echo",name:"Echo Bike",    m:null, cal:{M:0.06,F:0.0475}},
+   {id:"air", name:"Air Runner",   m:null, cal:{M:0.075,F:0.06}}
+  ]}
+};
+const cfCalHead=["Durata","Run","Bike Erg (♂/♀)","Row / Ski (♂/♀)","Assault (♂/♀)","Echo (♂/♀)"];
+const cfCal=[
+ ["0:45–1:00","200 m","15/12","15/12","15/12","15/12"],
+ ["1:30–2:00","400 m","40/32","40/32","32/24","32/24"],
+ ["2:30–3:00","600 m","50/40","50/40","45/36","45/36"],
+ ["3:30–4:00","800 m","75/60","75/60","60/48","60/48"],
+ ["5:00–6:00","1.200 m","100/80","100/80","90/75","90/75"],
+ ["7:00–9:00","1.600 m","150/125","150/125","150/90","150/90"],
+ ["17:00–22:00","5.000 m","400/320","400/320","300/240","300/240"],
+ ["40:00–50:00","10.000 m","800/640","800/640","600/480","600/480"]
 ];
-const CV_QUICK={m:[100,200,400,500,800,1000,1600,2000,5000],cal:[8,10,12,15,20,25,30,40,50]};
-const CV_KEY="rpeCardioConv_v2";
-let cv={from:"run", unit:"m", val:400, sex:"M"};
+const cfMetHead=["Durata","Run","Bike Erg (♂/♀)","Row / Ski (♂/♀)","Assault (♂/♀)","Echo (♂/♀)"];
+const cfMet=[
+ ["0:45–1:00","200 m","500/400","250/200","400/300","400/300"],
+ ["1:30–2:00","400 m","1.000/800","500/400","800/650","800/650"],
+ ["3:30–4:00","800 m","2.000/1.600","1.000/800","1.600/1.300","1.600/1.300"],
+ ["7:00–8:00","1.600 m","4.000/3.200","2.000/1.600","3.200/2.600","3.200/2.600"],
+ ["17:00–20:00","5.000 m","10.000/8.000","5.000/4.000","8.000/6.500","8.000/6.500"],
+ ["40:00–50:00","10.000 m","20.000/16.000","10.000/8.000","16.000/13.000","16.000/13.000"]
+];
+const CV_QUICK={m:[100,200,250,400,500,800,1000,1600,2000,5000],cal:[10,12,15,20,24,25,30,40,50]};
+const CV_KEY="rpeCardioConv_v3";
+let cv={src:"cf", from:"run", unit:"m", val:400, sex:"M"};
 try{ const s=JSON.parse(localStorage.getItem(CV_KEY)); if(s) cv=Object.assign(cv,s); }catch(e){}
+if(!CV_SOURCES[cv.src]) cv.src="cf";
 function cvSave(){ try{ localStorage.setItem(CV_KEY, JSON.stringify(cv)); }catch(e){} }
-function cvSrc(){ return CV_MACHINES.find(m=>m.id===cv.from)||CV_MACHINES[0]; }
-function cvFixUnit(){ const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal"; }
-function cvFmtM(v){ const r=v>=1000?Math.round(v/50)*50:Math.round(v/5)*5; return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" m"; }
-function cvFmtC(v){ return Math.max(1,Math.round(v))+" cal"; }
+function cvList(){ return CV_SOURCES[cv.src].machines; }
+function cvSrc(){ return cvList().find(m=>m.id===cv.from)||cvList()[0]; }
+function cvFix(){ if(!cvList().some(m=>m.id===cv.from)) cv.from="run"; const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal"; }
+function cvRoundM(v){ return v>=1000?Math.round(v/50)*50:Math.round(v/5)*5; }
+function cvFmtM(v){ return String(cvRoundM(v)).replace(/\B(?=(\d{3})+(?!\d))/g,"."); }
+function cvFmtC(v){ return String(Math.max(1,Math.round(v))); }
+function cvRunM(){ const v=parseFloat((""+(cv.val??"")).replace(",",".")); if(!v||v<=0) return null;
+  const m=cvSrc(); const sex=(m.id==="run")?"M":cv.sex; return v/m[cv.unit][sex]; }
+function cvCell(m,u,runM){
+  if(!m[u]) return `<div class="res-v na">—</div>`;
+  const f=u==="m"?cvFmtM:cvFmtC;
+  return `<div class="res-v${u==="cal"?" cal":""}"><span class="mv">${f(runM*m[u].M)}</span><span class="fv">${f(runM*m[u].F)}</span></div>`;
+}
 function cvRender(){
   const out=document.getElementById("cvOut"); if(!out) return;
-  cvFixUnit();
-  const src=cvSrc();
-  document.querySelectorAll("[data-cv-sex]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-sex")===cv.sex));
-  document.querySelectorAll("[data-cv-m]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-m")===cv.from));
+  cvFix(); const src=cvSrc();
+  document.querySelectorAll("[data-cv-src]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-src")===cv.src));
+  document.getElementById("cvMachines").innerHTML=cvList().map(m=>`<button class="mbtn${m.id===cv.from?" on":""}" onclick="cvSetMachine('${m.id}')">${m.name}<small>${[m.m?"metri":"",m.cal?"calorie":""].filter(Boolean).join(" · ")}</small></button>`).join("");
   const us=document.getElementById("cvUnitSeg");
   us.innerHTML=["m","cal"].filter(u=>src[u]).map(u=>`<button class="${u===cv.unit?"on":""}" onclick="cvSetUnit('${u}')">${u==="m"?"Metri":"Calorie"}</button>`).join("");
   us.style.display=(src.m&&src.cal)?"flex":"none";
+  const sx=document.getElementById("cvSexWrap");
+  sx.style.display=src.id==="run"?"none":"flex";
+  sx.querySelectorAll("[data-cv-sex]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cv-sex")===cv.sex));
   document.getElementById("cvUnit").textContent=cv.unit;
   const inp=document.getElementById("cvVal"); if(inp && document.activeElement!==inp) inp.value=cv.val??"";
-  const v=parseFloat((""+(cv.val??"")).replace(",","."));
+  const v=parseFloat(cv.val);
   document.getElementById("cvQuick").innerHTML=CV_QUICK[cv.unit].map(q=>`<button class="${q===v?"on":""}" onclick="cvSetVal(${q})">${q}</button>`).join("");
-  if(!v||v<=0){ out.innerHTML='<div class="empty">Scrivi la distanza o le calorie del workout.</div>'; return; }
-  const runM=v/src[cv.unit][cv.sex];
-  out.innerHTML=`<div class="res-head"><span style="text-align:left">Macchinario</span><span>Metri</span><span>Calorie</span></div><div class="res-list">`+
-    CV_MACHINES.map(m=>`<div class="res-it${m.id===src.id?" src":""}"><div class="res-n">${m.id===src.id?"<small>Il tuo workout</small>":""}${m.name}</div>`+
-      `<div class="res-v${m.m?"":" na"}">${m.m?cvFmtM(runM*m.m[cv.sex]):"—"}</div>`+
-      `<div class="res-v cal${m.cal?"":" na"}">${m.cal?cvFmtC(runM*m.cal[cv.sex]):"—"}</div></div>`).join("")+`</div>`;
+  document.getElementById("cvNote").textContent="Fonte: "+CV_SOURCES[cv.src].note+" Valori indicativi e arrotondati.";
+  const runM=cvRunM();
+  if(!runM){ out.innerHTML='<div class="empty">Scrivi la distanza o le calorie del workout.</div>'; return; }
+  out.innerHTML=`<div class="res-head"><span style="text-align:left">Macchinario</span><span>Metri</span><span>Calorie</span></div>
+    <div class="res-legend"><span class="mv">♂ uomo</span><span class="fv">♀ donna</span></div><div class="res-list">`+
+    cvList().map(m=>`<div class="res-it${m.id===src.id?" src":""}"><div class="res-n">${m.id===src.id?"<small>Il tuo workout</small>":""}${m.name}</div>${cvCell(m,"m",runM)}${cvCell(m,"cal",runM)}</div>`).join("")+`</div>`;
 }
 function cvSetVal(q){ cv.val=q; const i=document.getElementById("cvVal"); if(i) i.value=q; cvSave(); cvRender(); }
 function cvInput(){ cv.val=document.getElementById("cvVal").value; cvSave(); cvRender(); }
-function cvSetUnit(u){ if(u===cv.unit) return; const src=cvSrc(); const v=parseFloat(cv.val);
-  if(v>0 && src[u]){ const runM=v/src[cv.unit][cv.sex]; const nv=runM*src[u][cv.sex]; cv.val=u==="cal"?Math.round(nv):Math.round(nv/5)*5; }
-  cv.unit=u; cvSave(); cvRender(); }
-function cvSetMachine(id){ const v=parseFloat(cv.val), old=cvSrc(); const runM=v>0?v/old[cv.unit][cv.sex]:null;
-  cv.from=id; const src=cvSrc(); if(!src[cv.unit]) cv.unit=src.m?"m":"cal";
-  if(runM){ const nv=runM*src[cv.unit][cv.sex]; cv.val=cv.unit==="cal"?Math.round(nv):(nv>=1000?Math.round(nv/50)*50:Math.round(nv/5)*5); }
-  cvSave(); cvRender(); }
+function cvApply(change){
+  const runM=cvRunM(); change(); cvFix();
+  if(runM){ const m=cvSrc(); const sex=m.id==="run"?"M":cv.sex; const nv=runM*m[cv.unit][sex]; cv.val=cv.unit==="cal"?Math.round(nv):cvRoundM(nv); }
+  cvSave(); cvRender();
+}
+function cvSetUnit(u){ if(u!==cv.unit) cvApply(()=>{cv.unit=u;}); }
+function cvSetMachine(id){ cvApply(()=>{cv.from=id; const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal";}); }
 function cvSex(x){ cv.sex=x; cvSave(); cvRender(); }
+function cvSetSource(k){ cv.src=k; cvFix(); cvSave(); cvRender(); renderCardioTables(); }
+function renderCardioTables(){ const t=document.getElementById("cvTables"); if(!t) return;
+  t.innerHTML = cv.src==="cf"
+   ? `<details class="fold"><summary>Tabella CrossFit — calorie</summary>`+dataTable(cfCalHead,cfCal)+`</details><details class="fold"><summary>Tabella CrossFit — metri</summary>`+dataTable(cfMetHead,cfMet)+`</details>`
+   : `<details class="fold"><summary>Tabella Mayhem — distanza</summary>`+dataTable(mayhemDistHead, mayhemDistance)+`</details><details class="fold"><summary>Tabella Mayhem — calorie</summary>`+dataTable(mayhemCalHead, mayhemCalorie)+`</details>`;
+}
 function renderCardioTab(){
   let h=`<div class="card2 accent">
-    <div class="lbl">Categoria</div>
-    <div class="segm steel"><button data-cv-sex="M" onclick="cvSex('M')">Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">Donna</button></div>
+    <div class="lbl">Fonte</div>
+    <div class="segm steel">${Object.keys(CV_SOURCES).map(k=>`<button data-cv-src="${k}" onclick="cvSetSource('${k}')">${CV_SOURCES[k].name}</button>`).join("")}</div>
     <div class="lbl">Macchinario del workout</div>
-    <div class="mgrid">${CV_MACHINES.map(m=>`<button class="mbtn" data-cv-m="${m.id}" onclick="cvSetMachine('${m.id}')">${m.name}<small>${[m.m?"metri":"",m.cal?"calorie":""].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>
+    <div class="mgrid" id="cvMachines"></div>
     <div class="lbl">Quanto</div>
     <div class="segm" id="cvUnitSeg" style="margin-bottom:10px;"></div>
     <div class="big-in"><input id="cvVal" class="num lg" type="number" inputmode="decimal" min="1" placeholder="400" oninput="cvInput()"><span class="unit" id="cvUnit">m</span></div>
+    <div class="sexrow" id="cvSexWrap"><span class="sx-l">Il valore scritto è per</span><div class="segm sexs"><button data-cv-sex="M" onclick="cvSex('M')">♂ Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">♀ Donna</button></div></div>
     <div class="quick" id="cvQuick"></div>
   </div>
-  <div class="card2"><div class="eyebrow">Equivalenze</div><div id="cvOut"></div>
-  <div class="foot-note">Valori indicativi (fonte: Mayhem Athlete — Cardio Conversions), arrotondati. Le calorie di Row / Ski / Bike Erg sono collegate ai metri tramite l'Assault Bike (400 m run ≈ 30 cal Assault ≈ 40 cal Row, uomo).</div></div>`;
-  h+=`<details class="fold"><summary>Tabella distanza</summary>`+dataTable(mayhemDistHead, mayhemDistance)+`</details>`;
-  h+=`<details class="fold"><summary>Tabella calorie</summary>`+dataTable(mayhemCalHead, mayhemCalorie)+`</details>`;
+  <div class="card2"><div class="eyebrow">Equivalenze uomo e donna</div><div id="cvOut"></div><div class="foot-note" id="cvNote"></div></div>
+  <div id="cvTables"></div>`;
+  setTimeout(renderCardioTables,0);
   return h;
 }
 
