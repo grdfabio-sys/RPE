@@ -80,7 +80,19 @@ h1,h2,h3,.display{font-family:'Oswald',sans-serif;text-transform:uppercase;lette
 .upper-week-select .chev svg{width:16px;height:16px;display:block;}
 .upper-sess-chips{display:flex;gap:6px;flex:1 1 auto;flex-wrap:wrap;}
 .upper-sess-chips .chip{appearance:none;-webkit-appearance:none;padding:0 14px;font-family:'IBM Plex Mono',monospace;line-height:1;}
-.inner-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.inner-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.inner-tabs button{min-width:calc(50% - 4px);}
+.cv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.cv-row select,.cv-row input{padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:14px;}
+.cv-row input{width:110px;}
+.cv-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+.cv-seg button{padding:8px 14px;background:var(--panel);color:var(--chalk-dim);border:0;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;}
+.cv-seg button.active{background:var(--brass);color:#1a1508;}
+.cv-out{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:6px;}
+.cv-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;}
+.cv-tile.src{border-color:var(--brass);}
+.cv-tile small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:3px;}
+.cv-tile b{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--chalk);}
 .inner-tabs button{flex:1;padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;}
 .inner-tabs button.active{background:var(--steel);color:#0c1b22;border-color:var(--steel);}
 .home-btn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--chalk);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
@@ -551,7 +563,8 @@ tr:last-child td{border-bottom:none;}
       </div>
     </div>
 
-    <button class="biblio-btn" onclick="showView('lib')">📚 Apri la biblioteca →</button>
+    <button class="biblio-btn" onclick="guideView='cardio';showView('lib')">🚣 Conversioni cardio macchinari →</button>
+    <button class="biblio-btn" style="margin-top:10px;" onclick="showView('lib')">📚 Apri la biblioteca →</button>
   </div>
 </div>
 
@@ -660,13 +673,15 @@ function renderGuideDetail(){
     <button data-guide-view="scaling" class="${guideView==="scaling"?"active":""}">Scaling & sostituzioni</button>
     <button data-guide-view="rpe" class="${guideView==="rpe"?"active":""}">Guide RPE</button>
     <button data-guide-view="pct" class="${guideView==="pct"?"active":""}">% del massimale</button>
+    <button data-guide-view="cardio" class="${guideView==="cardio"?"active":""}">Conversioni cardio</button>
   </div>`;
-  h += guideView==="rpe" ? renderRpeTab() : guideView==="pct" ? renderPctTab() : renderScalingTab();
+  h += guideView==="rpe" ? renderRpeTab() : guideView==="pct" ? renderPctTab() : guideView==="cardio" ? renderCardioTab() : renderScalingTab();
   wrap.innerHTML=h;
   wrap.querySelectorAll("[data-guide-view]").forEach(b=>{
     b.addEventListener("click", ()=>{ guideView=b.getAttribute("data-guide-view"); renderGuideDetail(); window.scrollTo(0,0); });
   });
   if(guideView==="pct" && typeof st!=="undefined" && st.one){ try{ pctCalc(); }catch(e){} }
+  if(guideView==="cardio"){ cvRender(); }
 }
 function renderScalingTab(){
   let h=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — Scaling & Movement Substitutions</div>`;
@@ -677,8 +692,62 @@ function renderScalingTab(){
   mayhemScaling.forEach(m=>{
     h+=`<div class="scale-card"><div class="scale-head"><h3>${m.move}</h3>${m.rx?`<div class="scale-rx">${m.rx}</div>`:""}</div><ol>`+m.opts.map(o=>`<li>${o}</li>`).join("")+`</ol>${m.note?`<div class="scale-note">${m.note}</div>`:""}</div>`;
   });
-  h+=`<div class="section-label"><span>Conversioni cardio — distanza</span><div class="line"></div></div>`+dataTable(mayhemDistHead, mayhemDistance);
-  h+=`<div class="section-label"><span>Conversioni cardio — calorie</span><div class="line"></div></div>`+dataTable(mayhemCalHead, mayhemCalorie);
+  h+=`<p style="font-size:12.5px;color:var(--chalk-dim);margin:18px 0 0;">Le tabelle per convertire corsa, row, bike, ski e air bike sono nella scheda <b>Conversioni cardio</b>.</p>`;
+  return h;
+}
+
+/* ============== CONVERSIONI CARDIO (convertitore) ============== */
+/* Tutto passa per i metri di corsa equivalenti, con i rapporti delle tabelle Mayhem:
+   400 m run = 500/400 m Row e Ski = 1000/800 m Bike Erg = 30/24 cal Assault = 24/19 cal Echo.
+   Calorie erg (Row/Ski/Bike Erg): 40/32 cal = 30/24 cal Assault (Assault = Air Runner = 0,75 × cal erg). */
+const CV_MACHINES=[
+ {id:"run",  name:"Run",              unit:"m",   per:{M:1,      F:1}},
+ {id:"row",  name:"Row",              unit:"m",   per:{M:1.25,   F:1}},
+ {id:"ski",  name:"Ski Erg",          unit:"m",   per:{M:1.25,   F:1}},
+ {id:"bike", name:"Bike Erg",         unit:"m",   per:{M:2.5,    F:2}},
+ {id:"aslt", name:"Assault Bike",     unit:"cal", per:{M:0.075,  F:0.06}},
+ {id:"echo", name:"Echo Bike",        unit:"cal", per:{M:0.06,   F:0.0475}},
+ {id:"air",  name:"Air Runner",       unit:"cal", per:{M:0.075,  F:0.06}},
+ {id:"ergc", name:"Row / Ski / Bike Erg", unit:"cal", per:{M:0.1, F:0.08}}
+];
+const CV_KEY="rpeCardioConv_v1";
+let cv={from:"run", val:400, sex:"M"};
+try{ const s=JSON.parse(localStorage.getItem(CV_KEY)); if(s) cv=Object.assign(cv,s); }catch(e){}
+function cvSave(){ try{ localStorage.setItem(CV_KEY, JSON.stringify(cv)); }catch(e){} }
+function cvFmt(v,unit){
+  if(unit==="cal") return Math.max(1,Math.round(v))+" cal";
+  const r=v>=1000?Math.round(v/50)*50:Math.round(v/5)*5;
+  return String(r).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" m";
+}
+function cvRender(){
+  const out=document.getElementById("cvOut"); if(!out) return;
+  const src=CV_MACHINES.find(m=>m.id===cv.from)||CV_MACHINES[0];
+  const v=parseFloat((""+(cv.val??"")).replace(",","."));
+  const u=document.getElementById("cvUnit"); if(u) u.textContent=src.unit;
+  document.querySelectorAll("[data-cv-sex]").forEach(b=>b.classList.toggle("active", b.getAttribute("data-cv-sex")===cv.sex));
+  if(!v||v<=0){ out.innerHTML='<div class="res-hint">Scrivi la distanza o le calorie del workout.</div>'; return; }
+  const runM=v/src.per[cv.sex];
+  out.innerHTML=CV_MACHINES.map(m=>`<div class="cv-tile${m.id===src.id?" src":""}"><small>${m.name}</small><b>${cvFmt(runM*m.per[cv.sex],m.unit)}</b></div>`).join("");
+}
+function cvInput(){
+  cv.from=document.getElementById("cvFrom").value;
+  cv.val=document.getElementById("cvVal").value;
+  cvSave(); cvRender();
+}
+function cvSex(x){ cv.sex=x; cvSave(); cvRender(); }
+function renderCardioTab(){
+  let h=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — Cardio Conversions</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">Converti distanze e calorie tra i macchinari mantenendo lo stesso stimolo. Valori indicativi: dove trovi <b>uomo/donna</b> (es. 500/400 m) il primo è per gli uomini, il secondo per le donne.</p></div>`;
+  h+=`<div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+    <label style="display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:8px;">Convertitore</label>
+    <div class="cv-row">
+      <select id="cvFrom" onchange="cvInput()">${CV_MACHINES.map(m=>`<option value="${m.id}"${m.id===cv.from?" selected":""}>${m.name} (${m.unit})</option>`).join("")}</select>
+      <input id="cvVal" type="number" inputmode="decimal" min="1" placeholder="es. 400" value="${cv.val??""}" oninput="cvInput()"><span id="cvUnit" class="rm2-x">m</span>
+    </div>
+    <div class="cv-row"><div class="cv-seg"><button data-cv-sex="M" onclick="cvSex('M')">Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">Donna</button></div></div>
+    <div id="cvOut" class="cv-out"></div>
+  </div>`;
+  h+=`<div class="section-label"><span>Tabella — distanza</span><div class="line"></div></div>`+dataTable(mayhemDistHead, mayhemDistance);
+  h+=`<div class="section-label"><span>Tabella — calorie</span><div class="line"></div></div>`+dataTable(mayhemCalHead, mayhemCalorie);
   return h;
 }
 function renderRpeTab(){
