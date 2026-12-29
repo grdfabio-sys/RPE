@@ -952,6 +952,22 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 .bn-note{display:block;font-size:11.5px;color:var(--chalk-dim);margin-top:2px;}
 .ch-pt.sc{fill:var(--bg);}
 .f-l small{color:var(--chalk-dim);font-weight:400;text-transform:none;letter-spacing:0;}
+.sk-lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:4px;}
+.sk-lv span{background:var(--panel-alt);border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:center;font-size:10.5px;color:var(--chalk-dim);line-height:1.25;}
+.sk-lv span.on{border-color:var(--brass);color:var(--chalk);background:rgba(201,162,75,.12);}
+.sk-lv small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;margin-top:2px;}
+.sk-pre .pq.ok::marker{color:var(--moss);} .sk-pre .pq.ok{color:var(--chalk);} .sk-pre .pq.ok small{color:var(--moss);} .sk-pre .pq.no small{color:#e07b6c;}
+.sk-prog{margin:0;padding-left:20px;font-size:13px;line-height:1.5;color:var(--chalk-dim);} .sk-prog li{margin:4px 0;}
+.sk-prog li.done{text-decoration:line-through;opacity:.6;} .sk-prog li.cur{color:var(--chalk);}
+.sk-prog em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:9.5px;text-transform:uppercase;background:var(--brass);color:#1a1508;padding:1px 6px;border-radius:6px;margin-left:4px;}
+.wp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--panel-alt);}
+.wp-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;} .wp-h b{color:var(--chalk);font-size:14px;} .wp-h span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--chalk-dim);text-align:right;}
+.wp-t{font-size:12.5px;color:var(--chalk);margin-top:5px;line-height:1.45;}
+.wp-s{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;} .wp-s span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 7px;color:var(--chalk-dim);}
+.wp-tip{font-size:13px;color:var(--chalk);line-height:1.5;margin:0;}
+.btn.sm{padding:8px 12px;font-size:12px;margin-top:8px;}
+.sx-mini{width:auto;} .sx-mini button{padding:6px 10px;}
+.sk-prog em{white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -978,7 +994,7 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-29.2";
+const APP_VER="2026-12-29.3";
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
@@ -1975,7 +1991,7 @@ function benchPick(v){ benchSel=v; renderMaxView(); }
 function benchInputs(kind){
   if(kind==="time"||kind==="hold") return `<label class="f-l">${kind==="hold"?"Tempo di tenuta":"Tempo"} <small>(min:sec, es. 4:32)</small></label><input id="bnT" class="f-in" type="text" inputmode="decimal" placeholder="${kind==="hold"?"0:45":"4:32"}">`;
   if(kind==="rr") return `<div class="f-grid"><div><label class="f-l">Round completi</label><input id="bnR" class="f-in" type="number" inputmode="numeric" min="0" placeholder="18"></div><div><label class="f-l">+ ripetizioni</label><input id="bnRr" class="f-in" type="number" inputmode="numeric" min="0" placeholder="7"></div></div>`;
-  return `<label class="f-l">Ripetizioni</label><input id="bnN" class="f-in" type="number" inputmode="numeric" min="1" placeholder="25">`;
+  return `<label class="f-l">Ripetizioni</label><input id="bnN" class="f-in" type="number" inputmode="numeric" min="0" placeholder="25">`;
 }
 function renderBenchForm(){
   const isNew=benchSel==="__new", pr=bPreset(benchSel), kind=isNew?benchNewKind:bKindOf(benchSel);
@@ -1984,7 +2000,7 @@ function renderBenchForm(){
     <div class="eyebrow">Nuovo risultato</div>
     <label class="f-l" style="margin-top:0;">WOD o test</label>
     <select id="bnSel" class="f-in" onchange="benchPick(this.value)">${benchOptions(benchSel)}</select>
-    ${pr?`<div class="bn-desc">${scLocal(pr.d)}</div>`:""}${own&&own.desc?`<div class="bn-desc">${esc(own.desc)}</div>`:""}
+    ${pr?`<div class="bn-desc">${scLocal(pr.d)}</div>`:""}${SKILL[benchSel]?`<button class="btn ghost sm" style="margin:0 0 4px;" onclick="skillGuide('${benchSel}')">Come si sblocca e si migliora →</button>`:""}${own&&own.desc?`<div class="bn-desc">${esc(own.desc)}</div>`:""}
     ${isNew?`<label class="f-l">Nome</label><input id="bnName" class="f-in" placeholder="es. Open 25.1, EMOM 10 clean" value="${esc(benchTmp.name)}">
       <label class="f-l">Descrizione <small>(facoltativa)</small></label><input id="bnDesc" class="f-in" placeholder="es. AMRAP 15: 15 lateral burpee, 12 DB snatch…" value="${esc(benchTmp.desc)}">
       <label class="f-l">Come si misura</label><div class="segm mini">${Object.entries(BENCH_KIND).map(([k,t])=>`<button class="${benchNewKind===k?"on":""}" onclick="benchKind('${k}')">${t}</button>`).join("")}</div>`:""}
@@ -2004,7 +2020,7 @@ function saveBench(){
     date:document.getElementById("bnNoDate").checked?"":document.getElementById("bnDate").value};
   if(kind==="time"||kind==="hold"){ e.v=parseTime(document.getElementById("bnT").value); if(!e.v){ toast("Scrivi il tempo come min:sec"); return; } }
   else if(kind==="rr"){ e.v=parseInt(document.getElementById("bnR").value)||0; e.r=parseInt(document.getElementById("bnRr").value)||0; if(!e.v&&!e.r){ toast("Scrivi round e ripetizioni"); return; } }
-  else { e.v=parseInt(document.getElementById("bnN").value); if(!(e.v>0)){ toast("Scrivi le ripetizioni"); return; } }
+  else { const raw=document.getElementById("bnN").value; e.v=parseInt(raw); if(raw===""||!(e.v>=0)){ toast("Scrivi le ripetizioni (anche 0)"); return; } }
   const list=getBench(); let b=list.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!b){ b={id:newId(), name, kind, desc, entries:[]}; list.push(b); }
   const prevBest=b.entries.length?bBest(b):null;
@@ -2032,6 +2048,151 @@ function benchChart(b){
     <text x="${Math.min(pts[pts.length-1].x,W-PR)}" y="${Math.max(10,pts[pts.length-1].y-10)}" class="ch-lab" text-anchor="end">${bFmt(b,h[h.length-1])}</text>
   </svg><div class="ch-tip">${b.kind==="time"?"Più in alto = tempo più basso. ":""}<span class="ch-key"><i class="k-pr"></i> record</span> · punti vuoti = scaled</div></div>`;
 }
+
+/* ============== BENCHMARK · COME MIGLIORARE ==============
+   Skill: livelli e prerequisiti da standard di allenatori CrossFit (indicativi), progressioni (CrossFit Gymnastics),
+   allenamento a serie sotto il massimo (EMOM, serie di qualità; "grease the groove" come opzione: poche prove).
+   WOD: peso RX in % del tuo 1RM con le zone dello Scaling; serie da ~60% del tuo massimo di skill. */
+let benchTab="trend";
+const SKILL={
+ "Max Pull-Up":{lv:[1,10,25,40], pre:[["3-5 trazioni strette","Max Strict Pull-Up",3],["Hollow hold 30 s"],["Appeso attivo (scapole attive) 30 s"]],
+   prog:["Kip swing alla sbarra: hollow ↔ arch senza piegare le braccia","Kip swing + tirata fino a metà","Kipping pull-up singole, poi serie da 3-5","Serie lunghe; butterfly solo con 5+ strette e 15+ kipping"],
+   tech:["Il movimento parte dal kip (hollow ↔ arch), non dalle braccia","Spingi la sbarra verso i piedi in cima, poi torna in arch","Mento sopra la sbarra a ogni ripetizione"]},
+ "Max Strict Pull-Up":{lv:[1,5,12,20], pre:[["15 ring row di fila"],["Appeso alla sbarra 30 s"]],
+   prog:["Ring row con corpo sempre più orizzontale","Negative: sali saltando, scendi in 3-5 secondi (3-5 per serie, non di più)","Trazioni con elastico, elastico sempre più leggero","Prima trazione completa, poi serie da 2-3"],
+   tech:["Parti da braccia tese, scapole attive","Petto verso la sbarra, gomiti verso le tasche","Discesa controllata fino in fondo"]},
+ "Max Chest-to-Bar":{lv:[1,10,20,30], pre:[["10 kipping pull-up","Max Pull-Up",10],["3 trazioni strette","Max Strict Pull-Up",3]],
+   prog:["Strict chest-to-bar o trazioni strette alte","Kipping pull-up tirando più in alto","Chest-to-bar singole, poi serie da 3-5"],
+   tech:["Kip più ampio rispetto al pull-up","In cima spingi i gomiti indietro e porta il petto alla sbarra","Torna subito in arch per la ripetizione dopo"]},
+ "Max Toes-to-Bar":{lv:[1,10,20,30], pre:[["Appeso attivo 30 s"],["Hollow hold 30 s"],["10 knees-to-elbows"]],
+   prog:["Kip swing alla sbarra (hollow ↔ arch)","Hanging knee raise, poi knees-to-elbows","Toes-to-bar singole con stacco","Serie da 3-5 collegate con il kip"],
+   tech:["Le braccia tirano la sbarra verso il basso mentre alzi i piedi","Dopo il tocco spingi via e torna in arch: il ritmo è tutto","Serie brevi nei WOD: ti stanchi la presa velocemente"]},
+ "Max Double Under":{lv:[1,30,75,150], pre:[["100 single under di fila"]],
+   prog:["Single under alti e regolari (1-2 minuti di fila)","1 doppio ogni 3-4 singoli","Doppi singoli consecutivi: 2, 3, 5…","Serie da 20-50"],
+   tech:["Gira la corda con i polsi, gomiti vicini ai fianchi","Salto piccolo e dritto, piedi quasi uniti, niente gambe piegate dietro","Corda della lunghezza giusta: con un piede sopra, le maniglie arrivano sotto le ascelle"]},
+ "Max HSPU":{lv:[1,10,20,30], pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["20 push-up di fila","Max Push-Up",20]],
+   prog:["Pike push-up, poi con i piedi sul box","Negative in verticale: scendi in 3-5 secondi","HSPU con abmat sotto la testa, togline uno alla volta","HSPU stretti, poi kipping (solo dopo 3-5 stretti)"],
+   tech:["Mani a forma di triangolo con la testa, larghe poco più delle spalle","Pancia chiusa, non inarcare la schiena","Testa che tocca a terra, poi spingi fino a braccia tese"]},
+ "Max Ring Muscle-Up":{lv:[1,3,7,15], pre:[["5 trazioni strette","Max Strict Pull-Up",5],["5 ring dip stretti"],["Tenuta in appoggio agli anelli 30 s"],["Appeso con false grip 20 s"]],
+   prog:["False grip: appeso e ring row con false grip","Transizione con anelli bassi (piedi a terra)","Kip swing agli anelli + tirata alta ai fianchi","Muscle-up con elastico, poi singoli"],
+   tech:["False grip: polso sopra l'anello","Tira gli anelli ai fianchi, non al petto","Transizione veloce: busto in avanti sopra gli anelli"]},
+ "Max Bar Muscle-Up":{lv:[1,5,10,20], pre:[["8 chest-to-bar","Max Chest-to-Bar",8],["5 trazioni strette","Max Strict Pull-Up",5],["10 dip alle parallele"]],
+   prog:["Kip con anche alla sbarra (hip-to-bar)","Bar muscle-up con elastico o saltato","Singoli, poi serie da 2-3"],
+   tech:["Kip ampio e chiusura forte delle anche","Braccia tese a lungo, poi tira la sbarra verso le anche","Passa sopra con il petto in avanti, gomiti dietro"]},
+ "Max Push-Up":{lv:[1,15,35,55], pre:[["Plank 45 s"]],
+   prog:["Push-up con le mani su un rialzo, sempre più basso","Push-up completi, serie da 3-5","Serie lunghe"],
+   tech:["Corpo dritto dalla testa ai talloni","Petto a terra, gomiti a circa 45° dal corpo","Braccia tese in cima"]},
+ "Handstand Hold":{lv:[1,30,60,120], hold:true, pre:[["Plank 60 s"],["Box pike hold 30 s"]],
+   prog:["Box pike hold (piedi sul box, anche sopra le spalle)","Wall walk e tenuta con petto al muro","Tenute al muro di 30-60 s","Tenuta libera: kick-up ed equilibrio con le dita"],
+   tech:["Spingi forte il pavimento, spalle vicine alle orecchie","Pancia chiusa e glutei contratti","Sguardo tra le mani"]}
+};
+const SK_LV=["Da sbloccare","Base","Intermedio","Avanzato","Molto avanzato"];
+const WOD_HOW={
+ "Fran":{lv:[180,300,480], parts:[{lift:["Thruster"],lb:[95,65],reps:[21,15,9]},{skill:"Max Pull-Up",n:"Pull-Up",reps:[21,15,9]}],
+   tip:"È uno sprint di 3-8 minuti: il 21 di thruster ti decide il WOD. Pochi stop, brevi (5-10 s), e transizioni veloci."},
+ "Grace":{lv:[150,240,420], parts:[{lift:["Clean & Jerk"],lb:[135,95],reps:[30]}],
+   tip:"Singole a ritmo costante (es. 1 ogni 10-15 s) battono le serie veloci seguite da pause lunghe."},
+ "Isabel":{parts:[{lift:["Squat Snatch","Power Snatch"],lb:[135,95],reps:[30]}], tip:"Singole a ritmo costante: trova un ritmo che reggi fino alla 30ª."},
+ "Diane":{parts:[{lift:["Deadlift"],lb:[225,155],reps:[21,15,9]},{skill:"Max HSPU",n:"HSPU",reps:[21,15,9]}], tip:"Lo stacco spezzalo prima di perdere la schiena dritta; gli HSPU in serie brevi fin dall'inizio."},
+ "Elizabeth":{parts:[{lift:["Squat Clean"],lb:[135,95],reps:[21,15,9]}], tip:"Clean in singole veloci o serie brevi; i ring dip in serie da 5-7 prima che cedano."},
+ "Helen":{lv:[480,660,900], parts:[{skill:"Max Pull-Up",n:"Pull-Up",reps:[12,12,12]}], tip:"Corri a passo sostenuto ma non a tutta: gli swing di fila e le trazioni in 1-2 serie fanno il tempo."},
+ "Karen":{parts:[], tip:"Scegli serie fisse (es. 15 o 10) con 3-5 respiri di pausa e mantienile: chi parte forte poi si pianta."},
+ "Annie":{parts:[{skill:"Max Double Under",n:"Double Under",reps:[50,40,30,20,10]}], tip:"Se i doppi saltano spesso, fermati 2-3 secondi e riparti calmo: le frustate costano più delle pause."},
+ "Jackie":{parts:[{lift:["Thruster"],lb:[45,35],reps:[50]},{skill:"Max Pull-Up",n:"Pull-Up",reps:[30]}], tip:"Row forte ma non a tutta (passo da 2.000 m); i thruster in 2-3 serie grandi."},
+ "Nancy":{parts:[{lift:["Overhead Squat"],lb:[95,65],reps:[15,15,15,15,15]}], tip:"Corri regolare; gli OHS di fila se il peso è leggero per te, altrimenti 8+7."},
+ "Kelly":{parts:[], tip:"È lungo (20-35 min): passo costante su corsa e box jump, wall ball in 2-3 serie."},
+ "Amanda":{parts:[{skill:"Max Ring Muscle-Up",n:"Ring Muscle-Up",reps:[9,7,5]},{lift:["Squat Snatch"],lb:[135,95],reps:[9,7,5]}], tip:"Muscle-up in serie brevi per non bruciare la presa; snatch in singole veloci."},
+ "Cindy":{lv:[24,19,13], rounds:true, parts:[{skill:"Max Pull-Up",n:"Pull-Up",reps:[5]},{skill:"Max Push-Up",n:"Push-Up",reps:[10]}], tip:"Il limite di solito sono i push-up: spezzali presto (es. 5+5) per tenere 1 round ogni 50-60 s."},
+ "Mary":{rounds:true, parts:[{skill:"Max HSPU",n:"HSPU",reps:[5]},{skill:"Max Pull-Up",n:"Pull-Up",reps:[15]}], tip:"HSPU e pistol pesano più del previsto: ritmo costante dal primo round."},
+ "Murph":{parts:[{skill:"Max Pull-Up",n:"Pull-Up",reps:[100]},{skill:"Max Push-Up",n:"Push-Up",reps:[200]}], tip:"Dividi il blocco centrale: per esempio 20 round di 5 pull-up, 10 push-up, 15 squat. La prima corsa facile."},
+ "DT":{parts:[{lift:["Deadlift"],lb:[155,105],reps:[12,12,12,12,12]},{lift:["Power Clean"],lb:[155,105],reps:[9,9,9,9,9]},{lift:["Push Jerk","Push Press"],lb:[155,105],reps:[6,6,6,6,6]}], tip:"Non mollare mai il bilanciere troppo a lungo: pause brevi con il bilanciere a terra, mai in mano."},
+ "JT":{parts:[{skill:"Max HSPU",n:"HSPU",reps:[21,15,9]},{skill:"Max Push-Up",n:"Push-Up",reps:[21,15,9]}], tip:"Tutto spinta: serie brevi fin dal primo round per non arrivare a zero."},
+ "Fight Gone Bad":{parts:[{lift:["Push Press"],lb:[75,55],reps:[20]}], tip:"Punteggio = ripetizioni: wall ball e row sono dove fai più punti, non mollarli."}
+};
+function bLatest(name){ const b=getBench().find(x=>x.name===name); if(!b||!b.entries.length) return null; return bBest(b); }
+function skillLevel(sk,v){ let i=0; sk.lv.forEach((t,k)=>{ if(v>=t) i=k+1; }); return i; }
+function rxSex(){ return pGet("rxSex","M"); }
+function setRxSex(x){ pSet("rxSex",x); renderMaxView(); }
+function skillHow(b){
+  const sk=SKILL[b.name]; if(!sk) return "";
+  const best=bBest(b), M=best.v, lvl=skillLevel(sk,M);
+  const unit=sk.hold?"s":"rip", f=v=>sk.hold?fmtT(v,1):v;
+  const lvHtml=`<div class="sk-lv">${SK_LV.map((t,i)=>`<span class="${i===lvl?"on":""}">${t}<small>${i===0?"0":i<4?`${f(sk.lv[i-1])}–${sk.hold?fmtT(sk.lv[i]-1,1):sk.lv[i]-1}`:`${f(sk.lv[3])}+`}</small></span>`).join("")}</div>`;
+  const pre=sk.pre.map(([t,bn,min])=>{ if(!bn) return `<li class="pq">${t}</li>`; const v=bLatest(bn); const ok=v&&v.v>=min;
+    return `<li class="pq ${v?(ok?"ok":"no"):""}">${t}${v?` <small>(il tuo: ${SKILL[bn]&&SKILL[bn].hold?fmtT(v.v,1):v.v+" rip"})</small>`:""}</li>`; }).join("");
+  const step=Math.min(sk.prog.length-1, lvl===0?0:lvl<=2?Math.max(0,sk.prog.length-2):sk.prog.length-1);
+  let train;
+  if(sk.hold){ const a=Math.max(10,Math.round(M*0.6)); train=`<li><b>3 volte a settimana: 5 tenute da ${fmtT(a,1)}</b>, recupero 1 min.</li><li>Una volta a settimana: 1 tenuta al massimo.</li>`; }
+  else if(M<1){ train=`<li><b>3 volte a settimana</b>, 10-15 minuti a inizio allenamento, sul passo della progressione indicato qui sopra.</li><li>Quando riesci a fare 3 serie da 5 di quel passo, passa al successivo.</li>`; }
+  else {
+    const e=Math.max(1,Math.round(M*0.4)), q=Math.max(1,Math.round(M*0.6)), g=Math.max(1,Math.round(M*0.5));
+    train=`<li><b>Giorno A · EMOM 10 min: ${e} ${unit}</b> a ogni minuto, pulite. Quando diventa facile aggiungi 1.</li>
+      <li><b>Giorno B · 5 serie da ${q} ${unit}</b>, recupero 2 min, senza arrivare al cedimento.</li>
+      <li>In più, se vuoi: 4-6 serie al giorno da ${g} distribuite nella giornata (metodo "grease the groove": molto usato, poche prove scientifiche).</li>`;
+  }
+  const goal=sk.hold?fmtT(Math.round(M*1.25),1):Math.max(M+1,Math.round(M*1.25));
+  return `<div class="imp">
+    <div class="lbl">Il tuo livello <span class="lbl-sub">— record ${f(M)} ${sk.hold?"":unit}</span></div>${lvHtml}
+    <div class="lbl">Prerequisiti</div><ul class="imp-l sk-pre">${pre}</ul>
+    <div class="lbl">Progressione</div><ol class="sk-prog">${sk.prog.map((t,i)=>`<li class="${i===step?"cur":i<step?"done":""}">${t}${i===step?` <em>sei qui</em>`:""}</li>`).join("")}</ol>
+    <div class="lbl">Come allenarlo · 4-6 settimane</div><ul class="imp-l">${train}</ul>
+    <div class="f-hint">Fallo a inizio seduta, a fresco, 2-3 volte a settimana. Ritesta tra 4-6 settimane: obiettivo indicativo <b>${goal}${sk.hold?"":" "+unit}</b>.</div>
+    <div class="lbl">Tecnica</div><ul class="imp-l">${sk.tech.map(t=>`<li>${t}</li>`).join("")}</ul>
+    <div class="foot-note">Livelli e prerequisiti sono indicazioni pratiche degli allenatori: le fonti non danno numeri identici.</div>
+  </div>`;
+}
+function cardioHow(b){
+  const best=bBest(b), T=best.v; let tips=[];
+  const pace=(sec)=>fmtT(sec,1);
+  if(b.name==="Row 500 m"){ const sp=T; tips=[`<b>8 × 250 m</b> al passo di ${pace(sp)}/500 m, recupero 1:30.`,`<b>4 × 500 m</b> a ${pace(sp+4)}/500 m, recupero 3 min.`,`Una volta a settimana: 20-30 min facili a ${pace(sp+25)}/500 m.`]; }
+  else if(b.name==="Row 2.000 m"){ const sp=T/4; tips=[`<b>5 × 500 m</b> a ${pace(sp-3)}/500 m, recupero 2 min.`,`<b>3 × 10 min</b> a ${pace(sp+8)}/500 m, recupero 2 min.`,`Il tuo passo gara è ${pace(sp)}/500 m: parti 1-2 s più lento e chiudi forte.`]; }
+  else if(b.name==="Ski 1.000 m"){ const sp=T/2; tips=[`<b>6 × 250 m</b> a ${pace(sp-3)}/500 m, recupero 1:30.`,`<b>3 × 6 min</b> a ${pace(sp+8)}/500 m, recupero 2 min.`]; }
+  else if(b.name==="Corsa 1 km"){ const p4=T*0.4; tips=[`<b>6 × 400 m</b> in ${pace(p4-3)}, recupero 1:30 camminando.`,`<b>3 × 800 m</b> in ${pace(T*0.8+4)}, recupero 2 min.`,`Una corsa facile di 30-40 min a settimana.`]; }
+  else if(b.name==="Corsa 5 km"){ const pk=T/5; tips=[`<b>5 × 1 km</b> a ${pace(pk-10)}/km, recupero 2 min.`,`<b>20 min</b> a ritmo "medio-duro" (${pace(pk+10)}/km).`,`Una corsa lunga facile di 45-60 min a ${pace(pk+60)}–${pace(pk+90)}/km.`]; }
+  else if(b.name==="Bike 50 cal"){ tips=[`<b>10 × 30 s a tutta / 30 s piano</b>.`,`<b>5 × 2 min</b> forte, recupero 2 min.`,`Spingi anche con le braccia e tieni le gambe veloci (60-80 rpm per i tratti lunghi).`]; }
+  if(!tips.length) return "";
+  return `<div class="imp"><div class="lbl">Come migliorarlo · 1-2 sedute a settimana</div><ul class="imp-l">${tips.map(t=>`<li>${t}</li>`).join("")}</ul>
+    <div class="f-hint">Alterna ripetute brevi e veloci con lavori più lunghi e regolari; ritesta tra 6-8 settimane.</div></div>`;
+}
+function wodHow(b){
+  const H=WOD_HOW[b.name]; if(!H) return "";
+  const best=bBest(b), sex=rxSex(), si=sex==="M"?0:1;
+  let lvHtml="";
+  if(H.lv&&best.rx){ const L=H.lv, sc=H.rounds?best.v:best.v; const names=["Elite","Avanzato","Intermedio","Principiante"];
+    let k; if(H.rounds){ k=sc>=L[0]?0:sc>=L[1]?1:sc>=L[2]?2:3; } else { k=sc<L[0]?0:sc<L[1]?1:sc<L[2]?2:3; }
+    const rng=i=>H.rounds?(i===0?`${L[0]}+`:i===3?`<${L[2]}`:`${L[i]}–${L[i-1]-1}`):(i===0?`<${fmtT(L[0],1)}`:i===3?`>${fmtT(L[2],1)}`:`${fmtT(L[i-1],1)}–${fmtT(L[i],1)}`);
+    lvHtml=`<div class="lbl">Il tuo livello (RX)</div><div class="sk-lv">${names.slice().reverse().map((t,j)=>{ const i=3-j; return `<span class="${i===k?"on":""}">${t}<small>${rng(i)}</small></span>`; }).join("")}</div><div class="foot-note" style="margin-top:4px;">Fasce indicative: le fonti non sono d'accordo tra loro.</div>`; }
+  const lifts=getLifts();
+  const parts=H.parts.map(pt=>{
+    const reps=pt.reps, rTxt=reps.join("-");
+    if(pt.lift){ const lbv=pt.lb[si], kg=lbv*LB; const l=lifts.find(x=>pt.lift.some(n=>n.toLowerCase()===x.name.toLowerCase())&&x.entries.length);
+      const head=`<div class="wp-h"><b>${esc(pt.lift[0])}</b><span>${lbv} lb · ${numFmt(roundTo(kg,0.5))} kg × ${rTxt}</span></div>`;
+      if(!l) return `<div class="wp">${head}<div class="wp-t">Salva il tuo 1RM di ${esc(pt.lift[0])} nei Massimali e ti dico quanto pesa per te.</div></div>`;
+      const one=liftCurrent(l).one, pct=kg/one*100, z=WS_ZONES.find(q=>pct<q.max), cap=Math.floor(wsMaxReps(pct)*0.7);
+      const sp=reps.filter((n,i)=>reps.indexOf(n)===i).map(n=>`<span>${n}: ${wsSplit(n,cap).txt}</span>`).join("");
+      const heavy=pct>=65;
+      return `<div class="wp">${head}<div class="wp-t">È il <b style="color:${z.c}">${Math.round(pct)}%</b> del tuo 1RM (${numFmt(one)} kg): <b style="color:${z.c}">${z.t.toLowerCase()}</b>. ${heavy?`Qui il limite è la <b>forza</b>: alzare il massimale ti fa andare più veloce.`:`La forza basta: conta il ritmo.`}</div>
+        <div class="wp-s">${sp}</div>${heavy?`<button class="btn ghost sm" onclick="plStartWith('${l.id}')">Migliora ${esc(l.name)} con un piano →</button>`:""}</div>`; }
+    const v=bLatest(pt.skill), tot=reps.reduce((a,c)=>a+c,0);
+    const head=`<div class="wp-h"><b>${esc(pt.n)}</b><span>${H.rounds?`${rTxt} a round`:`${rTxt}${reps.length>1?` (${tot} totali)`:""}`}</span></div>`;
+    if(!v) return `<div class="wp">${head}<div class="wp-t">Salva il tuo "${esc(pt.skill)}" qui nei Benchmark e ti dico come spezzarli.</div><button class="btn ghost sm" onclick="benchSel='${pt.skill}';benchOpen=null;maxSub='bench';renderMaxView();window.scrollTo(0,0)">Salva ${esc(pt.skill)} →</button></div>`;
+    const M=v.v, cap=Math.max(1,Math.floor(M*0.6));
+    const sp=reps.filter((n,i)=>reps.indexOf(n)===i).map(n=>`<span>${n}: ${wsSplit(n,cap).txt}</span>`).join("");
+    const lim=M===0||cap*1.0<Math.max(...reps)/2;
+    return `<div class="wp">${head}<div class="wp-t">Il tuo massimo è ${M} di fila: nel WOD fai serie da circa <b>${cap}</b>. ${M===0?"Ti serve la versione scaled per ora.":lim?`Qui è il tuo limite: allena ${esc(pt.n)} (apri "${esc(pt.skill)}" → Come migliorare).`:""}</div><div class="wp-s">${sp}</div></div>`;
+  }).join("");
+  return `<div class="imp">${lvHtml}
+    ${H.parts.length?`<div class="date-head" style="margin-top:12px;"><div class="lbl" style="margin:0;">Cosa ti limita</div><div class="segm mini sx-mini"><button class="${sex==="M"?"on":""}" onclick="setRxSex('M')">♂ RX</button><button class="${sex==="F"?"on":""}" onclick="setRxSex('F')">♀ RX</button></div></div>${parts}`:""}
+    <div class="lbl">Strategia</div><p class="wp-tip">${H.tip}</p>
+    <div class="f-hint">Ritesta ogni 2-3 mesi, alle stesse condizioni (stesso peso, stessi standard), per confrontare bene i tempi.</div>
+  </div>`;
+}
+function skillGuide(name){
+  const b=getBench().find(x=>x.name===name&&x.entries.length)||{name, kind:SKILL[name].hold?"hold":"reps", entries:[{v:0,t:0,rx:true,date:""}]};
+  openSheet(`<h3>${esc(name)}</h3>${skillHow(b)}<div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Chiudi</button></div>`);
+}
+function benchHow(b){ return skillHow(b)||wodHow(b)||cardioHow(b)||`<div class="imp"><div class="f-hint">Ritestalo ogni 2-3 mesi alle stesse condizioni. Se uno dei movimenti ti blocca, cercalo in Scaling o salvane il massimo qui nei Benchmark.</div></div>`; }
+
 function renderBenchView(){
   const list=getBench().filter(b=>b.entries.length);
   let h=renderBenchForm();
@@ -2050,9 +2211,10 @@ function renderBenchView(){
         </button>
         ${open?`<div class="mx-body">
           ${pr?`<div class="bn-desc">${scLocal(pr.d)}</div>`:b.desc?`<div class="bn-desc">${esc(b.desc)}</div>`:""}
-          ${benchChart(b)}
+          <div class="segm steel mx-tabs"><button class="${benchTab==="trend"?"on":""}" onclick="benchTab='trend';renderMaxView()">Andamento</button><button class="${benchTab==="imp"?"on":""}" onclick="benchTab='imp';renderMaxView()">Come migliorare</button></div>
+          ${benchTab==="imp"?benchHow(b):`${benchChart(b)}
           <div class="lbl">Storico</div>
-          <div class="mx-hist">${hist.slice().reverse().map(e=>`<div class="mx-row"><span>${fmtDate(e.date)} <i class="bn-tag${e.rx?" rx":""}">${e.rx?"RX":"Scaled"}</i>${e.note?`<small class="bn-note">${esc(e.note)}</small>`:""}</span><span><b>${bFmt(b,e)}</b></span><button aria-label="Elimina" onclick="delBench('${b.id}',${e.t})">✕</button></div>`).join("")}</div>
+          <div class="mx-hist">${hist.slice().reverse().map(e=>`<div class="mx-row"><span>${fmtDate(e.date)} <i class="bn-tag${e.rx?" rx":""}">${e.rx?"RX":"Scaled"}</i>${e.note?`<small class="bn-note">${esc(e.note)}</small>`:""}</span><span><b>${bFmt(b,e)}</b></span><button aria-label="Elimina" onclick="delBench('${b.id}',${e.t})">✕</button></div>`).join("")}</div>`}
           <div class="mx-act"><button class="btn" onclick="benchSel='${esc(b.name).replace(/'/g,"\\'")}';benchOpen=null;renderMaxView();window.scrollTo(0,0)">＋ Nuovo risultato</button></div>
         </div>`:""}
       </div>`; }).join("")).join("");
