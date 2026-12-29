@@ -884,6 +884,47 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .pc-r span{color:var(--chalk-dim);}
 .pc-r b{font-family:'IBM Plex Mono',monospace;color:var(--chalk);}
 #scList{display:flex;flex-direction:column;}
+.pl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.pl-days button{padding:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel-alt);color:var(--chalk-dim);font-family:'Oswald',sans-serif;font-size:13px;cursor:pointer;}
+.pl-days button.on{background:var(--brass);color:#1a1508;border-color:var(--brass);}
+.pl-prev{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.pl-prow{display:flex;gap:10px;padding:9px 12px;border-top:1px solid var(--line);font-size:13px;align-items:baseline;}
+.pl-prow:first-child{border-top:0;}
+.pl-prow b{font-family:'Oswald',sans-serif;width:32px;flex:none;color:var(--chalk);font-weight:500;}
+.pl-prow span{color:var(--chalk);line-height:1.6;} .pl-prow em{color:var(--chalk-dim);}
+.pl-t{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:1px;white-space:nowrap;}
+.pl-t.H{background:rgba(201,162,75,.18);color:var(--brass);} .pl-t.V{background:rgba(120,160,190,.18);color:#8fb3cf;} .pl-t.T{background:rgba(192,57,43,.2);color:#e07b6c;}
+.pl-head{padding-bottom:12px;}
+.pl-nav{display:flex;align-items:center;justify-content:space-between;text-align:center;}
+.pl-nav>button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel-alt);color:var(--chalk);font-size:22px;cursor:pointer;}
+.pl-nav>button:disabled{opacity:.3;}
+.pl-wk{font-family:'Oswald',sans-serif;font-size:22px;text-transform:uppercase;color:var(--chalk);} .pl-wk small{font-size:14px;color:var(--chalk-dim);}
+.pl-type{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(201,162,75,.18);color:var(--brass);}
+.pl-type.Scarico{background:rgba(110,160,110,.2);color:#8fc28f;} .pl-type.Test{background:rgba(192,57,43,.2);color:#e07b6c;} .pl-type.Picco{background:rgba(224,123,60,.2);color:#e8a06c;}
+.pl-now{font-size:11px;color:var(--chalk-dim);}
+.pl-bar{height:6px;border-radius:4px;background:var(--panel-alt);margin:12px 0 6px;overflow:hidden;} .pl-bar i{display:block;height:100%;background:var(--brass);border-radius:4px;}
+.pl-sub{font-size:12px;color:var(--chalk-dim);text-align:center;}
+.pl-end{margin-top:10px;font-size:12.5px;color:var(--chalk);background:var(--panel-alt);border-radius:10px;padding:9px 11px;}
+.pl-day{padding:12px 12px 6px;} .pl-day.today{border-color:var(--brass);}
+.pl-dh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;} .pl-dh b{font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;color:var(--chalk);font-weight:500;}
+.pl-dh span{font-size:12px;color:var(--chalk-dim);} .pl-dh em{margin-left:auto;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;color:#1a1508;background:var(--brass);padding:2px 7px;border-radius:6px;}
+.pl-s{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel-alt);overflow:hidden;}
+.pl-s.done{opacity:.75;} .pl-s.done .pl-chk{background:var(--moss,#5b8a5b);border-color:transparent;color:#fff;}
+.pl-sh{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;}
+.pl-sh>div:first-child{flex:1;min-width:0;} .pl-sh b{font-size:14.5px;color:var(--chalk);}
+.pl-sets{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--chalk-dim);margin-top:3px;}
+.pl-adj{color:var(--brass);}
+.pl-kg{font-family:'IBM Plex Mono',monospace;font-size:20px;color:var(--chalk);white-space:nowrap;} .pl-kg small{font-size:12px;color:var(--chalk-dim);}
+.pl-chk{width:26px;height:26px;flex:none;border-radius:8px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.pl-res{padding:0 12px 10px;font-size:12.5px;color:var(--chalk-dim);}
+.pl-rpe{padding:0 12px 12px;} .pl-rpe span{display:block;font-size:12px;color:var(--chalk-dim);margin-bottom:7px;}
+.pl-rpe div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;} .pl-rpe button{padding:10px 0;border:0;border-radius:9px;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;cursor:pointer;}
+.pl-s.test .pl-sh{cursor:default;}
+.pl-lad{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px;} .pl-lad span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 7px;color:var(--chalk-dim);}
+.pl-try{font-size:12.5px;color:var(--chalk);padding:9px 12px 0;line-height:1.5;}
+.pl-tin{display:flex;align-items:center;gap:8px;padding:10px 12px 12px;} .pl-tin .f-in{flex:1;margin:0;} .pl-tin span{color:var(--chalk-dim);font-size:13px;}
+.pl-rest{font-size:12.5px;color:var(--chalk-dim);padding:4px 4px 10px;}
+.btn:disabled{opacity:.4;}
 </style>
 </head>
 <body>
@@ -1610,13 +1651,170 @@ function doSaveMax(){
 function toast(t){ let el=document.getElementById("toast"); if(!el){ el=document.createElement("div"); el.id="toast"; el.className="toast"; document.body.appendChild(el); }
   el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800); }
 
+
+/* ============== PIANO: massimali da migliorare distribuiti nella settimana ==============
+   Ogni alzata ha un giorno pesante (H) e, con 2+ giorni, un giorno di volume (V).
+   Blocco 6 o 8 settimane: carico → scarico (sett. 4) → picco → test. Carichi dal 1RM di partenza,
+   corretti del 2,5% a passo in base all'RPE registrato. */
+let maxMode="list", planWeek=null, planRpeOpen=null, planEdit=false;
+let planDraft={ids:[],days:[0,2,4],weeks:6};
+function setMaxMode(m){ maxMode=m; planRpeOpen=null; renderMaxView(); window.scrollTo(0,0); }
+const PL_DAYS=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+const PL_DAYS_L=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+/* [serie, ripetizioni, %1RM, RPE atteso] */
+const PL_SCHEME={
+ std:{6:{H:[[5,5,75,7],[5,4,80,7.5],[4,3,85,8],[3,5,65,6],[3,2,90,8.5],"T"], V:[[4,8,65,7],[4,7,68,7],[4,6,72,7.5],[2,8,60,5.5],[3,5,75,7.5],null]},
+      8:{H:[[5,5,72,6.5],[5,5,75,7],[5,4,80,7.5],[3,5,65,6],[4,3,85,8],[5,2,88,8.5],[3,1,92,9],"T"], V:[[4,8,62,6.5],[4,8,65,7],[4,7,68,7.5],[2,8,60,5.5],[4,6,72,7.5],[3,5,75,7.5],[3,3,70,6.5],null]}},
+ oly:{6:{H:[[5,3,70,7],[5,3,75,7.5],[6,2,80,8],[4,2,70,6],[5,1,88,8.5],"T"], V:[[5,2,65,6],[5,2,68,6.5],[4,2,72,7],[3,2,60,5],[4,2,75,7],null]},
+      8:{H:[[5,3,68,6.5],[5,3,72,7],[6,2,78,7.5],[4,2,68,6],[6,2,82,8],[5,1,88,8.5],[4,1,92,9],"T"], V:[[5,2,62,6],[5,2,65,6],[5,2,70,6.5],[3,2,60,5],[4,2,72,7],[4,2,75,7],[3,2,70,6.5],null]}}
+};
+function plKind(name){ return LIFT_GROUP[name]==="oly"?"oly":"std"; }
+function plLeg(name){ const g=LIFT_GROUP[name]; return g==="squat"||g==="hinge"||g==="oly"; }
+function getPlan(){ return pGet("plan",null); }
+function setPlan(p){ pSet("plan",p); }
+function dOf(iso){ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d); }
+function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function wdToday(){ return (new Date().getDay()+6)%7; }
+function plWeekNow(pl){ const n=Math.floor((dOf(today())-dOf(pl.start))/864e5/7)+1; return n; }
+function plWeekType(pl,w){ if(w===pl.weeks) return "Test"; if(w===4) return "Scarico"; if(w===pl.weeks-1) return "Picco"; return "Carico"; }
+
+/* assegna le sessioni ai giorni: ricerca completa (al massimo 6^6 combinazioni) */
+function plSchedule(lifts, days){
+  const D=days.length, L=lifts.length; if(!D||!L) return [];
+  const sess=[]; lifts.forEach((l,i)=>{ sess.push({i,t:"H"}); if(D>=2) sess.push({i,t:"V"}); });
+  const n=sess.length, cap=Math.ceil(n/D);
+  const dist=(a,b)=>{ const x=Math.abs(days[a]-days[b]); return Math.min(x,7-x); };
+  let best=null, bestS=1e9; const asg=new Array(n).fill(0);
+  const score=()=>{ let sc=0; const cnt=new Array(D).fill(0); asg.forEach(d=>cnt[d]++);
+    if(Math.max(...cnt)>cap) sc+=20*(Math.max(...cnt)-cap); sc+=3*(Math.max(...cnt)-Math.min(...cnt));
+    for(let a=0;a<n;a++) for(let b=a+1;b<n;b++){ const A=sess[a],B=sess[b], dd=dist(asg[a],asg[b]);
+      if(A.i===B.i){ if(asg[a]===asg[b]) return 1e9; if(dd<2) sc+=6; }
+      else { const bothLeg=plLeg(lifts[A.i].name)&&plLeg(lifts[B.i].name);
+        if(A.t==="H"&&B.t==="H"){ if(dd===0) sc+=bothLeg?8:2; else if(dd===1&&bothLeg) sc+=4; }
+        else if(bothLeg&&dd===0) sc+=2; } }
+    return sc; };
+  const rec=k=>{ if(k===n){ const sc=score(); if(sc<bestS){ bestS=sc; best=asg.slice(); } return; }
+    for(let d=0;d<D;d++){ asg[k]=d; rec(k+1); } };
+  rec(0);
+  return sess.map((x,k)=>({lift:x.i, t:x.t, day:days[best[k]]}));
+}
+function plStep(pl, lid, w){ /* somma dei passi di correzione dalle settimane precedenti */
+  let s=0; Object.entries(pl.log||{}).forEach(([k,v])=>{ const [ww,id,t]=k.split("|"); if(id!==lid||+ww>=w||!v.rpe) return;
+    const sc=PL_SCHEME[plKind(pl.lifts.find(l=>l.id===id).name)][pl.weeks][t][+ww-1]; if(!sc||sc==="T") return;
+    const d=v.rpe-sc[3]; if(d>=1.5) s--; else if(d<=-1.5) s++; });
+  return Math.max(-3,Math.min(3,s));
+}
+function plSession(pl, ss, w){
+  const l=pl.lifts[ss.lift]; const sc=PL_SCHEME[plKind(l.name)][pl.weeks][ss.t][w-1];
+  if(!sc) return null;
+  const step=plStep(pl,l.id,w), f=1+0.025*step;
+  return {l, t:ss.t, key:w+"|"+l.id+"|"+ss.t, test:sc==="T", sets:sc[0], reps:sc[1], pct:sc[2], rpe:sc[3], step,
+    kg: sc==="T"?null:roundTo(l.base*sc[2]/100*f, st.round||0.5)};
+}
+
+function renderPlanSetup(){
+  const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
+  if(!lifts.length) return `<div class="card2"><div class="empty">Per creare un piano salva prima almeno un massimale nella scheda <b>Massimali</b>.</div></div>`;
+  planDraft.ids=planDraft.ids.filter(id=>lifts.some(l=>l.id===id));
+  const sel=planDraft.ids.map(id=>lifts.find(l=>l.id===id));
+  const sch=plSchedule(sel.map(l=>({name:l.name})), planDraft.days.slice().sort((a,b)=>a-b));
+  let prev="";
+  if(sel.length&&planDraft.days.length){
+    prev=`<div class="lbl">Anteprima della settimana</div><div class="pl-prev">${planDraft.days.slice().sort((a,b)=>a-b).map(d=>{
+      const it=sch.filter(x=>x.day===d);
+      return `<div class="pl-prow"><b>${PL_DAYS[d]}</b><span>${it.length?it.map(x=>`${esc(sel[x.lift].name)} <i class="pl-t ${x.t}">${x.t==="H"?"pesante":"volume"}</i>`).join(" · "):"<em>riposo dalla forza</em>"}</span></div>`; }).join("")}</div>`;
+  }
+  return `<div class="card2 accent">
+    <p class="ws-intro">Scegli i massimali da migliorare e i giorni in cui fai forza: distribuisco io il lavoro nella settimana, con carichi in kg presi dai tuoi massimali.</p>
+    <div class="ws-step"><span class="ws-n">1</span><div class="ws-q">Cosa vuoi migliorare?<small>Fino a 3 esercizi</small></div></div>
+    <div class="quick wrap">${lifts.map(l=>`<button class="${planDraft.ids.includes(l.id)?"on":""}" onclick="plToggleLift('${l.id}')">${esc(l.name)} · ${numFmt(liftCurrent(l).one)}</button>`).join("")}</div>
+    <div class="ws-step"><span class="ws-n">2</span><div class="ws-q">In che giorni fai forza?</div></div>
+    <div class="pl-days">${PL_DAYS.map((d,i)=>`<button class="${planDraft.days.includes(i)?"on":""}" onclick="plToggleDay(${i})">${d}</button>`).join("")}</div>
+    <div class="ws-step"><span class="ws-n">3</span><div class="ws-q">Quanto dura il blocco?</div></div>
+    <div class="segm mini"><button class="${planDraft.weeks===6?"on":""}" onclick="planDraft.weeks=6;renderMaxView()">6 settimane</button><button class="${planDraft.weeks===8?"on":""}" onclick="planDraft.weeks=8;renderMaxView()">8 settimane</button></div>
+    ${prev}
+    <button class="btn wide" style="margin-top:14px;" onclick="plCreate()" ${sel.length&&planDraft.days.length?"":"disabled"}>${getPlan()?"Ricrea il piano":"Crea il piano"}</button>
+    ${getPlan()?`<button class="btn ghost wide" style="margin-top:8px;" onclick="planEdit=false;renderMaxView()">Annulla</button>`:""}
+  </div>
+  <details class="fold"><summary>Come funziona il piano</summary><div class="fold-in"><ul class="mini-list">
+    <li>Ogni esercizio ha un <b>giorno pesante</b> (poche ripetizioni, carico alto) e, se fai forza almeno 2 giorni, un <b>giorno di volume</b> (più ripetizioni, carico medio).</li>
+    <li>Squat, stacco e sollevamenti olimpici pesanti non finiscono nello stesso giorno o in giorni attaccati, quando si può.</li>
+    <li>Le settimane salgono di carico; la <b>4ª è di scarico</b>; l'ultima è il <b>test</b> del nuovo massimale.</li>
+    <li>Dopo ogni sessione segna l'RPE: se è più alto del previsto abbasso del 2,5% i carichi delle settimane successive, se è più basso li alzo.</li>
+    <li>Fai la parte di forza prima del WOD, a fresco.</li></ul></div></details>`;
+}
+function plToggleLift(id){ const i=planDraft.ids.indexOf(id); if(i>=0) planDraft.ids.splice(i,1); else { if(planDraft.ids.length>=3){ toast("Massimo 3 esercizi"); return; } planDraft.ids.push(id); } renderMaxView(); }
+function plToggleDay(d){ const i=planDraft.days.indexOf(d); if(i>=0) planDraft.days.splice(i,1); else { if(planDraft.days.length>=6){ toast("Lascia almeno un giorno di riposo"); return; } planDraft.days.push(d); } renderMaxView(); }
+function plCreate(){
+  const lifts=getLifts(); const sel=planDraft.ids.map(id=>lifts.find(l=>l.id===id)).filter(Boolean);
+  if(!sel.length||!planDraft.days.length) return;
+  if(getPlan()&&!confirm("Ricreare il piano? Le sessioni già segnate verranno azzerate.")) return;
+  const days=planDraft.days.slice().sort((a,b)=>a-b);
+  const pl={start:isoOf(new Date(dOf(today()).getTime()-wdToday()*864e5)), weeks:planDraft.weeks, days,
+    lifts:sel.map(l=>({id:l.id,name:l.name,base:liftCurrent(l).one})), log:{}};
+  pl.sched=plSchedule(pl.lifts, days);
+  setPlan(pl); planEdit=false; planWeek=null; renderMaxView(); toast("Piano creato");
+}
+function plDelete(){ if(!confirm("Eliminare il piano?")) return; setPlan(null); planDraft={ids:[],days:[0,2,4],weeks:6}; renderMaxView(); }
+function plEditOpen(){ const pl=getPlan(); if(pl) planDraft={ids:pl.lifts.map(l=>l.id),days:pl.days.slice(),weeks:pl.weeks}; planEdit=true; renderMaxView(); }
+function plWeekGo(d){ const pl=getPlan(); planWeek=Math.max(1,Math.min(pl.weeks,(planWeek||1)+d)); planRpeOpen=null; renderMaxView(); }
+function plTap(key){ const pl=getPlan(); if(pl.log[key]){ delete pl.log[key]; setPlan(pl); planRpeOpen=null; } else planRpeOpen=planRpeOpen===key?null:key; renderMaxView(); }
+function plRpe(key,r){ const pl=getPlan(); pl.log[key]={rpe:r,done:today()}; setPlan(pl); planRpeOpen=null; renderMaxView(); }
+function plSaveTest(key, idx){
+  const pl=getPlan(); const l=pl.lifts[idx]; const v=parseFloat(String(document.getElementById("plT_"+idx).value).replace(",","."));
+  if(!(v>0)){ toast("Scrivi il nuovo massimale"); return; }
+  addEntry(l.name, v, 1, today()); pl.log[key]={rpe:10,done:today(),kg:v}; setPlan(pl);
+  toast(v>l.base?`Nuovo record: +${numFmt(v-l.base)} kg!`:"Massimale salvato"); renderMaxView();
+}
+function renderPlanView(){
+  const pl=getPlan();
+  if(!pl||planEdit) return renderPlanSetup();
+  const now=plWeekNow(pl); if(planWeek===null) planWeek=Math.max(1,Math.min(pl.weeks,now));
+  const w=planWeek, type=plWeekType(pl,w);
+  const all=[]; for(let ww=1;ww<=pl.weeks;ww++) pl.sched.forEach(ss=>{ const x=plSession(pl,ss,ww); if(x) all.push(x.key); });
+  const doneN=all.filter(k=>pl.log[k]).length;
+  const wkDate=d=>{ const x=new Date(dOf(pl.start).getTime()+((w-1)*7+d)*864e5); return x.getDate()+"/"+(x.getMonth()+1); };
+  let h=`<div class="card2 accent pl-head">
+    <div class="pl-nav"><button onclick="plWeekGo(-1)" ${w<=1?"disabled":""} aria-label="Settimana precedente">‹</button>
+      <div><div class="pl-wk">Settimana ${w} <small>di ${pl.weeks}</small></div><span class="pl-type ${type}">${type}</span>${w===now?` <span class="pl-now">questa settimana</span>`:""}</div>
+      <button onclick="plWeekGo(1)" ${w>=pl.weeks?"disabled":""} aria-label="Settimana successiva">›</button></div>
+    <div class="pl-bar"><i style="width:${Math.round(doneN/all.length*100)}%"></i></div>
+    <div class="pl-sub">${doneN} di ${all.length} sessioni fatte · ${pl.lifts.map(l=>esc(l.name)).join(", ")}</div>
+    ${now>pl.weeks?`<div class="pl-end">Blocco finito: se non l'hai fatto, testa i massimali e crea un nuovo piano.</div>`:""}
+  </div>`;
+  h+=pl.days.map(d=>{
+    const items=pl.sched.filter(ss=>ss.day===d).map(ss=>[ss,plSession(pl,ss,w)]).filter(x=>x[1]);
+    const isToday=w===now&&d===wdToday();
+    return `<div class="card2 pl-day${isToday?" today":""}"><div class="pl-dh"><b>${PL_DAYS_L[d]}</b><span>${wkDate(d)}</span>${isToday?`<em>oggi</em>`:""}</div>
+      ${items.length?items.map(([ss,x])=>{ const lg=pl.log[x.key];
+        if(x.test){ const b=x.l.base, ladder=[[50,5],[70,3],[80,2],[88,1],[94,1]];
+          return `<div class="pl-s test${lg?" done":""}"><div class="pl-sh"><div><b>${esc(x.l.name)}</b><i class="pl-t T">test 1RM</i></div></div>
+            ${lg?`<div class="pl-res">✓ Nuovo massimale salvato: <b>${numFmt(lg.kg)} kg</b> ${lg.kg>b?`<span class="mx-d up">+${numFmt(lg.kg-b)}</span>`:""}</div>`:`
+            <div class="pl-lad">${ladder.map(([p,r])=>`<span>${r}×${fmtKg(b*p/100)}</span>`).join("")}</div>
+            <div class="pl-try">Poi prova <b>${fmtKg(b)}</b>, e se sale bene <b>${fmtKg(b*1.025)}</b>–<b>${fmtKg(b*1.05)}</b>. Riposa 3-4 min tra i tentativi.</div>
+            <div class="pl-tin"><input id="plT_${ss.lift}" class="f-in" type="number" inputmode="decimal" placeholder="${numFmt(b)}"><span>kg</span><button class="btn" onclick="plSaveTest('${x.key}',${ss.lift})">Salva</button></div>`}</div>`; }
+        return `<div class="pl-s${lg?" done":""}">
+          <button class="pl-sh" onclick="plTap('${x.key}')"><div><b>${esc(x.l.name)}</b><i class="pl-t ${x.t}">${x.t==="H"?"pesante":"volume"}</i>
+            <div class="pl-sets">${x.sets}×${x.reps} @ ${x.pct}%${x.step?` <small class="pl-adj">${x.step>0?"+":""}${numFmt(x.step*2.5)}%</small>`:""}</div></div>
+            <div class="pl-kg">${numFmt(x.kg)}<small> kg</small></div><span class="pl-chk">${lg?"✓":""}</span></button>
+          ${lg?`<div class="pl-res">Fatto · RPE ${numFmt(lg.rpe)}</div>`:planRpeOpen===x.key?`<div class="pl-rpe"><span>Com'è andata? (previsto RPE ${numFmt(x.rpe)})</span><div>${[6,7,8,9,10].map(r=>`<button style="background:${rpeColor(r)}" onclick="plRpe('${x.key}',${r})">${r}</button>`).join("")}</div></div>`:""}
+        </div>`; }).join(""):`<div class="pl-rest">Niente forza: solo WOD o riposo.</div>`}
+    </div>`;
+  }).join("");
+  h+=`<div class="foot-note" style="margin:4px 2px 12px;">Tocca un esercizio quando l'hai fatto e segna l'RPE: i carichi delle settimane dopo si adattano. Riscaldati con 2-3 serie in salita prima della prima serie.</div>
+    <div class="mx-act"><button class="btn ghost" onclick="plEditOpen()">Modifica piano</button><button class="btn ghost" onclick="plDelete()">Elimina piano</button></div>`;
+  return h;
+}
+
 /* ============== MASSIMALI ============== */
 let maxOpen=null, maxTab="trend";
 function setMaxTab(t){ maxTab=t; renderMaxView(); }
 function renderMaxView(){
   const v=document.getElementById("v-max"); if(!v) return;
   const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
-  let h=lifts.length?progressSummary(lifts):"";
+  const modeSeg=`<div class="segm steel cd-tabs"><button class="${maxMode==="list"?"on":""}" onclick="setMaxMode('list')">Massimali</button><button class="${maxMode==="plan"?"on":""}" onclick="setMaxMode('plan')">Piano${getPlan()?" ●":""}</button></div>`;
+  if(maxMode==="plan"){ v.innerHTML=modeSeg+renderPlanView(); return; }
+  let h=modeSeg+(lifts.length?progressSummary(lifts):"");
   h+=`<div class="card2 accent">
     <div class="eyebrow">Nuovo massimale</div>
     <label class="f-l" style="margin-top:0;">Esercizio</label>
@@ -1932,7 +2130,7 @@ function importProfile(inp){
     }catch(e){ alert("File non valido."); } };
   r.readAsText(f);
 }
-function reloadAll(){ stLoad(); cvLoad(); wsLoad(); pcLoad(); maxOpen=null; renderProfPill(); showView(currentView); }
+function reloadAll(){ stLoad(); cvLoad(); wsLoad(); pcLoad(); planWeek=null; planEdit=false; planRpeOpen=null; maxOpen=null; renderProfPill(); showView(currentView); }
 
 /* ---- Router (bottom nav) ---- */
 const VIEWS={
