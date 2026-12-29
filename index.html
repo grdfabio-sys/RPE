@@ -825,6 +825,9 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .cv-time span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);}
 .cv-time b{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--chalk);}
 .cv-time small{font-size:11.5px;color:var(--chalk-dim);}
+.num.need{border-color:var(--brass) !important;box-shadow:0 0 0 3px rgba(201,162,75,.18);}
+.ws-need{margin-top:14px;font-size:13px;line-height:1.55;color:var(--brass);background:rgba(201,162,75,.08);border:1px dashed var(--brass-dim);border-radius:12px;padding:11px 13px;}
+.ws-need b{color:var(--chalk);}
 </style>
 </head>
 <body>
@@ -1498,7 +1501,7 @@ let ws={};
 function wsLoad(){ ws=Object.assign({},WS_DEF,pGet("wscale",{})); }
 function wsSave(){ pSet("wscale", ws); }
 wsLoad();
-const WS_STIM={short:{t:"Sprint", s:"meno di 7'", f:0.6}, med:{t:"Medio", s:"7–15'", f:0.5}, long:{t:"Lungo", s:"oltre 15'", f:0.4}};
+const WS_STIM={short:{t:"Sprint", s:"<7'", f:0.6}, med:{t:"Medio", s:"7–15'", f:0.5}, long:{t:"Lungo", s:">15'", f:0.4}};
 const WS_ZONES=[
  {max:50, c:"#2f9e57", t:"Leggero", k:"conditioning", d:"Peso da metcon veloce: lavori sul motore, serie lunghe senza spezzare."},
  {max:65, c:"#c9a24b", t:"Moderato", k:"intensità allenante", d:"Il classico carico da metcon: fatica muscolare e cardio insieme, serie che si reggono."},
@@ -1524,14 +1527,14 @@ function renderWsCard(){
       <option value="manual"${ws.lift==="manual"?" selected":""}>Scrivo io il mio 1RM</option>
       ${lifts.map(l=>`<option value="${l.id}"${ws.lift===l.id?" selected":""}>${esc(l.name)} — ${numFmt(liftCurrent(l).one)} kg</option>`).join("")}
     </select>
-    ${ws.lift==="manual"?`<div class="big-in" style="margin-top:8px;"><input id="wsOneIn" class="num lg" type="number" inputmode="decimal" min="1" placeholder="1RM" value="${ws.manualOne??""}" oninput="wsSet('manualOne',this.value,true)"><span class="unit">kg 1RM</span></div>`:""}
+    ${ws.lift==="manual"?`<div class="big-in" style="margin-top:8px;"><input id="wsOneIn" class="num lg${parseFloat(ws.manualOne)>0?"":" need"}" type="number" inputmode="decimal" min="1" placeholder="es. 60" value="${ws.manualOne??""}" oninput="this.classList.toggle('need',!(parseFloat(this.value)>0));wsSet('manualOne',this.value,true)"><span class="unit">kg · il tuo 1RM</span></div>`:""}
     <label class="f-l">Peso RX del WOD</label>
     <div class="big-in"><input id="wsRx" class="num lg" type="number" inputmode="decimal" min="1" placeholder="${ws.unit==="lb"?"95":"43"}" value="${ws.rx??""}" oninput="wsSet('rx',this.value,true)">
       <div class="segm mini" style="flex:0 0 110px;"><button class="${ws.unit==="lb"?"on":""}" onclick="wsUnit('lb')">lb</button><button class="${ws.unit==="kg"?"on":""}" onclick="wsUnit('kg')">kg</button></div></div>
     <div class="quick">${quick.map(q=>`<button class="${+ws.rx===q?"on":""}" onclick="wsSet('rx',${q})">${q}</button>`).join("")}</div>
     <div class="f-grid">
       <div><label class="f-l">Rip per round</label><input id="wsReps" class="f-in" type="number" inputmode="numeric" min="1" value="${ws.reps??""}" oninput="wsSet('reps',this.value,true)"></div>
-      <div><label class="f-l">Durata WOD</label><select class="f-in" onchange="wsSet('stim',this.value)">${Object.entries(WS_STIM).map(([k,v])=>`<option value="${k}"${ws.stim===k?" selected":""}>${v.t} · ${v.s}</option>`).join("")}</select></div>
+      <div><label class="f-l">Durata WOD</label><select class="f-in" onchange="wsSet('stim',this.value)">${Object.entries(WS_STIM).map(([k,v])=>`<option value="${k}"${ws.stim===k?" selected":""}>${v.t} ${v.s}</option>`).join("")}</select></div>
     </div>
     <div id="wsOut"></div>
   </div>`;
@@ -1541,8 +1544,8 @@ function wsUnit(u){ if(u===ws.unit) return; const v=parseFloat(ws.rx); if(v>0) w
 function wsRender(){
   const out=document.getElementById("wsOut"); if(!out) return;
   const o=wsOne(), rx=parseFloat(ws.rx), reps=Math.max(1,parseInt(ws.reps,10)||0);
-  if(!o){ out.innerHTML='<div class="empty">Scegli un massimale salvato o scrivi il tuo 1RM.</div>'; return; }
-  if(!(rx>0)){ out.innerHTML='<div class="empty">Scrivi il peso RX del WOD.</div>'; return; }
+  if(!o){ out.innerHTML='<div class="ws-need">↑ Scrivi il tuo <b>1RM</b> di questo movimento nel campo evidenziato, oppure scegli un massimale salvato dal menu. Senza il tuo massimale non posso dirti che intensità è il peso RX.</div>'; return; }
+  if(!(rx>0)){ out.innerHTML='<div class="ws-need">↑ Scrivi il peso RX del WOD.</div>'; return; }
   const rxKg=wsKg(rx), pct=rxKg/o.one*100;
   const z=WS_ZONES.find(z=>pct<z.max);
   const mr=wsMaxReps(pct), stim=WS_STIM[ws.stim]||WS_STIM.med;
