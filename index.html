@@ -918,7 +918,7 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .pl-chk{width:26px;height:26px;flex:none;border-radius:8px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;}
 .pl-res{padding:0 12px 10px;font-size:12.5px;color:var(--chalk-dim);}
 .pl-rpe{padding:0 12px 12px;} .pl-rpe span{display:block;font-size:12px;color:var(--chalk-dim);margin-bottom:7px;}
-.pl-rpe div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;} .pl-rpe button{padding:10px 0;border:0;border-radius:9px;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;cursor:pointer;}
+.pl-rpe .pl-rg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;} .pl-rpe button{padding:10px 0;border:0;border-radius:9px;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;cursor:pointer;}
 .pl-s.test .pl-sh{cursor:default;}
 .pl-lad{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px;} .pl-lad span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 7px;color:var(--chalk-dim);}
 .pl-try{font-size:12.5px;color:var(--chalk);padding:9px 12px 0;line-height:1.5;}
@@ -930,6 +930,11 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .imp-plan{display:flex;align-items:center;gap:12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 4px;}
 .imp-plan>div{flex:1;} .imp-plan b{display:block;color:var(--chalk);font-size:14px;} .imp-plan span{font-size:12.5px;color:var(--chalk-dim);line-height:1.45;}
 .imp-plan .btn{white-space:nowrap;}
+.pl-aw{color:#8fb3cf;}
+.pl-awt{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--chalk);margin:2px 0 10px;line-height:1.4;}
+.pl-awt input{margin-top:2px;width:18px;height:18px;accent-color:var(--brass);flex:none;}
+.pl-awt small{display:block;color:var(--chalk-dim);font-size:11.5px;}
+.pl-warn{font-size:12px;color:#e8a06c;margin:-4px 0 10px;}
 </style>
 </head>
 <body>
@@ -1708,7 +1713,7 @@ function plSchedule(lifts, days){
   return sess.map((x,k)=>({lift:x.i, t:x.t, day:days[best[k]]}));
 }
 function plStep(pl, lid, w){ /* somma dei passi di correzione dalle settimane precedenti */
-  let s=0; Object.entries(pl.log||{}).forEach(([k,v])=>{ const [ww,id,t]=k.split("|"); if(id!==lid||+ww>=w||!v.rpe) return;
+  let s=0; Object.entries(pl.log||{}).forEach(([k,v])=>{ const [ww,id,t]=k.split("|"); if(id!==lid||+ww>=w||!v.rpe||v.after) return;
     const sc=PL_SCHEME[plKind(pl.lifts.find(l=>l.id===id).name)][pl.weeks][t][+ww-1]; if(!sc||sc==="T") return;
     const d=v.rpe-sc[3]; if(d>=1.5) s--; else if(d<=-1.5) s++; });
   return Math.max(-3,Math.min(3,s));
@@ -1716,8 +1721,10 @@ function plStep(pl, lid, w){ /* somma dei passi di correzione dalle settimane pr
 function plSession(pl, ss, w){
   const l=pl.lifts[ss.lift]; const sc=PL_SCHEME[plKind(l.name)][pl.weeks][ss.t][w-1];
   if(!sc) return null;
-  const step=plStep(pl,l.id,w), f=1+0.025*step;
-  return {l, t:ss.t, key:w+"|"+l.id+"|"+ss.t, test:sc==="T", sets:sc[0], reps:sc[1], pct:sc[2], rpe:sc[3], step,
+  const step=plStep(pl,l.id,w), key=w+"|"+l.id+"|"+ss.t;
+  const after=!!((pl.after||{})[key]||(pl.log&&pl.log[key]&&pl.log[key].after));
+  const f=(1+0.025*step)*(after?0.925:1);
+  return {l, t:ss.t, key, test:sc==="T", sets:sc[0], reps:sc[1], pct:sc[2], rpe:sc[3], step, after,
     kg: sc==="T"?null:roundTo(l.base*sc[2]/100*f, st.round||0.5)};
 }
 
@@ -1751,11 +1758,12 @@ function renderPlanSetup(){
     <li>Le settimane salgono di carico. La penultima è di <b>rifinitura</b>: poche serie ma pesanti, per arrivare fresco al <b>test</b> dell'ultima settimana. Nel blocco da 8 settimane la 4ª è più leggera (metà delle serie).</li>
     <li>Le ripetizioni che riesci a fare a una certa % cambiano molto da persona a persona (anche ±2-4 ripetizioni): per questo l'RPE corregge i carichi.</li>
     <li>Dopo ogni sessione segna l'RPE: se è più alto del previsto abbasso del 2,5% i carichi delle settimane successive, se è più basso li alzo.</li>
-    <li>Fai la parte di forza prima del WOD, a fresco.</li></ul>
+    <li>Meglio fare la forza <b>prima del WOD</b>, a fresco, soprattutto i giorni pesanti e il test. Dopo il WOD si migliora lo stesso, solo un po' meno (soprattutto squat e stacco): spunta "dopo il WOD" e il carico scende del 7,5%.</li></ul>
     <div class="lbl">Su cosa si basa</div><ul class="mini-list pl-sci">
     <li><b>Allenare ogni alzata 2 volte a settimana</b> con un giorno pesante e uno di volume: la periodizzazione ondulata dà guadagni di 1RM uguali o un po' migliori di quella lineare, soprattutto in chi è già allenato (Harries 2015; Moesgaard 2022). Conta soprattutto il volume totale a settimana (Grgic 2018).</li>
     <li><b>Carichi sopra l'80%</b> nei giorni pesanti: per il massimale servono carichi alti (Schoenfeld 2017; Lopez 2021).</li>
     <li><b>Correzione con l'RPE</b>: regolare i carichi in base alla fatica funziona almeno quanto le percentuali fisse, spesso un po' meglio (Helms 2018; meta-analisi Zhang 2021).</li>
+    <li><b>Forza prima o dopo il WOD</b>: allenare forza e resistenza insieme fa comunque crescere la forza (Schumann 2022); farla prima dà un po' di più sulle gambe (Murlasits 2018; Eddens 2018).</li>
     <li><b>Rifinitura prima del test</b>: meno volume ma stessa intensità (Pritchard 2015). Fermarsi del tutto una settimana fa perdere un po' di forza nelle gambe (Coleman 2024), per questo il piano non prevede settimane di stop.</li></ul>
     <div class="foot-note">Sono indicazioni medie: ascolta il corpo e, se hai dolori, fermati.</div></div></details>`;
 }
@@ -1775,7 +1783,8 @@ function plDelete(){ if(!confirm("Eliminare il piano?")) return; setPlan(null); 
 function plEditOpen(){ const pl=getPlan(); if(pl) planDraft={ids:pl.lifts.map(l=>l.id),days:pl.days.slice(),weeks:pl.weeks}; planEdit=true; renderPlan(); }
 function plWeekGo(d){ const pl=getPlan(); planWeek=Math.max(1,Math.min(pl.weeks,(planWeek||1)+d)); planRpeOpen=null; renderPlan(); }
 function plTap(key){ const pl=getPlan(); if(pl.log[key]){ delete pl.log[key]; setPlan(pl); planRpeOpen=null; } else planRpeOpen=planRpeOpen===key?null:key; renderPlan(); }
-function plRpe(key,r){ const pl=getPlan(); pl.log[key]={rpe:r,done:today()}; setPlan(pl); planRpeOpen=null; renderPlan(); }
+function plRpe(key,r){ const pl=getPlan(); const after=!!(pl.after||{})[key]; pl.log[key]={rpe:r,done:today(),after}; setPlan(pl); planRpeOpen=null; renderPlan(); }
+function plAfter(key){ const pl=getPlan(); pl.after=pl.after||{}; if(pl.after[key]) delete pl.after[key]; else pl.after[key]=true; setPlan(pl); renderPlan(); }
 function plSaveTest(key, idx){
   const pl=getPlan(); const l=pl.lifts[idx]; const v=parseFloat(String(document.getElementById("plT_"+idx).value).replace(",","."));
   if(!(v>0)){ toast("Scrivi il nuovo massimale"); return; }
@@ -1811,13 +1820,16 @@ function renderPlanView(){
             <div class="pl-tin"><input id="plT_${ss.lift}" class="f-in" type="number" inputmode="decimal" placeholder="${numFmt(b)}"><span>kg</span><button class="btn" onclick="plSaveTest('${x.key}',${ss.lift})">Salva</button></div>`}</div>`; }
         return `<div class="pl-s${lg?" done":""}">
           <button class="pl-sh" onclick="plTap('${x.key}')"><div><b>${esc(x.l.name)}</b><i class="pl-t ${x.t}">${x.t==="H"?"pesante":"volume"}</i>
-            <div class="pl-sets">${x.sets}×${x.reps} @ ${x.pct}%${x.step?` <small class="pl-adj">${x.step>0?"+":""}${numFmt(x.step*2.5)}%</small>`:""}</div></div>
+            <div class="pl-sets">${x.sets}×${x.reps} @ ${x.pct}%${x.step?` <small class="pl-adj">${x.step>0?"+":""}${numFmt(x.step*2.5)}%</small>`:""}${x.after?` <small class="pl-aw">dopo il WOD −7,5%</small>`:""}</div></div>
             <div class="pl-kg">${numFmt(x.kg)}<small> kg</small></div><span class="pl-chk">${lg?"✓":""}</span></button>
-          ${lg?`<div class="pl-res">Fatto · RPE ${numFmt(lg.rpe)}</div>`:planRpeOpen===x.key?`<div class="pl-rpe"><span>Com'è andata? (previsto RPE ${numFmt(x.rpe)})</span><div>${[6,7,8,9,10].map(r=>`<button style="background:${rpeColor(r)}" onclick="plRpe('${x.key}',${r})">${r}</button>`).join("")}</div></div>`:""}
+          ${lg?`<div class="pl-res">Fatto${lg.after?" dopo il WOD":""} · RPE ${numFmt(lg.rpe)}</div>`:planRpeOpen===x.key?`<div class="pl-rpe">
+            <label class="pl-awt"><input type="checkbox" ${x.after?"checked":""} onchange="plAfter('${x.key}')"><span>La faccio <b>dopo il WOD</b><small>Carico −7,5%. L'RPE di oggi non cambia le settimane dopo.</small></span></label>
+            ${x.t==="H"&&x.after?`<div class="pl-warn">Questo è un giorno pesante: se puoi, fallo prima del WOD.</div>`:""}
+            <span>Com'è andata? (previsto RPE ${numFmt(x.rpe)})</span><div class="pl-rg">${[6,7,8,9,10].map(r=>`<button style="background:${rpeColor(r)}" onclick="plRpe('${x.key}',${r})">${r}</button>`).join("")}</div></div>`:""}
         </div>`; }).join(""):`<div class="pl-rest">Niente forza: solo WOD o riposo.</div>`}
     </div>`;
   }).join("");
-  h+=`<div class="foot-note" style="margin:4px 2px 12px;">Tocca un esercizio quando l'hai fatto e segna l'RPE: i carichi delle settimane dopo si adattano. Riscaldati con 2-3 serie in salita prima della prima serie.</div>
+  h+=`<div class="foot-note" style="margin:4px 2px 12px;">Tocca un esercizio per segnarlo come fatto e scrivere l'RPE: i carichi delle settimane dopo si adattano. Se lo fai dopo il WOD, spunta l'opzione: il peso scende del 7,5%. Riscaldati con 2-3 serie in salita prima della prima serie.</div>
     <div class="mx-act"><button class="btn ghost" onclick="plEditOpen()">Modifica piano</button><button class="btn ghost" onclick="plDelete()">Elimina piano</button></div>`;
   return h;
 }
