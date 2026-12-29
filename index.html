@@ -999,7 +999,7 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-29.5";
+const APP_VER="2026-12-29.6";
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
@@ -1977,6 +1977,25 @@ const BENCH=[
  {n:"Handstand Walk",c:"gym",k:"dist",d:"Distanza più lunga in camminata sulle mani, in metri"},
  {n:"L-Sit",c:"gym",k:"hold",d:"Tenuta a L più lunga (a terra, parallele o anelli: scrivilo nella nota)"},
  {n:"Hollow Hold",c:"gym",k:"hold",d:"Tenuta hollow più lunga: schiena a terra, braccia e gambe tese sollevate"},
+ {n:"Chest-to-Wall Hold",c:"gym",k:"hold",d:"Verticale con petto e pancia verso il muro, mani a 10-20 cm dal muro"},
+ {n:"Freestanding Handstand Hold",c:"gym",k:"hold",d:"Verticale libera, senza muro"},
+ {n:"Max Chest-to-Wall HSPU",c:"gym",k:"reps",d:"Handstand push-up con il petto verso il muro, di fila"},
+ {n:"Max Wall-Facing Shoulder Taps",c:"gym",k:"reps",d:"Tocchi spalla in verticale con il petto al muro, di fila (ogni tocco = 1)"},
+ {n:"Max Deficit HSPU",c:"gym",k:"reps",d:"HSPU con mani su rialzi (scrivi l'altezza nella nota), di fila"},
+ {n:"Max Parallette HSPU",c:"gym",k:"reps",d:"HSPU alle parallele, testa sotto il livello delle mani, di fila"},
+ {n:"Max Freestanding HSPU",c:"gym",k:"reps",d:"HSPU in verticale libera, senza muro, di fila"},
+ {n:"Max Pike Push-Up",c:"gym",k:"reps",d:"Pike push-up (anche sopra le spalle) di fila; con i piedi sul box scrivilo nella nota"},
+ {n:"Max Ring Push-Up",c:"gym",k:"reps",d:"Push-up agli anelli di fila, anelli a pochi cm da terra"},
+ {n:"Max Butterfly Pull-Up",c:"gym",k:"reps",d:"Massimo di butterfly pull-up di fila"},
+ {n:"Max Strict Chest-to-Bar",c:"gym",k:"reps",d:"Chest-to-bar senza kip, di fila"},
+ {n:"Max Strict Ring Muscle-Up",c:"gym",k:"reps",d:"Muscle-up agli anelli senza kip, di fila"},
+ {n:"Max Strict Bar Muscle-Up",c:"gym",k:"reps",d:"Muscle-up alla sbarra senza kip, di fila"},
+ {n:"Max Pegboard",c:"gym",k:"reps",d:"Salite complete alla pegboard di fila"},
+ {n:"Max GHD Sit-Up",c:"gym",k:"reps",d:"GHD sit-up di fila, mani a terra dietro e poi avanti a toccare i piedi"},
+ {n:"Dead Hang",c:"gym",k:"hold",d:"Appeso alla sbarra a braccia tese, il più a lungo possibile"},
+ {n:"Ring Support Hold",c:"gym",k:"hold",d:"Tenuta in appoggio agli anelli a braccia tese, anelli girati in fuori"},
+ {n:"Max Crossover Double Under",c:"gym",k:"reps",d:"Double under con incrocio delle braccia, di fila"},
+ {n:"Max Triple Under",c:"gym",k:"reps",d:"Tre giri di corda per salto, di fila"},
  {n:"Row 500 m",c:"cardio",k:"time",d:"500 m al remoergometro, a tutta"},
  {n:"Row 2.000 m",c:"cardio",k:"time",d:"2.000 m al remoergometro"},
  {n:"Ski 1.000 m",c:"cardio",k:"time",d:"1.000 m allo Ski Erg"},
@@ -1986,6 +2005,13 @@ const BENCH=[
 ];
 const BENCH_CAT={girls:"Le Girls",hero:"Hero e classici",gym:"Ginnastica",cardio:"Cardio",own:"I tuoi WOD"};
 const BENCH_KIND={time:"Tempo",rr:"Round + rip",reps:"Ripetizioni",hold:"Tenuta",dist:"Distanza"};
+const GYM_SUBS=[["pull","tirate e fune"],["push","spinte e dip"],["inv","verticale"],["core","core"],["jump","corda e gambe"]];
+function gymSub(n){
+  if(/Double Under|Triple Under|Pistol/.test(n)) return "jump";
+  if(/Toes-to-Bar|Knees-to-Elbows|GHD|L-Sit|Hollow/.test(n)) return "core";
+  if(/HSPU|Handstand|Chest-to-Wall|Wall Walk|Shoulder Taps/.test(n)) return "inv";
+  if(/Push-Up|Dip|Ring Support/.test(n)) return "push";
+  return "pull"; }
 function getBench(){ return pGet("bench",[]); }
 function setBench(b){ pSet("bench",b); }
 function bPreset(n){ return BENCH.find(x=>x.n===n); }
@@ -1997,7 +2023,8 @@ function setMaxSub(k){ maxSub=k; benchOpen=null; renderMaxView(); window.scrollT
 function benchOptions(sel){
   const own=getBench().filter(b=>!bPreset(b.name));
   const grp=c=>BENCH.filter(x=>x.c===c).map(x=>`<option value="${esc(x.n)}"${x.n===sel?" selected":""}>${esc(x.n)}</option>`).join("");
-  return Object.keys(BENCH_CAT).filter(c=>c!=="own").map(c=>`<optgroup label="${BENCH_CAT[c]}">${grp(c)}</optgroup>`).join("")
+  const gsub=g=>BENCH.filter(x=>x.c==="gym"&&gymSub(x.n)===g).map(x=>`<option value="${esc(x.n)}"${x.n===sel?" selected":""}>${esc(x.n)}</option>`).join("");
+  return Object.keys(BENCH_CAT).filter(c=>c!=="own").map(c=>c==="gym"?GYM_SUBS.map(([g,t])=>`<optgroup label="Ginnastica · ${t}">${gsub(g)}</optgroup>`).join(""):`<optgroup label="${BENCH_CAT[c]}">${grp(c)}</optgroup>`).join("")
     +(own.length?`<optgroup label="${BENCH_CAT.own}">${own.map(b=>`<option value="${esc(b.name)}"${b.name===sel?" selected":""}>${esc(b.name)}</option>`).join("")}</optgroup>`:"")
     +`<option value="__new"${sel==="__new"?" selected":""}>Altro WOD o test…</option>`;
 }
@@ -2073,25 +2100,25 @@ function benchChart(b){
    WOD: peso RX in % del tuo 1RM con le zone dello Scaling; serie da ~60% del tuo massimo di skill. */
 let benchTab="trend";
 const SKILL={
- "Max Pull-Up":{lv:[1,10,25,40], pre:[["3-5 trazioni strette","Max Strict Pull-Up",3],["Hollow hold 30 s","Hollow Hold",30],["Appeso attivo (scapole attive) 30 s"]],
+ "Max Pull-Up":{lv:[1,10,25,40], pre:[["3-5 trazioni strette","Max Strict Pull-Up",3],["Hollow hold 30 s","Hollow Hold",30],["Appeso alla sbarra 30 s","Dead Hang",30]],
    prog:["Kip swing alla sbarra: hollow ↔ arch senza piegare le braccia","Kip swing + tirata fino a metà","Kipping pull-up singole, poi serie da 3-5","Serie lunghe; butterfly solo con 5+ strette e 15+ kipping"],
    tech:["Il movimento parte dal kip (hollow ↔ arch), non dalle braccia","Spingi la sbarra verso i piedi in cima, poi torna in arch","Mento sopra la sbarra a ogni ripetizione"]},
- "Max Strict Pull-Up":{lv:[1,5,12,20], pre:[["15 ring row di fila"],["Appeso alla sbarra 30 s"]],
+ "Max Strict Pull-Up":{lv:[1,5,12,20], pre:[["15 ring row di fila"],["Appeso alla sbarra 30 s","Dead Hang",30]],
    prog:["Ring row con corpo sempre più orizzontale","Negative: sali saltando, scendi in 3-5 secondi (3-5 per serie, non di più)","Trazioni con elastico, elastico sempre più leggero","Prima trazione completa, poi serie da 2-3"],
    tech:["Parti da braccia tese, scapole attive","Petto verso la sbarra, gomiti verso le tasche","Discesa controllata fino in fondo"]},
  "Max Chest-to-Bar":{lv:[1,10,20,30], pre:[["10 kipping pull-up","Max Pull-Up",10],["3 trazioni strette","Max Strict Pull-Up",3]],
    prog:["Strict chest-to-bar o trazioni strette alte","Kipping pull-up tirando più in alto","Chest-to-bar singole, poi serie da 3-5"],
    tech:["Kip più ampio rispetto al pull-up","In cima spingi i gomiti indietro e porta il petto alla sbarra","Torna subito in arch per la ripetizione dopo"]},
- "Max Toes-to-Bar":{lv:[1,10,20,30], pre:[["Appeso attivo 30 s"],["Hollow hold 30 s","Hollow Hold",30],["10 knees-to-elbows","Max Knees-to-Elbows",10]],
+ "Max Toes-to-Bar":{lv:[1,10,20,30], pre:[["Appeso alla sbarra 30 s","Dead Hang",30],["Hollow hold 30 s","Hollow Hold",30],["10 knees-to-elbows","Max Knees-to-Elbows",10]],
    prog:["Kip swing alla sbarra (hollow ↔ arch)","Hanging knee raise, poi knees-to-elbows","Toes-to-bar singole con stacco","Serie da 3-5 collegate con il kip"],
    tech:["Le braccia tirano la sbarra verso il basso mentre alzi i piedi","Dopo il tocco spingi via e torna in arch: il ritmo è tutto","Serie brevi nei WOD: ti stanchi la presa velocemente"]},
  "Max Double Under":{lv:[1,30,75,150], pre:[["100 single under di fila"]],
    prog:["Single under alti e regolari (1-2 minuti di fila)","1 doppio ogni 3-4 singoli","Doppi singoli consecutivi: 2, 3, 5…","Serie da 20-50"],
    tech:["Gira la corda con i polsi, gomiti vicini ai fianchi","Salto piccolo e dritto, piedi quasi uniti, niente gambe piegate dietro","Corda della lunghezza giusta: con un piede sopra, le maniglie arrivano sotto le ascelle"]},
- "Max HSPU":{lv:[1,10,20,30], pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["20 push-up di fila","Max Push-Up",20]],
+ "Max HSPU":{lv:[1,10,20,30], pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["20 push-up di fila","Max Push-Up",20],["10 pike push-up con i piedi sul box","Max Pike Push-Up",10]],
    prog:["Pike push-up, poi con i piedi sul box","Negative in verticale: scendi in 3-5 secondi","HSPU con abmat sotto la testa, togline uno alla volta","HSPU stretti, poi kipping (solo dopo 3-5 stretti)"],
    tech:["Mani a forma di triangolo con la testa, larghe poco più delle spalle","Pancia chiusa, non inarcare la schiena","Testa che tocca a terra, poi spingi fino a braccia tese"]},
- "Max Ring Muscle-Up":{lv:[1,3,7,15], pre:[["5 trazioni strette","Max Strict Pull-Up",5],["5 ring dip stretti","Max Ring Dip",5],["Tenuta in appoggio agli anelli 30 s"],["Appeso con false grip 20 s"]],
+ "Max Ring Muscle-Up":{lv:[1,3,7,15], pre:[["5 trazioni strette","Max Strict Pull-Up",5],["5 ring dip stretti","Max Ring Dip",5],["Tenuta in appoggio agli anelli 30 s","Ring Support Hold",30],["Appeso con false grip 20 s"]],
    prog:["False grip: appeso e ring row con false grip","Transizione con anelli bassi (piedi a terra)","Kip swing agli anelli + tirata alta ai fianchi","Muscle-up con elastico, poi singoli"],
    tech:["False grip: polso sopra l'anello","Tira gli anelli ai fianchi, non al petto","Transizione veloce: busto in avanti sopra gli anelli"]},
  "Max Bar Muscle-Up":{lv:[1,5,10,20], pre:[["8 chest-to-bar","Max Chest-to-Bar",8],["5 trazioni strette","Max Strict Pull-Up",5],["10 dip alle parallele","Max Bar Dip",10]],
@@ -2106,7 +2133,7 @@ const SKILL={
  "Max Strict HSPU":{lv:[1,5,12,20], pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["20 push-up di fila","Max Push-Up",20],["10 pike push-up con i piedi sul box"]],
    prog:["Pike push-up con i piedi sul box, sempre più in alto","Negative stretti: scendi in 3-5 secondi","Stretti con 1-2 abmat sotto la testa","Stretti dal pavimento, poi deficit (mani su dischi)"],
    tech:["Niente kip: gambe ferme al muro","Gomiti in avanti, non aperti a 90°","Pancia chiusa, la schiena non si inarca"]},
- "Max Ring Dip":{lv:[1,8,15,25], pre:[["Tenuta in appoggio agli anelli 30 s"],["10 dip alle parallele","Max Bar Dip",10]],
+ "Max Ring Dip":{lv:[1,8,15,25], pre:[["Tenuta in appoggio agli anelli 30 s","Ring Support Hold",30],["10 dip alle parallele","Max Bar Dip",10]],
    prog:["Tenuta in appoggio agli anelli (anelli girati in fuori)","Dip agli anelli con elastico o piedi a terra","Negative: scendi in 3-5 secondi","Dip completi, poi serie da 3-5"],
    tech:["Scendi finché le spalle sono sotto i gomiti","Anelli vicini al corpo, non lasciarli allargare","In cima braccia tese e anelli girati in fuori"]},
  "Max Bar Dip":{lv:[1,10,20,30], pre:[["Tenuta in appoggio alle parallele 30 s"],["15 push-up di fila","Max Push-Up",15]],
@@ -2138,7 +2165,64 @@ const SKILL={
    tech:["Spalle basse, braccia tese","Gambe tese e unite, punte tirate","Piccole serie da 10-15 s sommate battono una tenuta lunga fatta male"]},
  "Hollow Hold":{lv:[1,30,60,120], hold:true, pre:[["Dead bug 10 per lato"]],
    prog:["Hollow con ginocchia piegate","Hollow con braccia lungo i fianchi","Hollow completo (braccia sopra la testa)","Hollow rock"],
-   tech:["Zona lombare sempre a terra","Spalle staccate da terra","Se la schiena si stacca, piega le ginocchia"]}
+   tech:["Zona lombare sempre a terra","Spalle staccate da terra","Se la schiena si stacca, piega le ginocchia"]},
+ "Chest-to-Wall Hold":{lv:[1,20,45,90], hold:true, pre:[["Plank 60 s"],["Box pike hold 30 s"],["5 wall walk","Max Wall Walk",5]],
+   prog:["Box pike hold (piedi sul box)","Wall walk e tenuta con le mani a 50-70 cm dal muro","Mani sempre più vicine al muro (10-20 cm)","Tenute di 60 s e oltre"],
+   tech:["Mani larghe come le spalle, dita aperte","Spingi il pavimento: spalle vicino alle orecchie","Pancia chiusa e glutei contratti, il corpo è una linea"]},
+ "Freestanding Handstand Hold":{lv:[1,5,20,45], hold:true, pre:[["Tenuta al muro 60 s","Chest-to-Wall Hold",60],["Kick-up controllato"]],
+   prog:["Tenuta al muro staccando un piede alla volta","Kick-up al muro con piccoli stacchi","Kick-up libero + uscita a ruota (pirouette o capovolta) in sicurezza","Tenute libere sempre più lunghe"],
+   tech:["L'equilibrio si corregge con le dita e i palmi","Sguardo tra le mani, testa ferma","Impara prima a uscire in sicurezza"]},
+ "Max Chest-to-Wall HSPU":{lv:[1,5,10,20], pre:[["Tenuta chest-to-wall 60 s","Chest-to-Wall Hold",60],["10 pike push-up con i piedi sul box","Max Pike Push-Up",10]],
+   prog:["Box pike push-up","Negative fronte al muro in 3-5 s","Fronte al muro con abmat sotto la testa","Completi, poi serie da 3-5"],
+   tech:["Mani a 15-25 cm dal muro, pancia verso il muro","Scendi in triangolo: testa davanti alle mani","Gambe ferme, niente kip"]},
+ "Max Wall-Facing Shoulder Taps":{lv:[1,10,20,40], pre:[["Tenuta chest-to-wall 45 s","Chest-to-Wall Hold",45]],
+   prog:["Shoulder taps in plank","Shoulder taps in box pike hold","Spostamenti del peso in verticale al muro","Tocchi completi alternati"],
+   tech:["Sposta il peso sulla mano d'appoggio prima di staccare l'altra","Bacino fermo, non ruotare","Tocchi piccoli e veloci"]},
+ "Max Deficit HSPU":{lv:[1,5,10,20], pre:[["10 HSPU di fila","Max HSPU",10],["5 strict HSPU","Max Strict HSPU",5]],
+   prog:["HSPU dal pavimento a serie lunghe","Deficit basso (5 cm), poi sempre più alto","Deficit Open (10/7,5 cm), poi serie"],
+   tech:["Scendi fino a far toccare la testa sotto il livello delle mani","Se kippi, tieni il ritmo: chiudi le anche, poi esplodi","Mani stabili sui rialzi"]},
+ "Max Parallette HSPU":{lv:[1,3,6,12], pre:[["5 strict HSPU","Max Strict HSPU",5],["3 deficit HSPU","Max Deficit HSPU",3]],
+   prog:["Negative alle parallele","Parallel HSPU parziali (testa fino al livello delle mani)","Completi singoli","Serie"],
+   tech:["Spalle sopra le mani in fondo","Gomiti in avanti","È molto più difficile: punta a pochi ripetizioni pulite"]},
+ "Max Freestanding HSPU":{lv:[1,3,6,12], pre:[["Verticale libera 20 s","Freestanding Handstand Hold",20],["10 strict HSPU","Max Strict HSPU",10]],
+   prog:["Negative in verticale libera","Mezzi HSPU liberi","Completi singoli","Serie"],
+   tech:["Prima l'equilibrio, poi la spinta","Scendi in triangolo, testa leggermente avanti","Spingi dritto: le dita correggono"]},
+ "Max Pike Push-Up":{lv:[1,8,15,25], pre:[["10 push-up di fila","Max Push-Up",10]],
+   prog:["Pike push-up con i piedi a terra","Piedi su un rialzo basso","Piedi sul box, anche sopra le spalle","Serie lunghe"],
+   tech:["Anche alte, sopra le spalle","Testa davanti alle mani in fondo","Gomiti in avanti"]},
+ "Max Ring Push-Up":{lv:[1,8,15,25], pre:[["15 push-up di fila","Max Push-Up",15],["Plank agli anelli 30 s"]],
+   prog:["Ring push-up con anelli alti (corpo inclinato)","Anelli sempre più bassi","Anelli a pochi cm da terra, serie"],
+   tech:["Anelli vicini al corpo","In cima gira gli anelli in fuori","Corpo dritto"]},
+ "Max Butterfly Pull-Up":{lv:[1,10,25,40], pre:[["5 trazioni strette","Max Strict Pull-Up",5],["15 kipping pull-up","Max Pull-Up",15]],
+   prog:["Butterfly lenti senza arrivare alla sbarra (ritmo circolare)","Singoli butterfly","Serie da 3-5","Serie lunghe"],
+   tech:["Movimento circolare: tira in avanti, non in alto","Ginocchia avanti per chiudere il cerchio","Più veloce ma più duro sulle spalle: costruisci prima le strette"]},
+ "Max Strict Chest-to-Bar":{lv:[1,3,8,15], pre:[["8 trazioni strette","Max Strict Pull-Up",8]],
+   prog:["Trazioni strette alte (mento ben sopra)","Negative con il petto alla sbarra","Strict chest-to-bar singoli, poi serie"],
+   tech:["Gomiti verso le anche e indietro","Petto in fuori verso la sbarra","Nessun dondolio"]},
+ "Max Strict Ring Muscle-Up":{lv:[1,2,4,8], pre:[["10 trazioni strette","Max Strict Pull-Up",10],["10 ring dip stretti","Max Ring Dip",10],["False grip appeso 30 s"]],
+   prog:["Trazioni con false grip fino al petto","Transizione lenta con anelli bassi","Negative del muscle-up (scendi dalla posizione in appoggio)","Strict singoli"],
+   tech:["False grip saldo","Tira gli anelli molto in basso, al petto basso","Transizione lenta e controllata, busto avanti"]},
+ "Max Strict Bar Muscle-Up":{lv:[1,2,4,8], pre:[["5 strict chest-to-bar","Max Strict Chest-to-Bar",5],["15 dip alle parallele","Max Bar Dip",15]],
+   prog:["Strict chest-to-bar alte (fino alla pancia)","Transizione con sbarra bassa (piedi a terra)","Negative del bar muscle-up","Strict singoli"],
+   tech:["Presa leggermente più stretta","Tira la sbarra verso le anche","Gomiti veloci sopra la sbarra"]},
+ "Max Pegboard":{lv:[1,2,3,5], pre:[["10 trazioni strette","Max Strict Pull-Up",10],["1 legless rope climb","Max Legless Rope Climb",1]],
+   prog:["Appeso alla pegboard con i pioli","Salite di 1-2 fori","Mezza pegboard","Completa"],
+   tech:["Una mano blocca, l'altra sale: non lasciare mai le due insieme","Gambe ferme, corpo vicino alla tavola","Fori piccoli e veloci"]},
+ "Max GHD Sit-Up":{lv:[1,15,30,50], pre:[["20 abmat sit-up di fila"],["Hollow hold 30 s","Hollow Hold",30]],
+   prog:["Sit-up al GHD con discesa parziale (fino al parallelo)","Discesa completa con controllo","Serie lunghe"],
+   tech:["Inizia con poche ripetizioni: affaticano molto i flessori e la pancia","Ginocchia leggermente piegate in fondo, poi stendi forte","Mani a toccare a terra dietro e poi i piedi"]},
+ "Dead Hang":{lv:[1,30,60,120], hold:true, pre:[],
+   prog:["Appeso con i piedi che toccano il box","Appeso completo, più serie brevi","Appeso a una mano alternato (avanzato)"],
+   tech:["Presa piena, pollice intorno alla sbarra","Spalle attive se fai appeso attivo, rilassate se lavori sulla mobilità","Respira lento"]},
+ "Ring Support Hold":{lv:[1,15,30,60], hold:true, pre:[["Tenuta in appoggio alle parallele 30 s"]],
+   prog:["Tenuta con i piedi a terra o con elastico","Tenuta completa, anelli vicini al corpo","Anelli girati in fuori (RTO)"],
+   tech:["Braccia tese e bloccate","Anelli attaccati ai fianchi","Spalle basse"]},
+ "Max Crossover Double Under":{lv:[1,10,30,60], pre:[["50 double under di fila","Max Double Under",50],["Crossover con i single under"]],
+   prog:["Crossover con i singoli","Doppio + crossover alternati","Crossover doppi singoli","Serie"],
+   tech:["Incrocia fino ai gomiti, non solo i polsi","Salto un po' più alto","Corda leggermente più lunga"]},
+ "Max Triple Under":{lv:[1,5,15,30], pre:[["100 double under di fila","Max Double Under",100]],
+   prog:["Double under alti e veloci","1 triplo ogni 3-4 doppi","Tripli consecutivi","Serie"],
+   tech:["Salto più alto, ginocchia leggermente su","Polsi molto veloci","Corda leggera"]}
 };
 const SK_LV=["Da sbloccare","Base","Intermedio","Avanzato","Molto avanzato"];
 const WOD_HOW={
