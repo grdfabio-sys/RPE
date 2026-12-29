@@ -8,6 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RPE &amp; %">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>RPE &amp; Percentuali — Strumento + Biblioteca</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -935,6 +938,20 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .pl-awt input{margin-top:2px;width:18px;height:18px;accent-color:var(--brass);flex:none;}
 .pl-awt small{display:block;color:var(--chalk-dim);font-size:11.5px;}
 .pl-warn{font-size:12px;color:#e8a06c;margin:-4px 0 10px;}
+
+.upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border:0;border-radius:14px;background:var(--brass);color:#1a1508;text-align:left;font:inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;max-width:536px;margin:0 auto;}
+.upd-bar b{font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.04em;} .upd-bar span{font-size:12.5px;}
+body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);letter-spacing:.05em;vertical-align:middle;}
+.bk-bar{border:1px solid var(--brass-dim);background:rgba(201,162,75,.08);border-radius:14px;padding:12px;margin-bottom:12px;}
+.bk-bar b{display:block;color:var(--chalk);font-size:14px;} .bk-bar span{font-size:12.5px;color:var(--chalk-dim);}
+.bk-act{display:flex;gap:8px;margin-top:10px;} .bk-act .btn{flex:1;}
+.bn-desc{font-size:12.5px;color:var(--chalk);background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:8px 0 4px;line-height:1.5;}
+.bn-val{font-size:19px;}
+.bn-tag{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;padding:1px 6px;border-radius:6px;background:rgba(93,140,166,.2);color:#8fb3cf;margin-left:4px;}
+.bn-tag.rx{background:rgba(201,162,75,.18);color:var(--brass);}
+.bn-note{display:block;font-size:11.5px;color:var(--chalk-dim);margin-top:2px;}
+.ch-pt.sc{fill:var(--bg);}
+.f-l small{color:var(--chalk-dim);font-weight:400;text-transform:none;letter-spacing:0;}
 </style>
 </head>
 <body>
@@ -957,6 +974,63 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 <nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="max" onclick="showView('max')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Massimali</button><button data-nav="plan" onclick="showView('plan')"><span class="bn-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14l2.2 2.2L15.5 13"/></svg></span>Piano</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button></div></nav>
 
 <script>
+
+/* ============== AGGIORNAMENTI E OFFLINE ==============
+   APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
+   e, se è diverso, mostra "Nuova versione disponibile". */
+const APP_VER="2026-12-29.2";
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+let updShown=false;
+async function checkUpdate(){
+  if(updShown||!location.protocol.startsWith("http")||!navigator.onLine) return;
+  try{
+    const r=await fetch("./?vc="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
+    const m=(await r.text()).match(/const APP_VER="([^"]+)"/);
+    if(m&&m[1]!==APP_VER) showUpdate();
+  }catch(e){}
+}
+function showUpdate(){
+  if(updShown) return; updShown=true;
+  const b=document.createElement("button"); b.className="upd-bar"; b.innerHTML="<b>Nuova versione disponibile</b><span>Tocca per aggiornare</span>";
+  b.onclick=async()=>{ b.innerHTML="<b>Aggiornamento…</b>"; try{ const reg=await navigator.serviceWorker?.getRegistration(); if(reg) await reg.update(); }catch(e){} location.reload(); };
+  document.body.appendChild(b);
+}
+setTimeout(checkUpdate,2500);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") checkUpdate(); });
+setInterval(checkUpdate,30*60*1000);
+function setOffline(){ document.body.classList.toggle("offline",!navigator.onLine); }
+window.addEventListener("online",setOffline); window.addEventListener("offline",setOffline);
+
+/* ============== BACKUP ==============
+   Copia di tutti i profili in un file. Promemoria se ci sono dati e nessuna copia recente. */
+const BK_KEY="rpeBackup_v1";
+function bkInfo(){ try{ return JSON.parse(localStorage.getItem(BK_KEY))||{}; }catch(e){ return {}; } }
+function bkSet(o){ try{ localStorage.setItem(BK_KEY, JSON.stringify(Object.assign(bkInfo(),o))); }catch(e){} }
+function bkHasData(){ return profiles.list.some(x=>{ try{ const d=JSON.parse(localStorage.getItem("rpe_p_"+x.id))||{}; return (d.maxes||[]).some(l=>l.entries&&l.entries.length)||(d.bench||[]).some(b=>b.entries&&b.entries.length)||!!d.plan; }catch(e){ return false; } }); }
+function bkDue(){
+  if(!bkHasData()) return false; const i=bkInfo(), now=Date.now();
+  if(i.snooze&&now<i.snooze) return false;
+  if(!i.last) return !!i.changed && now-(i.first||now)>2*864e5;
+  return (i.changed||0)>i.last && now-i.last>21*864e5;
+}
+function bkAgo(){ const i=bkInfo(); if(!i.last) return "mai"; const d=Math.floor((Date.now()-i.last)/864e5); return d===0?"oggi":d===1?"ieri":d+" giorni fa"; }
+function bkBanner(){ if(!bkDue()) return "";
+  return `<div class="bk-bar"><div><b>Salva una copia dei tuoi dati</b><span>Sono solo su questo telefono. Ultima copia: ${bkAgo()}.</span></div>
+    <div class="bk-act"><button class="btn" onclick="backupAll()">Salva copia</button><button class="btn ghost" onclick="bkSet({snooze:Date.now()+7*864e5});showView(currentView)">Più tardi</button></div></div>`; }
+async function backupAll(){
+  const data={app:"rpe-percentuali", version:2, kind:"all", exported:new Date().toISOString(),
+    profiles:profiles.list.map(x=>{ let d={}; try{ d=JSON.parse(localStorage.getItem("rpe_p_"+x.id))||{}; }catch(e){} return {name:x.name,data:d}; })};
+  const name=`rpe-backup-${today()}.json`, txt=JSON.stringify(data);
+  const file=new File([txt], name, {type:"application/json"});
+  let ok=false;
+  try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Backup RPE & Percentuali"}); ok=true; } }
+  catch(e){ if(e&&e.name==="AbortError") return; }
+  if(!ok){ const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
+  bkSet({last:Date.now(), snooze:0}); toast("Copia salvata"); closeSheet(); showView(currentView);
+}
+
 /* ============== PROFILI & MEMORIA ==============
    Tutto resta salvato sul telefono (localStorage), separato per profilo. */
 const PROF_KEY="rpeProfiles_v1";
@@ -978,7 +1052,7 @@ function pLoad(){
 }
 function pData(id){ try{ return JSON.parse(localStorage.getItem("rpe_p_"+(id||profiles.active)))||{}; }catch(e){ return {}; } }
 function pGet(k,def){ const d=pData(); return d[k]!==undefined ? d[k] : def; }
-function pSet(k,v){ const d=pData(); d[k]=v; try{ localStorage.setItem("rpe_p_"+profiles.active, JSON.stringify(d)); }catch(e){} }
+function pSet(k,v){ const d=pData(); d[k]=v; try{ localStorage.setItem("rpe_p_"+profiles.active, JSON.stringify(d)); }catch(e){} if(k==="maxes"||k==="bench"||k==="plan"){ const i=bkInfo(); bkSet({changed:Date.now(), first:i.first||Date.now()}); } }
 function pActive(){ return profiles.list.find(x=>x.id===profiles.active); }
 pLoad();
 /* ============== MAYHEM ATHLETE — SCALING & RPE (riferimento) ============== */
@@ -1669,7 +1743,7 @@ function toast(t){ let el=document.getElementById("toast"); if(!el){ el=document
    corretti del 2,5% a passo in base all'RPE registrato. */
 let maxMode="list", planWeek=null, planRpeOpen=null, planEdit=false;
 let planDraft={ids:[],days:[0,2,4],weeks:6};
-function renderPlan(){ const v=document.getElementById("v-plan"); if(v) v.innerHTML=renderPlanView(); }
+function renderPlan(){ const v=document.getElementById("v-plan"); if(v) v.innerHTML=bkBanner()+renderPlanView(); }
 const PL_DAYS=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 const PL_DAYS_L=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 /* [serie, ripetizioni, %1RM, RPE atteso] */
@@ -1837,13 +1911,163 @@ function renderPlanView(){
   return h;
 }
 
+
+/* ============== BENCHMARK: WOD di riferimento, record di ginnastica e cardio ==============
+   kind: time (tempo, più basso è meglio) · hold (tempo, più alto è meglio) · reps · rr (round + ripetizioni) */
+let maxSub="lift", benchOpen=null, benchSel="Fran";
+const BENCH=[
+ {n:"Fran",c:"girls",k:"time",d:"21-15-9: Thruster 95/65 lb · Pull-Up"},
+ {n:"Grace",c:"girls",k:"time",d:"30 Clean & Jerk 135/95 lb"},
+ {n:"Isabel",c:"girls",k:"time",d:"30 Snatch 135/95 lb"},
+ {n:"Diane",c:"girls",k:"time",d:"21-15-9: Deadlift 225/155 lb · Handstand Push-Up"},
+ {n:"Elizabeth",c:"girls",k:"time",d:"21-15-9: Squat Clean 135/95 lb · Ring Dip"},
+ {n:"Helen",c:"girls",k:"time",d:"3 round: 400 m corsa · 21 KB Swing 53/35 lb · 12 Pull-Up"},
+ {n:"Karen",c:"girls",k:"time",d:"150 Wall Ball 20/14 lb"},
+ {n:"Annie",c:"girls",k:"time",d:"50-40-30-20-10: Double Under · Abmat Sit-Up"},
+ {n:"Jackie",c:"girls",k:"time",d:"1.000 m Row · 50 Thruster 45/35 lb · 30 Pull-Up"},
+ {n:"Nancy",c:"girls",k:"time",d:"5 round: 400 m corsa · 15 Overhead Squat 95/65 lb"},
+ {n:"Kelly",c:"girls",k:"time",d:"5 round: 400 m corsa · 30 Box Jump 24/20\" · 30 Wall Ball 20/14 lb"},
+ {n:"Amanda",c:"girls",k:"time",d:"9-7-5: Ring Muscle-Up · Squat Snatch 135/95 lb"},
+ {n:"Cindy",c:"girls",k:"rr",d:"AMRAP 20 min: 5 Pull-Up · 10 Push-Up · 15 Air Squat"},
+ {n:"Mary",c:"girls",k:"rr",d:"AMRAP 20 min: 5 HSPU · 10 Pistol alternati · 15 Pull-Up"},
+ {n:"Murph",c:"hero",k:"time",d:"1,6 km corsa · 100 Pull-Up · 200 Push-Up · 300 Air Squat · 1,6 km corsa, con giubbotto 20/14 lb"},
+ {n:"DT",c:"hero",k:"time",d:"5 round: 12 Deadlift · 9 Hang Power Clean · 6 Push Jerk, 155/105 lb"},
+ {n:"JT",c:"hero",k:"time",d:"21-15-9: HSPU · Ring Dip · Push-Up"},
+ {n:"Fight Gone Bad",c:"hero",k:"reps",d:"3 round da 1 min per stazione: Wall Ball 20/14 lb · SDHP 75/55 lb · Box Jump 20\" · Push Press 75/55 lb · Row (cal) · 1 min riposo. Punteggio: ripetizioni totali"},
+ {n:"Max Pull-Up",c:"gym",k:"reps",d:"Massimo di trazioni kipping senza staccarti dalla sbarra"},
+ {n:"Max Strict Pull-Up",c:"gym",k:"reps",d:"Massimo di trazioni strette di fila"},
+ {n:"Max Chest-to-Bar",c:"gym",k:"reps",d:"Massimo di chest-to-bar di fila"},
+ {n:"Max Toes-to-Bar",c:"gym",k:"reps",d:"Massimo di toes-to-bar di fila"},
+ {n:"Max Double Under",c:"gym",k:"reps",d:"Massimo di double under di fila"},
+ {n:"Max HSPU",c:"gym",k:"reps",d:"Massimo di handstand push-up di fila"},
+ {n:"Max Ring Muscle-Up",c:"gym",k:"reps",d:"Massimo di muscle-up agli anelli di fila"},
+ {n:"Max Bar Muscle-Up",c:"gym",k:"reps",d:"Massimo di muscle-up alla sbarra di fila"},
+ {n:"Max Push-Up",c:"gym",k:"reps",d:"Massimo di piegamenti di fila"},
+ {n:"Handstand Hold",c:"gym",k:"hold",d:"Tenuta in verticale più lunga (al muro o libera: scrivilo nella nota)"},
+ {n:"Row 500 m",c:"cardio",k:"time",d:"500 m al remoergometro, a tutta"},
+ {n:"Row 2.000 m",c:"cardio",k:"time",d:"2.000 m al remoergometro"},
+ {n:"Ski 1.000 m",c:"cardio",k:"time",d:"1.000 m allo Ski Erg"},
+ {n:"Bike 50 cal",c:"cardio",k:"time",d:"50 calorie su Assault o Echo Bike (scrivi quale nella nota)"},
+ {n:"Corsa 1 km",c:"cardio",k:"time",d:"1 km di corsa, a tutta"},
+ {n:"Corsa 5 km",c:"cardio",k:"time",d:"5 km di corsa"}
+];
+const BENCH_CAT={girls:"Le Girls",hero:"Hero e classici",gym:"Ginnastica",cardio:"Cardio",own:"I tuoi WOD"};
+const BENCH_KIND={time:"Tempo",rr:"Round + rip",reps:"Ripetizioni",hold:"Tenuta"};
+function getBench(){ return pGet("bench",[]); }
+function setBench(b){ pSet("bench",b); }
+function bPreset(n){ return BENCH.find(x=>x.n===n); }
+function bScore(b,e){ /* più alto = meglio */ return b.kind==="time"? -e.v : b.kind==="rr"? e.v*1000+(e.r||0) : e.v; }
+function bFmt(b,e){ if(b.kind==="time"||b.kind==="hold") return fmtT(e.v,1); if(b.kind==="rr") return `${e.v} round${e.r?` + ${e.r}`:""}`; return `${e.v} rip`; }
+function bHist(b){ return b.entries.slice().sort((x,y)=>eD(x).localeCompare(eD(y))||x.t-y.t); }
+function bBest(b){ const rx=b.entries.filter(e=>e.rx); const pool=rx.length?rx:b.entries; return pool.slice().sort((x,y)=>bScore(b,y)-bScore(b,x))[0]; }
+function setMaxSub(k){ maxSub=k; benchOpen=null; renderMaxView(); window.scrollTo(0,0); }
+function benchOptions(sel){
+  const own=getBench().filter(b=>!bPreset(b.name));
+  const grp=c=>BENCH.filter(x=>x.c===c).map(x=>`<option value="${esc(x.n)}"${x.n===sel?" selected":""}>${esc(x.n)}</option>`).join("");
+  return Object.keys(BENCH_CAT).filter(c=>c!=="own").map(c=>`<optgroup label="${BENCH_CAT[c]}">${grp(c)}</optgroup>`).join("")
+    +(own.length?`<optgroup label="${BENCH_CAT.own}">${own.map(b=>`<option value="${esc(b.name)}"${b.name===sel?" selected":""}>${esc(b.name)}</option>`).join("")}</optgroup>`:"")
+    +`<option value="__new"${sel==="__new"?" selected":""}>Altro WOD o test…</option>`;
+}
+function bKindOf(name){ const p=bPreset(name); if(p) return p.k; const b=getBench().find(x=>x.name===name); return b?b.kind:"time"; }
+let benchNewKind="time", benchTmp={name:"",desc:""};
+function benchKind(k){ const n=document.getElementById("bnName"), d=document.getElementById("bnDesc"); if(n) benchTmp.name=n.value; if(d) benchTmp.desc=d.value; benchNewKind=k; renderMaxView(); }
+function benchPick(v){ benchSel=v; renderMaxView(); }
+function benchInputs(kind){
+  if(kind==="time"||kind==="hold") return `<label class="f-l">${kind==="hold"?"Tempo di tenuta":"Tempo"} <small>(min:sec, es. 4:32)</small></label><input id="bnT" class="f-in" type="text" inputmode="decimal" placeholder="${kind==="hold"?"0:45":"4:32"}">`;
+  if(kind==="rr") return `<div class="f-grid"><div><label class="f-l">Round completi</label><input id="bnR" class="f-in" type="number" inputmode="numeric" min="0" placeholder="18"></div><div><label class="f-l">+ ripetizioni</label><input id="bnRr" class="f-in" type="number" inputmode="numeric" min="0" placeholder="7"></div></div>`;
+  return `<label class="f-l">Ripetizioni</label><input id="bnN" class="f-in" type="number" inputmode="numeric" min="1" placeholder="25">`;
+}
+function renderBenchForm(){
+  const isNew=benchSel==="__new", pr=bPreset(benchSel), kind=isNew?benchNewKind:bKindOf(benchSel);
+  const own=!isNew&&!pr?getBench().find(b=>b.name===benchSel):null;
+  return `<div class="card2 accent">
+    <div class="eyebrow">Nuovo risultato</div>
+    <label class="f-l" style="margin-top:0;">WOD o test</label>
+    <select id="bnSel" class="f-in" onchange="benchPick(this.value)">${benchOptions(benchSel)}</select>
+    ${pr?`<div class="bn-desc">${scLocal(pr.d)}</div>`:""}${own&&own.desc?`<div class="bn-desc">${esc(own.desc)}</div>`:""}
+    ${isNew?`<label class="f-l">Nome</label><input id="bnName" class="f-in" placeholder="es. Open 25.1, EMOM 10 clean" value="${esc(benchTmp.name)}">
+      <label class="f-l">Descrizione <small>(facoltativa)</small></label><input id="bnDesc" class="f-in" placeholder="es. AMRAP 15: 15 lateral burpee, 12 DB snatch…" value="${esc(benchTmp.desc)}">
+      <label class="f-l">Come si misura</label><div class="segm mini">${Object.entries(BENCH_KIND).map(([k,t])=>`<button class="${benchNewKind===k?"on":""}" onclick="benchKind('${k}')">${t}</button>`).join("")}</div>`:""}
+    ${benchInputs(kind)}
+    <label class="f-l">Versione</label><div class="segm mini"><button id="bnRx" class="on" onclick="this.classList.add('on');this.nextElementSibling.classList.remove('on')">RX</button><button onclick="this.classList.add('on');this.previousElementSibling.classList.remove('on')">Scaled</button></div>
+    <label class="f-l">Nota <small>(facoltativa)</small></label><input id="bnNote" class="f-in" placeholder="es. pull-up con elastico, 43 kg">
+    <div class="date-head"><label class="f-l">Data</label><label class="nodate"><input type="checkbox" id="bnNoDate" onchange="document.getElementById('bnDate').disabled=this.checked"> Senza data</label></div><input id="bnDate" class="f-in" type="date" value="${today()}">
+    <button class="btn wide" onclick="saveBench()">Salva risultato</button>
+  </div>`;
+}
+function saveBench(){
+  let name=benchSel, kind, desc="";
+  if(name==="__new"){ name=(document.getElementById("bnName").value||"").trim(); kind=benchNewKind; desc=(document.getElementById("bnDesc").value||"").trim();
+    if(!name){ toast("Scrivi il nome del WOD"); return; } }
+  else kind=bKindOf(name);
+  const e={t:Date.now(), rx:document.getElementById("bnRx").classList.contains("on"), note:(document.getElementById("bnNote").value||"").trim(),
+    date:document.getElementById("bnNoDate").checked?"":document.getElementById("bnDate").value};
+  if(kind==="time"||kind==="hold"){ e.v=parseTime(document.getElementById("bnT").value); if(!e.v){ toast("Scrivi il tempo come min:sec"); return; } }
+  else if(kind==="rr"){ e.v=parseInt(document.getElementById("bnR").value)||0; e.r=parseInt(document.getElementById("bnRr").value)||0; if(!e.v&&!e.r){ toast("Scrivi round e ripetizioni"); return; } }
+  else { e.v=parseInt(document.getElementById("bnN").value); if(!(e.v>0)){ toast("Scrivi le ripetizioni"); return; } }
+  const list=getBench(); let b=list.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!b){ b={id:newId(), name, kind, desc, entries:[]}; list.push(b); }
+  const prevBest=b.entries.length?bBest(b):null;
+  b.entries.push(e); setBench(list);
+  const isPR=prevBest&&e.rx>=prevBest.rx&&bScore(b,e)>bScore(b,prevBest);
+  benchTmp={name:"",desc:""}; benchSel=name; benchOpen=b.id; renderMaxView(); toast(isPR?"Nuovo record!":"Risultato salvato");
+}
+function delBench(id,t){ if(!confirm("Eliminare questo risultato?")) return; const list=getBench(); const b=list.find(x=>x.id===id); if(!b) return;
+  b.entries=b.entries.filter(e=>e.t!==t); setBench(b.entries.length?list:list.filter(x=>x.id!==id)); renderMaxView(); }
+function benchChart(b){
+  const h=bHist(b); if(h.length<2) return `<div class="ch-empty">Il grafico compare dal secondo risultato.</div>`;
+  const W=320,H=140,PL=40,PR=14,PT=14,PB=24;
+  const t0=new Date(eD(h[0])).getTime(), t1=new Date(eD(h[h.length-1])).getTime(), span=Math.max(1,t1-t0);
+  const sc=h.map(e=>bScore(b,e)); let lo=Math.min(...sc), hi=Math.max(...sc); const pad=Math.max(1,(hi-lo)*0.15); lo-=pad; hi+=pad;
+  const x=(e,i)=> t1===t0 ? PL+(W-PL-PR)*i/(h.length-1) : PL+(W-PL-PR)*(new Date(eD(e)).getTime()-t0)/span;
+  const y=v=>PT+(H-PT-PB)*(1-(v-lo)/(hi-lo));
+  let run=-Infinity; const pts=h.map((e,i)=>{ const v=bScore(b,e); const pr=v>run; if(pr) run=v; return {e,x:x(e,i),y:y(v),pr}; });
+  const path=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+  return `<div class="ch-wrap"><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento di ${esc(b.name)}">
+    <line x1="${PL}" x2="${W-PR}" y1="${PT}" y2="${PT}" class="ch-grid"/><line x1="${PL}" x2="${W-PR}" y1="${H-PB}" y2="${H-PB}" class="ch-grid"/>
+    <text x="${PL-6}" y="${PT+4}" class="ch-ax" text-anchor="end">meglio</text>
+    <text x="${PL}" y="${H-6}" class="ch-ax">${fmtDate(h[0].date)}</text><text x="${W-PR}" y="${H-6}" class="ch-ax" text-anchor="end">${fmtDate(h[h.length-1].date)}</text>
+    <path d="${path}" class="ch-line"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" class="ch-pt${p.pr?" pr":""}${p.e.rx?"":" sc"}"><title>${fmtDate(p.e.date)}: ${bFmt(b,p.e)}${p.e.rx?" RX":" scaled"}</title></circle>`).join("")}
+    <text x="${Math.min(pts[pts.length-1].x,W-PR)}" y="${Math.max(10,pts[pts.length-1].y-10)}" class="ch-lab" text-anchor="end">${bFmt(b,h[h.length-1])}</text>
+  </svg><div class="ch-tip">${b.kind==="time"?"Più in alto = tempo più basso. ":""}<span class="ch-key"><i class="k-pr"></i> record</span> · punti vuoti = scaled</div></div>`;
+}
+function renderBenchView(){
+  const list=getBench().filter(b=>b.entries.length);
+  let h=renderBenchForm();
+  if(!list.length) return h+`<div class="card2"><div class="empty">Nessun risultato salvato per <b>${esc(pActive().name)}</b>.<br>Salva il tuo primo benchmark qui sopra: ritestandolo ogni 2-3 mesi vedi quanto migliori.</div></div>`;
+  const order=Object.keys(BENCH_CAT);
+  const cat=b=>{ const p=bPreset(b.name); return p?p.c:"own"; };
+  h+=order.filter(c=>list.some(b=>cat(b)===c)).map(c=>`<div class="section-label"><span>${BENCH_CAT[c]}</span><div class="line"></div></div>`+
+    list.filter(b=>cat(b)===c).sort((a,b)=>a.name.localeCompare(b.name)).map(b=>{
+      const hist=bHist(b), last=hist[hist.length-1], best=bBest(b), prev=hist.filter(e=>e.rx===last.rx).slice(-2,-1)[0];
+      const better=prev?bScore(b,last)>bScore(b,prev):null, same=prev&&bScore(b,last)===bScore(b,prev);
+      const open=benchOpen===b.id, pr=bPreset(b.name);
+      return `<div class="mx-card${open?" open":""}">
+        <button class="mx-head" onclick="benchOpen=benchOpen==='${b.id}'?null:'${b.id}';renderMaxView()">
+          <div class="mx-name">${esc(b.name)}<small>Record ${best.rx?"RX":"scaled"} · ${fmtDate(best.date)}</small></div>
+          <div class="mx-val bn-val">${bFmt(b,best)}${prev&&!same?`<span class="mx-d ${better?"up":"down"}">${better?"▲":"▼"}</span>`:""}</div>
+        </button>
+        ${open?`<div class="mx-body">
+          ${pr?`<div class="bn-desc">${scLocal(pr.d)}</div>`:b.desc?`<div class="bn-desc">${esc(b.desc)}</div>`:""}
+          ${benchChart(b)}
+          <div class="lbl">Storico</div>
+          <div class="mx-hist">${hist.slice().reverse().map(e=>`<div class="mx-row"><span>${fmtDate(e.date)} <i class="bn-tag${e.rx?" rx":""}">${e.rx?"RX":"Scaled"}</i>${e.note?`<small class="bn-note">${esc(e.note)}</small>`:""}</span><span><b>${bFmt(b,e)}</b></span><button aria-label="Elimina" onclick="delBench('${b.id}',${e.t})">✕</button></div>`).join("")}</div>
+          <div class="mx-act"><button class="btn" onclick="benchSel='${esc(b.name).replace(/'/g,"\\'")}';benchOpen=null;renderMaxView();window.scrollTo(0,0)">＋ Nuovo risultato</button></div>
+        </div>`:""}
+      </div>`; }).join("")).join("");
+  return h;
+}
+
 /* ============== MASSIMALI ============== */
 let maxOpen=null, maxTab="trend";
 function setMaxTab(t){ maxTab=t; renderMaxView(); }
 function renderMaxView(){
   const v=document.getElementById("v-max"); if(!v) return;
   const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
-  let h=lifts.length?progressSummary(lifts):"";
+  const sub=`<div class="segm steel cd-tabs"><button class="${maxSub==="lift"?"on":""}" onclick="setMaxSub('lift')">Massimali</button><button class="${maxSub==="bench"?"on":""}" onclick="setMaxSub('bench')">Benchmark</button></div>`;
+  if(maxSub==="bench"){ v.innerHTML=bkBanner()+sub+renderBenchView(); return; }
+  let h=bkBanner()+sub+(lifts.length?progressSummary(lifts):"");
   h+=`<div class="card2 accent">
     <div class="eyebrow">Nuovo massimale</div>
     <label class="f-l" style="margin-top:0;">Esercizio</label>
@@ -2134,8 +2358,9 @@ function openProfiles(){
     </div>`).join("")}</div>
     <button class="btn wide" onclick="addProfile()">＋ Nuovo profilo</button>
     <div class="lbl">Backup</div>
-    <p class="sheet-p">Per spostare i dati di un profilo su un altro telefono: esporta il file e importalo dall'altro.</p>
-    <div class="sheet-act"><button class="btn ghost" onclick="exportProfile()">Esporta ${esc(pActive().name)}</button><button class="btn ghost" onclick="document.getElementById('impFile').click()">Importa</button></div>
+    <p class="sheet-p">I dati sono salvati solo su questo telefono. Salva una copia (su iPhone scegli <b>Salva su File</b> o mandala a te stesso): se cambi telefono o cancelli l'app, la ripristini da qui. Ultima copia: <b>${bkAgo()}</b>.</p>
+    <button class="btn wide" onclick="backupAll()">Salva copia di tutti i profili</button>
+    <div class="sheet-act"><button class="btn ghost" onclick="document.getElementById('impFile').click()">Ripristina da file</button><button class="btn ghost" onclick="exportProfile()">Esporta solo ${esc(pActive().name)}</button></div>
     <input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importProfile(this)">
     <div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Chiudi</button></div>`);
 }
@@ -2156,19 +2381,27 @@ function exportProfile(){
 function importProfile(inp){
   const f=inp.files&&inp.files[0]; if(!f) return;
   const r=new FileReader(); r.onload=()=>{ try{
-      const j=JSON.parse(r.result); if(!j||j.app!=="rpe-percentuali"||typeof j.data!=="object") throw 0;
+      const j=JSON.parse(r.result); if(!j||j.app!=="rpe-percentuali") throw 0;
+      if(j.kind==="all"&&Array.isArray(j.profiles)){
+        if(!confirm(`Ripristinare ${j.profiles.length} profil${j.profiles.length===1?"o":"i"} dal backup del ${String(j.exported||"").slice(0,10).split("-").reverse().join("/")}? I profili con lo stesso nome verranno sostituiti.`)){ inp.value=""; return; }
+        j.profiles.forEach(x=>{ if(!x||typeof x.data!=="object") return; let pr=profiles.list.find(p=>p.name===x.name);
+          if(!pr){ pr={id:newId(),name:x.name||"Profilo"}; profiles.list.push(pr); }
+          localStorage.setItem("rpe_p_"+pr.id, JSON.stringify(x.data)); });
+        pSaveList(); closeSheet(); reloadAll(); toast("Backup ripristinato"); inp.value=""; return;
+      }
+      if(typeof j.data!=="object") throw 0;
       let name=j.name||"Importato"; if(profiles.list.some(p=>p.name===name)) name+=" (importato)";
       const id=newId(); localStorage.setItem("rpe_p_"+id, JSON.stringify(j.data));
       profiles.list.push({id,name}); profiles.active=id; pSaveList(); closeSheet(); reloadAll(); toast(`Importato: ${name}`);
     }catch(e){ alert("File non valido."); } };
   r.readAsText(f);
 }
-function reloadAll(){ stLoad(); cvLoad(); wsLoad(); pcLoad(); planWeek=null; planEdit=false; planRpeOpen=null; maxOpen=null; renderProfPill(); showView(currentView); }
+function reloadAll(){ benchOpen=null; stLoad(); cvLoad(); wsLoad(); pcLoad(); planWeek=null; planEdit=false; planRpeOpen=null; maxOpen=null; renderProfPill(); showView(currentView); }
 
 /* ---- Router (bottom nav) ---- */
 const VIEWS={
  calc:{t:"Carichi", s:"Carichi per RM, per RPE e % del massimale"},
- max:{t:"Massimali", s:"I tuoi 1RM salvati, con lo storico"},
+ max:{t:"Massimali", s:"I tuoi 1RM e i benchmark, con lo storico"},
  plan:{t:"Piano", s:"I massimali da migliorare, settimana per settimana"},
  cardio:{t:"Cardio", s:"Converti i macchinari e calcola il passo"},
  scaling:{t:"Scaling", s:"Scala il peso del WOD e sostituisci i movimenti"}
