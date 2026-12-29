@@ -781,6 +781,15 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .rt-s b{color:var(--chalk);}
 .imp-l{margin:0;padding-left:18px;}
 .imp-l li{font-size:13px;line-height:1.55;color:var(--chalk-dim);margin-bottom:4px;}
+.pg-strip{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;}
+.pg-i{padding:8px 6px;text-align:center;border-left:1px solid var(--line);min-width:0;}
+.pg-i:first-child{border-left:0;}
+.pg-i b{display:block;font-family:'Oswald',sans-serif;font-size:17px;line-height:1.1;color:var(--chalk);}
+.pg-i b span{font-size:11px;color:var(--chalk-dim);margin-left:1px;}
+.pg-i.top b{color:var(--moss);}
+.pg-i small{display:block;font-size:10.5px;color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pg-strip+.pg-note,.pg-note+.pg-note{margin-top:0;}
+.pg-note{margin:0 0 10px !important;padding:7px 10px !important;font-size:12px !important;}
 </style>
 </head>
 <body>
@@ -1361,16 +1370,17 @@ function progressSummary(lifts){
   const lastPr=st.filter(x=>x.s.prs>0).map(x=>({l:x.l,e:x.s.best})).sort((a,b)=>(b.e.date||"").localeCompare(a.e.date||""))[0];
   const stale=st.filter(x=>x.s.since>=84).map(x=>x.l.name);
   const stalled=st.filter(x=>x.s.stall).map(x=>x.l.name);
-  const tile=(lab,val,sub)=>`<div class="pg-t"><small>${lab}</small><b>${val}</b>${sub?`<i>${sub}</i>`:""}</div>`;
-  let h=`<div class="card2"><div class="eyebrow">Andamento</div><div class="pg-grid">
-    ${tile("Esercizi", lifts.length, `${st.reduce((n,x)=>n+x.s.h.length,0)} test salvati`)}
-    ${tile("Nuovi record", totalPr, totalPr?"rispetto al primo test":"dal 2° test in poi")}
-    ${top&&top.s.gain>0?tile("Più migliorato", esc(top.l.name), `+${numFmt(top.s.gain)} kg (+${numFmt(Math.round(top.s.pct*10)/10)}%)`):tile("Più migliorato","—","serve un 2° test")}
-    ${lastPr?tile("Ultimo record", esc(lastPr.l.name), `${numFmt(lastPr.e.one)} kg · ${fmtDate(lastPr.e.date)}`):tile("Ultimo record","—","")}
+  const tests=st.reduce((n,x)=>n+x.s.h.length,0);
+  const it=(val,lab,cls)=>`<div class="pg-i${cls?" "+cls:""}"><b>${val}</b><small>${lab}</small></div>`;
+  let h=`<div class="pg-strip">
+    ${it(lifts.length, lifts.length===1?"esercizio":"esercizi")}
+    ${it(tests, tests===1?"test":"test")}
+    ${it(totalPr, totalPr===1?"record":"record")}
+    ${top&&top.s.gain>0?it("+"+numFmt(top.s.gain)+"<span>kg</span>", esc(top.l.name), "top"):it("—","più migliorato","top")}
   </div>`;
-  if(stalled.length) h+=`<div class="pg-note warn-n">Fermo da 3 test: <b>${stalled.map(esc).join(", ")}</b>. Apri l'esercizio per i consigli.</div>`;
-  if(stale.length) h+=`<div class="pg-note">Da ritestare (oltre 12 settimane): <b>${stale.map(esc).join(", ")}</b>.</div>`;
-  return h+`</div>`;
+  if(stalled.length) h+=`<div class="pg-note warn-n">Fermo da 3 test: <b>${stalled.map(esc).join(", ")}</b></div>`;
+  if(stale.length) h+=`<div class="pg-note">Da ritestare: <b>${stale.map(esc).join(", ")}</b></div>`;
+  return h;
 }
 
 /* come migliorare */
