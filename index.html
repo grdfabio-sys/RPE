@@ -974,6 +974,8 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 .bn-row .bn-tag{margin-left:0;}
 .bn-row .bn-note{flex-basis:100%;margin-top:0;}
 .bn-row .bn-v{font-family:'IBM Plex Mono',monospace;font-size:14px;white-space:nowrap;}
+html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
+::-webkit-scrollbar{display:none;width:0;height:0;background:transparent;}
 </style>
 </head>
 <body>
@@ -1000,7 +1002,7 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-29.7";
+const APP_VER="2026-12-29.8";
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 let _lastTap=0; document.addEventListener("touchend",e=>{ const n=Date.now(); if(n-_lastTap<300&&!e.target.closest("input,textarea,select")) e.preventDefault(); _lastTap=n; },{passive:false});
