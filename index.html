@@ -646,39 +646,136 @@ details.fold .table-scroll{margin:0 12px 12px;}
 .segm button.off{opacity:.55;}
 .unit-hint{font-size:12px;color:var(--brass);margin:-4px 0 10px;}
 .unit-hint:empty{display:none;}
+
+/* ===== v5: profili, massimali, carichi ===== */
+.tb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.prof-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--chalk);font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;max-width:55%;}
+.pp-av{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brass);color:#1a1508;display:inline-flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;}
+.pp-ch{color:var(--chalk-dim);font-size:10px;}
+.prof-pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.quick.wrap{flex-wrap:wrap;overflow:visible;}
+.lbl-sub{text-transform:none;letter-spacing:0;font-family:'Inter',sans-serif;font-size:11px;}
+.warn{font-size:12px;color:var(--brass);margin-top:6px;}
+.warn:empty{display:none;}
+.src-lift{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;}
+.src-lift b{display:block;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:.03em;}
+.src-lift span{font-size:12px;color:var(--chalk-dim);}
+.link-btn{background:none;border:0;color:var(--brass);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;padding:6px;}
+.save-btn{margin-top:12px;width:100%;padding:11px;border-radius:12px;border:1px dashed var(--brass-dim);background:transparent;color:var(--brass);font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;}
+.round-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);}
+.round-row>span{font-size:12px;color:var(--chalk-dim);}
+.segm.mini{flex:0 1 220px;}
+.segm.mini button{padding:6px 6px;font-size:12px;}
+#modeSeg{margin-bottom:4px;}
+.rpe-pick{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;}
+.rpe-pick button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel-alt);color:var(--chalk);font-family:'Oswald',sans-serif;font-size:14px;cursor:pointer;}
+.rpe-pick button.on{background:var(--c);border-color:var(--c);color:#111;font-weight:700;}
+.rpe-res{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:14px;background:rgba(201,162,75,.08);border:1px solid rgba(201,162,75,.35);border-radius:14px;padding:13px 15px;}
+.rpe-kg{font-family:'Oswald',sans-serif;font-size:34px;font-weight:700;color:var(--brass);line-height:1.05;}
+.rpe-meta{text-align:right;font-size:12px;color:var(--chalk-dim);line-height:1.5;}
+.rpe-meta b{color:var(--chalk);font-family:'IBM Plex Mono',monospace;}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;}
+.sheet-bg.open{display:flex;animation:fadeIn .15s ease;}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:sheetUp .2s ease;}
+.sheet h3{font-family:'Oswald',sans-serif;font-size:20px;text-transform:uppercase;margin:0 0 6px;}
+.sheet-p{font-size:13px;line-height:1.55;color:var(--chalk-dim);margin:0 0 12px;}
+.sheet-p b{color:var(--chalk);}
+.sheet-act{display:flex;gap:8px;margin-top:12px;}
+.sheet-act .btn{flex:1;}
+@keyframes sheetUp{from{transform:translateY(30px);opacity:.4;}to{transform:none;opacity:1;}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-bg.open{animation:none;}}
+
+/* form */
+.f-l{display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--chalk-dim);margin:12px 0 6px;}
+.f-in{width:100%;padding:11px 12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;color:var(--chalk);font-family:'Inter',sans-serif;-webkit-appearance:none;appearance:none;min-height:46px;}
+select.f-in{background-image:linear-gradient(45deg,transparent 50%,var(--brass) 50%),linear-gradient(135deg,var(--brass) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px;}
+input[type=date].f-in{color-scheme:dark;}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.f-hint{font-size:11.5px;color:var(--chalk-dim);margin-top:8px;}
+.btn{padding:12px 14px;border-radius:12px;border:1px solid var(--brass);background:var(--brass);color:#1a1508;font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;}
+.btn.ghost{background:transparent;color:var(--chalk);border-color:var(--line);}
+.btn.wide{width:100%;margin-top:14px;}
+
+/* massimali */
+.mx-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:9px;overflow:hidden;}
+.mx-card.open{border-color:var(--brass-dim);}
+.mx-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:none;border:0;color:var(--chalk);cursor:pointer;text-align:left;}
+.mx-head:active{transform:none;}
+.mx-name{font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:.03em;}
+.mx-name small{display:block;font-family:'Inter',sans-serif;font-size:11.5px;text-transform:none;letter-spacing:0;color:var(--chalk-dim);margin-top:2px;}
+.mx-val{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--brass);white-space:nowrap;text-align:right;}
+.mx-val small{font-size:13px;color:var(--chalk-dim);font-weight:500;}
+.mx-d{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;}
+.mx-d.up{color:var(--moss);} .mx-d.down{color:var(--rust);}
+.mx-body{padding:0 15px 14px;border-top:1px solid var(--line);}
+.mx-pr{font-size:12.5px;color:var(--chalk-dim);margin-top:10px;}
+.mx-pr b{color:var(--chalk);}
+.mx-hist{margin-top:8px;}
+.mx-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.mx-row span:first-child{font-family:'IBM Plex Mono',monospace;color:var(--chalk-dim);font-size:12px;width:68px;}
+.mx-row span:nth-child(2){flex:1;color:var(--chalk-dim);}
+.mx-row b{color:var(--chalk);}
+.mx-row button{background:none;border:0;color:var(--chalk-dim);font-size:14px;padding:6px 8px;cursor:pointer;}
+.mx-act{display:flex;gap:8px;margin-top:12px;}
+.mx-act .btn:first-child{flex:1;}
+
+/* profili */
+.pf-list{display:flex;flex-direction:column;gap:7px;}
+.pf-row{display:flex;align-items:center;gap:6px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:4px;}
+.pf-row.on{border-color:var(--brass);}
+.pf-pick{flex:1;display:flex;align-items:center;gap:10px;padding:8px;background:none;border:0;color:var(--chalk);font-size:15px;font-weight:600;cursor:pointer;text-align:left;}
+.pf-pick small{margin-left:auto;font-size:11px;color:var(--brass);font-weight:500;}
+.pf-ic{background:none;border:0;color:var(--chalk-dim);font-size:15px;width:38px;height:38px;border-radius:10px;cursor:pointer;}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--chalk);color:#15161A;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
 </style>
 </head>
 <body>
 
 <header class="topbar"><div class="topbar-in">
-  <div class="tb-brand">RPE &amp; Percentuali</div>
+  <div class="tb-row"><div class="tb-brand">RPE &amp; Percentuali</div><button class="prof-pill" id="profPill" onclick="openProfiles()" aria-label="Cambia profilo"></button></div>
   <h1 class="tb-title" id="pageTitle">Carichi</h1>
   <div class="tb-sub" id="pageSub"></div>
 </div></header>
 
-<main id="v-calc" class="view">
-  <div class="card2 accent">
-    <div class="eyebrow">Conosco il mio RM</div>
-    <div class="big-in">
-      <input id="inRmReps" class="num sm" type="number" min="1" max="12" step="1" inputmode="numeric" oninput="onRm()" aria-label="Ripetizioni">
-      <span class="unit">RM =</span>
-      <input id="inRmKg" class="num lg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="60" oninput="onRm()" aria-label="Chilogrammi">
-      <span class="unit">kg</span>
-    </div>
-    <div class="quick" id="rmQuick"></div>
-    <div id="calcResult"></div>
-  </div>
-  <div class="card2">
-    <div class="eyebrow">Come si usa</div>
-    <p>Scrivi una tua RM, per esempio il <b>10RM</b> che trovi nei programmi. Ti calcolo l'<b>1RM</b> e il carico per ogni RM, da usare per i <b>@10RM / @8RM / @7RM</b>. Per il massimale scrivi 1.</p>
-  </div>
-</main>
+<main id="v-calc" class="view"></main>
+
+<main id="v-max" class="view" style="display:none;"></main>
+
+<div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
 
 <main id="v-lib" class="view" style="display:none;"><div id="guideContent"></div></main>
 
-<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="rpe" onclick="showView('rpe')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 16l3.5-5"/></svg></span>RPE</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button><button data-nav="pct" onclick="showView('pct')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span>% Max</button></div></nav>
+<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="max" onclick="showView('max')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Massimali</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="rpe" onclick="showView('rpe')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 16l3.5-5"/></svg></span>RPE</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button></div></nav>
 
 <script>
+/* ============== PROFILI & MEMORIA ==============
+   Tutto resta salvato sul telefono (localStorage), separato per profilo. */
+const PROF_KEY="rpeProfiles_v1";
+let profiles=null;
+function esc(t){ return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function newId(){ return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function pSaveList(){ try{ localStorage.setItem(PROF_KEY, JSON.stringify(profiles)); }catch(e){} }
+function pLoad(){
+  try{ profiles=JSON.parse(localStorage.getItem(PROF_KEY)); }catch(e){ profiles=null; }
+  if(!profiles||!Array.isArray(profiles.list)||!profiles.list.length){
+    const id=newId(); profiles={active:id, list:[{id, name:"Io"}]};
+    const data={}; /* porto dentro i dati delle versioni precedenti */
+    try{ const c=JSON.parse(localStorage.getItem("rpeCalcState_v1")); if(c) data.calc={rmReps:c.rmReps, rmKg:c.rmKg}; }catch(e){}
+    try{ const c=JSON.parse(localStorage.getItem("rpeCardioConv_v3")); if(c) data.cardio=c; }catch(e){}
+    try{ localStorage.setItem("rpe_p_"+id, JSON.stringify(data)); }catch(e){}
+    pSaveList();
+  }
+  if(!profiles.list.some(x=>x.id===profiles.active)) profiles.active=profiles.list[0].id;
+}
+function pData(id){ try{ return JSON.parse(localStorage.getItem("rpe_p_"+(id||profiles.active)))||{}; }catch(e){ return {}; } }
+function pGet(k,def){ const d=pData(); return d[k]!==undefined ? d[k] : def; }
+function pSet(k,v){ const d=pData(); d[k]=v; try{ localStorage.setItem("rpe_p_"+profiles.active, JSON.stringify(d)); }catch(e){} }
+function pActive(){ return profiles.list.find(x=>x.id===profiles.active); }
+pLoad();
 /* ============== MAYHEM ATHLETE — SCALING & RPE (riferimento) ============== */
 const scalingTips=["Preserva lo stimolo originale del workout","Mantieni il time domain (durata) del workout e del movimento","Mantieni il pattern di movimento","Riduci le ripetizioni","Riduci il carico"];
 const scalingQuestions=["Riesco a fare il peso RX e le ripetizioni RX?","Ho la skill per l'RX?","Riesco a finire il workout nel time domain RX?"];
@@ -756,27 +853,9 @@ let guideView="scaling";
 const pctCols=[40,45,50,55,60,65,70,75,80,85,90,95,100];
 const pctReps={40:"Oltre 30",45:"Oltre 30",50:"25-21",55:"20-17",60:"16-15",65:"14-12",70:"11-10",75:"9-8",80:"7-6",85:"5-4",90:"3-2",95:"2-1",100:"1"};
 function pctFmt(v){ v=Math.round(v*100)/100; return Number.isInteger(v) ? (""+v) : (""+v).replace(".",","); }
-function pctCalc(){
-  const el=document.getElementById("pctCalcInput"), out=document.getElementById("pctCalcOut");
-  if(!el||!out) return;
-  const m=parseFloat((el.value||"").replace(",",".")); 
-  if(!m||m<=0){ out.innerHTML=""; return; }
-  out.innerHTML=pctCols.map(p=>`<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--chalk);"><b style="color:var(--brass);">${p}%</b> ${pctFmt(m*p/100)} kg</span>`).join("");
-}
-function renderPctTab(){
-  const head=["Max (kg)"].concat(pctCols.map(p=>p+"%"));
-  let rows=[];
-  for(let m=5;m<=270;m+=5){ rows.push([""+m].concat(pctCols.map(p=>pctFmt(m*p/100)))); }
-  let h=`<div class="lib-card"><div class="source-tag">Fonte: S. Beraldo & E. Pignatti — Fed. Pesistica (manuali federali)</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">Per ogni massimale (1RM) trovi il carico corrispondente a ciascuna percentuale (calcolato come <b>massimale × percentuale</b> — arrotonda al peso caricabile più vicino). In fondo, le ripetizioni massime indicative a ritmo lento e controllato per ogni percentuale.</p></div>`;
-  h+=`<div style="background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px;"><label style="display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:6px;">Calcola dal tuo massimale (kg)</label><input id="pctCalcInput" type="number" inputmode="decimal" min="1" step="0.5" placeholder="es. 100" oninput="pctCalc()" value="${(typeof st!=="undefined"&&st.one)?st.one:""}" style="width:130px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:14px;"><div id="pctCalcOut" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;"></div></div>`;
-  h+=`<details class="fold"><summary>Tabella completa 5–270 kg</summary>`+dataTable(head, rows)+`</details>`;
-  h+=`<div class="section-label"><span>Ripetizioni max a ritmo lento</span><div class="line"></div></div>`+dataTable(pctCols.map(p=>p+"%"), [pctCols.map(p=>pctReps[p])]);
-  return h;
-}
 function renderGuideDetail(){
   const wrap=document.getElementById("guideContent"); if(!wrap) return;
-  wrap.innerHTML = guideView==="rpe" ? renderRpeTab() : guideView==="pct" ? renderPctTab() : guideView==="cardio" ? renderCardioTab() : renderScalingTab();
-  if(guideView==="pct" && typeof st!=="undefined" && st.one){ try{ pctCalc(); }catch(e){} }
+  wrap.innerHTML = guideView==="rpe" ? renderRpeTab() : guideView==="cardio" ? renderCardioTab() : renderScalingTab();
   if(guideView==="cardio"){ cvRender(); }
 }
 function renderScalingTab(){
@@ -846,9 +925,10 @@ const cfMet=[
 const CV_QUICK={m:[100,200,250,400,500,800,1000,1600,2000,5000],cal:[10,12,15,20,24,25,30,40,50]};
 const CV_KEY="rpeCardioConv_v3";
 let cv={src:"cf", from:"run", unit:"m", val:400, sex:"M"};
-try{ const s=JSON.parse(localStorage.getItem(CV_KEY)); if(s) cv=Object.assign(cv,s); }catch(e){}
-if(!CV_SOURCES[cv.src]) cv.src="cf";
-function cvSave(){ try{ localStorage.setItem(CV_KEY, JSON.stringify(cv)); }catch(e){} }
+const CV_DEF={src:"cf", from:"run", unit:"m", val:400, sex:"M"};
+function cvLoad(){ cv=Object.assign({},CV_DEF,pGet("cardio",{})); if(!CV_SOURCES[cv.src]) cv.src="cf"; }
+cvLoad();
+function cvSave(){ pSet("cardio", cv); }
 function cvList(){ return CV_SOURCES[cv.src].machines; }
 function cvSrc(){ return cvList().find(m=>m.id===cv.from)||cvList()[0]; }
 function cvFix(){ if(!cvList().some(m=>m.id===cv.from)) cv.from="run"; const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal"; }
@@ -936,83 +1016,313 @@ function renderRpeTab(){
   return h;
 }
 
-/* ============== CALCOLATORE CARICHI (RM → carichi) ============== */
+/* ============== CALCOLATORE CARICHI ============== */
 /* Ripetizioni max ↔ % del massimale A RITMO LENTO (S. Beraldo — Fed. Pesistica),
    la stessa relazione usata dai programmi O.N. (tempo T301). Punti = (ripetizioni max, %). */
 const REP_PCT_PTS=[[1,100],[1.5,95],[2.5,90],[4.5,85],[6.5,80],[8.5,75],[10.5,70],[13,65],[15.5,60],[18.5,55],[23,50]];
-function clampReps(r){ return Math.max(1,Math.min(12, r||1)); }
+const MAX_REPS=20;
+function clampReps(r){ return Math.max(1,Math.min(MAX_REPS, r||1)); }
 function pctFromReps(r){ r=clampReps(r); const p=REP_PCT_PTS;
   if(r<=p[0][0]) return p[0][1];
   for(let i=1;i<p.length;i++){ if(r<=p[i][0]){ const a=p[i-1],b=p[i]; return a[1]+(b[1]-a[1])*(r-a[0])/(b[0]-a[0]); } }
   return p[p.length-1][1];
 }
-function fmtKg(v){ v=Math.round(v*2)/2; return (Number.isInteger(v)?(""+v):(""+v).replace(".",","))+" kg"; }
+/* Scala RPE (M. Tuchscherer, RTS): % del 1RM in funzione di ripetizioni + ripetizioni in riserva.
+   Indice = (rip + (10 − RPE) − 1) × 2  →  1 rip @10 = 100%, 5 rip @8 = 81,1%. */
+const RTS=[100,97.8,95.5,93.9,92.2,90.7,89.2,87.8,86.3,85.0,83.7,82.4,81.1,79.9,78.6,77.4,76.2,75.1,73.9,72.3,70.7,69.4,68.0,66.7,65.3,64.0,62.6,61.3,59.9,58.6];
+const RPE_OPTS=[6.5,7,7.5,8,8.5,9,9.5,10];
+function pctFromRpe(reps,rpe){ const i=Math.round((reps+(10-rpe)-1)*2); return RTS[Math.max(0,Math.min(RTS.length-1,i))]; }
 
-const CALC_KEY="rpeCalcState_v1";
-let st={rmReps:10, rmKg:null};
-try{ const s=JSON.parse(localStorage.getItem(CALC_KEY)); if(s) st=Object.assign(st,s); }catch(e){}
-function saveSt(){ try{ localStorage.setItem(CALC_KEY, JSON.stringify(st)); }catch(e){} }
+function numFmt(v){ v=Math.round(v*100)/100; return Number.isInteger(v)?(""+v):(""+v).replace(".",","); }
+function roundTo(v,r){ return Math.round(v/r)*r; }
+function fmtKg(v,r){ return numFmt(roundTo(v, r||st.round||0.5))+" kg"; }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtDate(iso){ if(!iso) return ""; const [y,m,d]=iso.split("-"); return d+"/"+m+"/"+y.slice(2); }
 
+const ST_DEF={src:"rm", rmReps:10, rmKg:null, mode:"rm", round:0.5, rpeReps:5, rpe:8};
+let st={};
+function stLoad(){ st=Object.assign({},ST_DEF,pGet("calc",{})); }
+function saveSt(){ const c=Object.assign({},st); delete c.one; pSet("calc", c); }
+stLoad();
+
+/* ---- massimali ---- */
+const COMMON_LIFTS=["Back Squat","Front Squat","Overhead Squat","Deadlift","Bench Press","Strict Press","Push Press","Push Jerk","Split Jerk","Power Clean","Squat Clean","Clean & Jerk","Power Snatch","Squat Snatch","Thruster"];
+function getLifts(){ return pGet("maxes",[]); }
+function setLifts(l){ pSet("maxes",l); }
+function liftCurrent(l){ return l.entries.length ? l.entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.t-a.t)[0] : null; }
+function liftBest(l){ return l.entries.reduce((m,e)=>!m||e.one>m.one?e:m,null); }
+function liftsWithData(){ return getLifts().filter(l=>l.entries.length); }
+
+/* ---- 1RM attivo ---- */
+function activeOne(){
+  if(st.src!=="rm"){ const l=getLifts().find(x=>x.id===st.src); const c=l&&liftCurrent(l); if(c) return {one:c.one, lift:l, entry:c}; st.src="rm"; }
+  const n=st.rmReps, k=st.rmKg;
+  if(!n||n<1||!k||k<=0) return null;
+  return {one:k/(pctFromReps(clampReps(n))/100), reps:clampReps(n), kg:k};
+}
+
+function renderCalcView(){
+  const v=document.getElementById("v-calc"); if(!v) return;
+  const lifts=liftsWithData();
+  if(st.src!=="rm" && !lifts.some(l=>l.id===st.src)) st.src="rm";
+  const srcChips=`<button class="${st.src==="rm"?"on":""}" onclick="setSrc('rm')">Una mia RM</button>`+
+    lifts.map(l=>`<button class="${st.src===l.id?"on":""}" onclick="setSrc('${l.id}')">${esc(l.name)} · ${numFmt(liftCurrent(l).one)}</button>`).join("");
+  v.innerHTML=`
+  <div class="card2 accent">
+    <div class="eyebrow">Parti da</div>
+    <div class="quick wrap" style="margin-top:0;">${srcChips}</div>
+    <div id="srcBox"></div>
+    <div id="heroBox"></div>
+  </div>
+  <div class="card2">
+    <div class="segm steel" id="modeSeg">
+      <button data-mode="rm" onclick="setMode('rm')">Per RM</button><button data-mode="rpe" onclick="setMode('rpe')">Per RPE</button><button data-mode="pct" onclick="setMode('pct')">% Max</button>
+    </div>
+    <div id="modeBox"></div>
+    <div class="round-row"><span>Arrotonda a</span><div class="segm mini" id="roundSeg">${[0.5,1,2.5].map(r=>`<button data-round="${r}" onclick="setRound(${r})">${numFmt(r)} kg</button>`).join("")}</div></div>
+  </div>
+  ${lifts.length?"":`<div class="card2"><div class="eyebrow">Suggerimento</div><p style="margin:0;">Salva i tuoi massimali nella scheda <b>Massimali</b>: poi li scegli qui con un tocco, senza riscriverli.</p></div>`}`;
+  renderSrcBox(); computeCalc();
+}
+function renderSrcBox(){
+  const b=document.getElementById("srcBox"); if(!b) return;
+  if(st.src==="rm"){
+    b.innerHTML=`<div class="big-in" style="margin-top:12px;">
+      <input id="inRmReps" class="num sm" type="number" min="1" max="${MAX_REPS}" step="1" inputmode="numeric" oninput="onRm()" aria-label="Ripetizioni" value="${st.rmReps??""}">
+      <span class="unit">RM =</span>
+      <input id="inRmKg" class="num lg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="60" oninput="onRm()" aria-label="Chilogrammi" value="${st.rmKg??""}">
+      <span class="unit">kg</span></div>
+      <div class="quick" id="rmQuick"></div><div class="warn" id="rmWarn"></div>`;
+    renderRmQuick();
+  } else {
+    const l=getLifts().find(x=>x.id===st.src), c=liftCurrent(l);
+    b.innerHTML=`<div class="src-lift"><div><b>${esc(l.name)}</b><span>${c.reps>1?`da ${c.reps} rip × ${numFmt(c.kg)} kg · `:""}${fmtDate(c.date)}</span></div><button class="link-btn" onclick="showView('max')">Modifica</button></div>`;
+  }
+}
+function setSrc(id){ st.src=id; saveSt(); renderCalcView(); }
+function setMode(m){ st.mode=m; saveSt(); computeCalc(); }
+function setRound(r){ st.round=r; saveSt(); computeCalc(); }
 function onRm(){
   const a=document.getElementById("inRmReps"), b=document.getElementById("inRmKg");
   st.rmReps=parseInt(a.value,10); st.rmKg=parseFloat((b.value||"").replace(",","."));
-  saveSt(); computeCalc();
-}
-function computeCalc(){
-  const el=document.getElementById("calcResult"); if(!el) return;
-  let n=st.rmReps, k=st.rmKg;
-  if(!n||n<1||!k||k<=0){ st.one=null; saveSt(); el.innerHTML='<div class="empty">Scrivi ripetizioni e kg per vedere i tuoi carichi.</div>'; renderRmQuick(); return; }
-  renderRmQuick();
-  n=clampReps(n);
-  const one=k/(pctFromReps(n)/100);
-  st.one=Math.round(one*2)/2; saveSt();
-  const rmSet=[1,2,3,5,6,7,8,10,12];
-  const chips=rmSet.map(r=>`<span class="rm-tile${r===n?" now":""}"><b>${r}RM</b> ${fmtKg(one*pctFromReps(r)/100)}</span>`).join("");
-  const pctTiles=pctCols.filter(p=>p>=50).slice().reverse();
-  el.innerHTML=`
-    <div class="hero"><div><div class="hero-lab">Massimale stimato</div><div class="hero-num">${fmtKg(one).replace(" kg","")}<small>kg</small></div></div><div class="hero-from">dal tuo ${n}RM<br>di ${fmtKg(k)}</div></div>
-    <div class="lbl">Carichi per RM <span style="text-transform:none;letter-spacing:0;font-family:Inter,sans-serif;font-size:11px;">— per i @10RM, @8RM, @7RM</span></div>
-    <div class="tgrid">${rmSet.map(r=>`<div class="tl${r===n?" now":""}"><small>${r}RM</small><b>${fmtKg(one*pctFromReps(r)/100)}</b></div>`).join("")}</div>
-    <div class="lbl">% del massimale</div>
-    <div class="tgrid">${pctTiles.map(p=>`<div class="tl"><small>${p}%</small><b>${fmtKg(one*p/100)}</b><i>${pctReps[p]} rip</i></div>`).join("")}</div>
-    <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → usa il tuo <b>10RM</b> e fai 8 ripetizioni, con un paio di rip di margine. Percentuali a <b>ritmo lento</b> (T301), coerenti con i programmi.</div>`;
+  saveSt(); renderRmQuick(); computeCalc();
 }
 function renderRmQuick(){ const q=document.getElementById("rmQuick"); if(!q) return;
-  q.innerHTML=[1,3,5,8,10,12].map(r=>`<button class="${r===st.rmReps?"on":""}" onclick="setRmReps(${r})">${r}RM</button>`).join(""); }
-function setRmReps(r){ document.getElementById("inRmReps").value=r; onRm(); }
-function initCalc(){
-  const a=document.getElementById("inRmReps"), b=document.getElementById("inRmKg");
-  if(a) a.value=(st.rmReps??10);
-  if(b) b.value=(st.rmKg??"");
-  computeCalc();
+  q.innerHTML=[1,3,5,8,10,12,15].map(r=>`<button class="${r===st.rmReps?"on":""}" onclick="setRmReps(${r})">${r}RM</button>`).join("");
+  const w=document.getElementById("rmWarn"); if(w) w.textContent = st.rmReps>MAX_REPS ? `Massimo ${MAX_REPS} ripetizioni: calcolo come ${MAX_REPS}RM.` : st.rmReps>12 ? "Oltre 12 ripetizioni la stima del massimale è meno precisa." : "";
 }
+function setRmReps(r){ const i=document.getElementById("inRmReps"); if(i) i.value=r; onRm(); }
+
+function computeCalc(){
+  const hero=document.getElementById("heroBox"), box=document.getElementById("modeBox"); if(!hero||!box) return;
+  document.querySelectorAll("#modeSeg [data-mode]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-mode")===st.mode));
+  document.querySelectorAll("#roundSeg [data-round]").forEach(b=>b.classList.toggle("on", +b.getAttribute("data-round")===st.round));
+  const a=activeOne();
+  if(!a){ st.one=null; hero.innerHTML=''; box.innerHTML='<div class="empty">Scrivi ripetizioni e kg (o scegli un massimale salvato) per vedere i tuoi carichi.</div>'; return; }
+  const one=a.one; st.one=Math.round(one*2)/2;
+  hero.innerHTML=`<div class="hero"><div><div class="hero-lab">${a.lift?"Massimale":"Massimale stimato"}</div><div class="hero-num">${numFmt(roundTo(one,0.5))}<small>kg</small></div></div>
+    <div class="hero-from">${a.lift?esc(a.lift.name)+"<br>"+fmtDate(a.entry.date):`dal tuo ${a.reps}RM<br>di ${numFmt(a.kg)} kg`}</div></div>
+    ${a.lift?"":`<button class="save-btn" onclick="openSaveMax()">＋ Salva come massimale</button>`}`;
+  if(st.mode==="rpe") box.innerHTML=renderRpeMode(one);
+  else if(st.mode==="pct") box.innerHTML=renderPctMode(one);
+  else box.innerHTML=renderRmMode(one, a.reps);
+}
+function renderRmMode(one, cur){
+  const set=[1,2,3,4,5,6,7,8,9,10,12,15];
+  return `<div class="lbl">Carichi per RM <span class="lbl-sub">— per i @10RM, @8RM, @7RM</span></div>
+  <div class="tgrid">${set.map(r=>`<div class="tl${r===cur?" now":""}"><small>${r}RM</small><b>${fmtKg(one*pctFromReps(r)/100)}</b><i>${numFmt(Math.round(pctFromReps(r)))}%</i></div>`).join("")}</div>
+  <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → usa il tuo <b>10RM</b> e fai 8 ripetizioni, con un paio di rip di margine. Relazione ripetizioni / % a <b>ritmo lento</b> (T301, S. Beraldo — Fed. Pesistica), coerente con i programmi.</div>`;
+}
+function renderRpeMode(one){
+  const reps=st.rpeReps, rpe=st.rpe, pct=pctFromRpe(reps,rpe);
+  return `<div class="lbl">Ripetizioni</div>
+  <div class="quick wrap">${[1,2,3,4,5,6,7,8,9,10,11,12].map(r=>`<button class="${r===reps?"on":""}" onclick="setRpeReps(${r})">${r}</button>`).join("")}</div>
+  <div class="lbl">RPE</div>
+  <div class="rpe-pick">${RPE_OPTS.map(r=>`<button class="${r===rpe?"on":""}" style="--c:${rpeColor(r)}" onclick="setRpe(${r})">${numFmt(r)}</button>`).join("")}</div>
+  <div class="rpe-res"><div><div class="hero-lab">${reps} rip @ RPE ${numFmt(rpe)}</div><div class="rpe-kg">${fmtKg(one*pct/100)}</div></div><div class="rpe-meta"><b>${numFmt(pct)}%</b> del 1RM<br>${10-rpe>0?`≈ ${numFmt(10-rpe)} rip in riserva`:"nessuna rip in riserva"}</div></div>
+  <div class="lbl">Tutte le ripetizioni @ RPE ${numFmt(rpe)}</div>
+  <div class="tgrid">${[1,2,3,4,5,6,7,8,9,10,11,12].map(r=>`<div class="tl${r===reps?" now":""}"><small>${r} rip</small><b>${fmtKg(one*pctFromRpe(r,rpe)/100)}</b><i>${numFmt(pctFromRpe(r,rpe))}%</i></div>`).join("")}</div>
+  <div class="calc-note">Scala RPE di M. Tuchscherer (RTS), la più usata nel powerlifting: vale a <b>velocità normale</b>, per questo dà carichi un po' più alti delle % a ritmo lento.</div>`;
+}
+function setRpeReps(r){ st.rpeReps=r; saveSt(); computeCalc(); }
+function setRpe(r){ st.rpe=r; saveSt(); computeCalc(); }
+function renderPctMode(one){
+  const cols=pctCols.slice().reverse();
+  const head=["Max (kg)"].concat(pctCols.map(p=>p+"%"));
+  const rows=[]; for(let m=5;m<=270;m+=5){ rows.push([""+m].concat(pctCols.map(p=>numFmt(m*p/100)))); }
+  return `<div class="lbl">% del tuo massimale</div>
+  <div class="tgrid">${cols.map(p=>`<div class="tl"><small>${p}%</small><b>${fmtKg(one*p/100)}</b><i>${pctReps[p]} rip</i></div>`).join("")}</div>
+  <div class="calc-note">Sotto ogni carico: ripetizioni massime indicative a ritmo lento e controllato (S. Beraldo & E. Pignatti — Fed. Pesistica).</div>
+  <details class="fold" style="margin-top:12px;"><summary>Tabella completa 5–270 kg</summary>${dataTable(head, rows)}</details>`;
+}
+
+/* ---- sheet (finestra dal basso) ---- */
+function openSheet(html){ document.getElementById("sheet").innerHTML=html; document.getElementById("sheetBg").classList.add("open"); }
+function closeSheet(){ document.getElementById("sheetBg").classList.remove("open"); }
+
+/* salva il massimale stimato dal calcolatore */
+function liftOptions(sel){
+  const names=[...new Set(getLifts().map(l=>l.name).concat(COMMON_LIFTS))];
+  return names.map(n=>`<option${n===sel?" selected":""}>${esc(n)}</option>`).join("")+`<option value="__new">Altro esercizio…</option>`;
+}
+function openSaveMax(){
+  const a=activeOne(); if(!a) return;
+  openSheet(`<h3>Salva massimale</h3>
+    <p class="sheet-p">1RM stimato <b>${numFmt(roundTo(a.one,0.5))} kg</b> dal tuo ${a.reps}RM di ${numFmt(a.kg)} kg.</p>
+    <label class="f-l">Esercizio</label><select id="smLift" class="f-in" onchange="document.getElementById('smNewWrap').style.display=this.value==='__new'?'block':'none'">${liftOptions()}</select>
+    <div id="smNewWrap" style="display:none;"><label class="f-l">Nome esercizio</label><input id="smNew" class="f-in" placeholder="es. Hip Thrust"></div>
+    <label class="f-l">Data</label><input id="smDate" class="f-in" type="date" value="${today()}">
+    <div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Annulla</button><button class="btn" onclick="doSaveMax()">Salva</button></div>`);
+}
+function addEntry(name, kg, reps, date){
+  name=(name||"").trim(); if(!name||!(kg>0)) return null;
+  reps=clampReps(reps||1);
+  const lifts=getLifts(); let l=lifts.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!l){ l={id:newId(), name, entries:[]}; lifts.push(l); }
+  l.entries.push({kg, reps, one:Math.round(kg/(pctFromReps(reps)/100)*2)/2, date:date||today(), t:Date.now()});
+  setLifts(lifts); return l;
+}
+function doSaveMax(){
+  const a=activeOne(); if(!a) return;
+  let name=document.getElementById("smLift").value; if(name==="__new") name=document.getElementById("smNew").value;
+  const l=addEntry(name, a.kg, a.reps, document.getElementById("smDate").value);
+  if(!l){ alert("Scrivi il nome dell'esercizio."); return; }
+  closeSheet(); st.src=l.id; saveSt(); renderCalcView(); toast(`Salvato: ${l.name}`);
+}
+function toast(t){ let el=document.getElementById("toast"); if(!el){ el=document.createElement("div"); el.id="toast"; el.className="toast"; document.body.appendChild(el); }
+  el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800); }
+
+/* ============== MASSIMALI ============== */
+let maxOpen=null;
+function renderMaxView(){
+  const v=document.getElementById("v-max"); if(!v) return;
+  const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
+  let h=`<div class="card2 accent">
+    <div class="eyebrow">Nuovo massimale</div>
+    <label class="f-l" style="margin-top:0;">Esercizio</label>
+    <select id="mxLift" class="f-in" onchange="document.getElementById('mxNewWrap').style.display=this.value==='__new'?'block':'none'">${liftOptions(lifts[0]&&lifts[0].name)}</select>
+    <div id="mxNewWrap" style="display:none;"><label class="f-l">Nome esercizio</label><input id="mxNew" class="f-in" placeholder="es. Hip Thrust"></div>
+    <div class="f-grid">
+      <div><label class="f-l">Kg</label><input id="mxKg" class="f-in" type="number" inputmode="decimal" min="1" step="0.5" placeholder="100"></div>
+      <div><label class="f-l">Ripetizioni</label><input id="mxReps" class="f-in" type="number" inputmode="numeric" min="1" max="${MAX_REPS}" value="1"></div>
+    </div>
+    <label class="f-l">Data</label><input id="mxDate" class="f-in" type="date" value="${today()}">
+    <div class="f-hint">Con più di 1 ripetizione calcolo il 1RM stimato.</div>
+    <button class="btn wide" onclick="saveNewMax()">Salva massimale</button>
+  </div>`;
+  if(!lifts.length) h+=`<div class="card2"><div class="empty">Nessun massimale salvato per <b>${esc(pActive().name)}</b>.<br>Aggiungi il primo qui sopra.</div></div>`;
+  else {
+    h+=`<div class="section-label"><span>Massimali di ${esc(pActive().name)}</span><div class="line"></div></div>`;
+    h+=lifts.map(l=>{
+      const c=liftCurrent(l), best=liftBest(l);
+      const hist=l.entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.t-a.t);
+      const prev=hist[1]; const d=prev?c.one-prev.one:null;
+      const open=maxOpen===l.id;
+      return `<div class="mx-card${open?" open":""}">
+        <button class="mx-head" onclick="toggleMax('${l.id}')">
+          <div class="mx-name">${esc(l.name)}<small>${fmtDate(c.date)}${c.reps>1?` · da ${c.reps}×${numFmt(c.kg)} kg`:""}</small></div>
+          <div class="mx-val">${numFmt(c.one)}<small> kg</small>${d!==null&&d!==0?`<span class="mx-d ${d>0?"up":"down"}">${d>0?"+":""}${numFmt(d)}</span>`:""}</div>
+        </button>
+        ${open?`<div class="mx-body">
+          ${best&&best!==c?`<div class="mx-pr">Record: <b>${numFmt(best.one)} kg</b> (${fmtDate(best.date)})</div>`:""}
+          <div class="mx-hist">${hist.map(e=>`<div class="mx-row"><span>${fmtDate(e.date)}</span><span>${e.reps>1?`${e.reps}×${numFmt(e.kg)} → `:""}<b>${numFmt(e.one)} kg</b></span><button aria-label="Elimina" onclick="delEntry('${l.id}',${e.t})">✕</button></div>`).join("")}</div>
+          <div class="mx-act"><button class="btn" onclick="useMax('${l.id}')">Calcola i carichi →</button><button class="btn ghost" onclick="renameLift('${l.id}')">Rinomina</button></div>
+        </div>`:""}
+      </div>`;
+    }).join("");
+  }
+  v.innerHTML=h;
+}
+function saveNewMax(){
+  let name=document.getElementById("mxLift").value; if(name==="__new") name=document.getElementById("mxNew").value;
+  const kg=parseFloat((document.getElementById("mxKg").value||"").replace(",","."));
+  const reps=parseInt(document.getElementById("mxReps").value,10)||1;
+  if(!(kg>0)){ alert("Scrivi i kg."); return; }
+  const l=addEntry(name, kg, reps, document.getElementById("mxDate").value);
+  if(!l){ alert("Scrivi il nome dell'esercizio."); return; }
+  maxOpen=l.id; renderMaxView(); toast(`Salvato: ${l.name}`);
+}
+function toggleMax(id){ maxOpen=maxOpen===id?null:id; renderMaxView(); }
+function delEntry(id,t){ if(!confirm("Eliminare questo massimale?")) return;
+  const lifts=getLifts(); const l=lifts.find(x=>x.id===id); if(!l) return;
+  l.entries=l.entries.filter(e=>e.t!==t); setLifts(lifts.filter(x=>x.entries.length)); renderMaxView(); }
+function renameLift(id){ const lifts=getLifts(); const l=lifts.find(x=>x.id===id); if(!l) return;
+  const n=prompt("Nuovo nome", l.name); if(n&&n.trim()){ l.name=n.trim(); setLifts(lifts); renderMaxView(); } }
+function useMax(id){ st.src=id; saveSt(); showView("calc"); }
+
+/* ============== PROFILI (UI) ============== */
+function renderProfPill(){ const p=document.getElementById("profPill"); if(p) p.innerHTML=`<span class="pp-av">${esc((pActive().name||"?").trim().charAt(0).toUpperCase())}</span>${esc(pActive().name)}<span class="pp-ch">▾</span>`; }
+function openProfiles(){
+  openSheet(`<h3>Profili</h3>
+    <p class="sheet-p">Ogni profilo ha i suoi massimali e le sue impostazioni, salvati su questo telefono.</p>
+    <div class="pf-list">${profiles.list.map(x=>`<div class="pf-row${x.id===profiles.active?" on":""}">
+      <button class="pf-pick" onclick="switchProfile('${x.id}')"><span class="pp-av">${esc(x.name.trim().charAt(0).toUpperCase())}</span>${esc(x.name)}${x.id===profiles.active?'<small>in uso</small>':""}</button>
+      <button class="pf-ic" aria-label="Rinomina" onclick="renameProfile('${x.id}')">✎</button>
+      ${profiles.list.length>1?`<button class="pf-ic" aria-label="Elimina" onclick="deleteProfile('${x.id}')">✕</button>`:""}
+    </div>`).join("")}</div>
+    <button class="btn wide" onclick="addProfile()">＋ Nuovo profilo</button>
+    <div class="lbl">Backup</div>
+    <p class="sheet-p">Per spostare i dati di un profilo su un altro telefono: esporta il file e importalo dall'altro.</p>
+    <div class="sheet-act"><button class="btn ghost" onclick="exportProfile()">Esporta ${esc(pActive().name)}</button><button class="btn ghost" onclick="document.getElementById('impFile').click()">Importa</button></div>
+    <input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="importProfile(this)">
+    <div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Chiudi</button></div>`);
+}
+function switchProfile(id){ profiles.active=id; pSaveList(); closeSheet(); reloadAll(); toast(`Profilo: ${pActive().name}`); }
+function addProfile(){ const n=prompt("Nome del profilo (es. il nome della persona)"); if(!n||!n.trim()) return;
+  const id=newId(); profiles.list.push({id, name:n.trim()}); profiles.active=id; pSaveList(); closeSheet(); reloadAll(); toast(`Creato: ${n.trim()}`); }
+function renameProfile(id){ const x=profiles.list.find(p=>p.id===id); const n=prompt("Nuovo nome", x.name); if(!n||!n.trim()) return; x.name=n.trim(); pSaveList(); renderProfPill(); openProfiles(); if(currentView==="max") renderMaxView(); }
+function deleteProfile(id){ const x=profiles.list.find(p=>p.id===id);
+  if(!confirm(`Eliminare il profilo "${x.name}" e tutti i suoi massimali?`)) return;
+  profiles.list=profiles.list.filter(p=>p.id!==id); try{ localStorage.removeItem("rpe_p_"+id); }catch(e){}
+  if(profiles.active===id) profiles.active=profiles.list[0].id; pSaveList(); reloadAll(); openProfiles(); }
+function exportProfile(){
+  const data={app:"rpe-percentuali", version:1, name:pActive().name, exported:new Date().toISOString(), data:pData()};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`rpe-${pActive().name.replace(/[^\w-]+/g,"_")}-${today()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+function importProfile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ try{
+      const j=JSON.parse(r.result); if(!j||j.app!=="rpe-percentuali"||typeof j.data!=="object") throw 0;
+      let name=j.name||"Importato"; if(profiles.list.some(p=>p.name===name)) name+=" (importato)";
+      const id=newId(); localStorage.setItem("rpe_p_"+id, JSON.stringify(j.data));
+      profiles.list.push({id,name}); profiles.active=id; pSaveList(); closeSheet(); reloadAll(); toast(`Importato: ${name}`);
+    }catch(e){ alert("File non valido."); } };
+  r.readAsText(f);
+}
+function reloadAll(){ stLoad(); cvLoad(); maxOpen=null; renderProfPill(); showView(currentView); }
 
 /* ---- Router (bottom nav) ---- */
 const VIEWS={
- calc:{t:"Carichi", s:"Dal tuo RM: 1RM, carichi per RM e % del massimale"},
+ calc:{t:"Carichi", s:"Carichi per RM, per RPE e % del massimale"},
+ max:{t:"Massimali", s:"I tuoi 1RM salvati, con lo storico"},
  cardio:{t:"Cardio", s:"Converti metri e calorie tra i macchinari"},
  rpe:{t:"Guide RPE", s:"Sforzo percepito: conditioning, forza, bodybuilding"},
- scaling:{t:"Scaling", s:"Come scalare e sostituzioni dei movimenti"},
- pct:{t:"% del massimale", s:"Carichi per ogni percentuale del 1RM"}
+ scaling:{t:"Scaling", s:"Come scalare e sostituzioni dei movimenti"}
 };
 const VIEW_KEY="rpeView_v1";
 let currentView="calc";
 function showView(v){
   if(v==="home") v="calc"; if(v==="lib") v=guideView||"scaling";
+  if(v==="pct"){ v="calc"; st.mode="pct"; }
   if(!VIEWS[v]) v="calc";
   currentView=v; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){}
   document.getElementById("pageTitle").textContent=VIEWS[v].t;
   document.getElementById("pageSub").textContent=VIEWS[v].s;
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-nav")===v));
-  document.getElementById("v-calc").style.display = v==="calc" ? "block" : "none";
   const lib=document.getElementById("v-lib");
-  lib.style.display = v==="calc" ? "none" : "block";
-  if(v!=="calc"){ guideView=v; renderGuideDetail(); lib.style.animation="none"; void lib.offsetWidth; lib.style.animation=""; }
+  ["calc","max"].forEach(k=>{ document.getElementById("v-"+k).style.display = v===k ? "block" : "none"; });
+  lib.style.display = (v==="calc"||v==="max") ? "none" : "block";
+  if(v==="calc") renderCalcView();
+  else if(v==="max") renderMaxView();
+  else { guideView=v; renderGuideDetail(); }
+  const cur=document.getElementById("v-"+(v==="calc"||v==="max"?v:"lib")); cur.style.animation="none"; void cur.offsetWidth; cur.style.animation="";
   window.scrollTo(0,0);
 }
 
 /* ============== INIT ============== */
-initCalc();
+renderProfPill();
 let _v="calc"; try{ _v=localStorage.getItem(VIEW_KEY)||"calc"; }catch(e){}
 showView(_v);
 </script>
