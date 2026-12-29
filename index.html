@@ -731,6 +731,10 @@ input[type=date].f-in{color-scheme:dark;}
 .pf-ic{background:none;border:0;color:var(--chalk-dim);font-size:15px;width:38px;height:38px;border-radius:10px;cursor:pointer;}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--chalk);color:#15161A;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;}
 .toast.show{opacity:1;transform:translate(-50%,0);}
+.fold-in{padding:0 16px 12px;}
+.fold-in p{font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0 0 6px;}
+.fold-in p b{color:var(--chalk);}
+details.fold>.table-scroll{margin:0 12px 10px;}
 </style>
 </head>
 <body>
@@ -749,7 +753,7 @@ input[type=date].f-in{color-scheme:dark;}
 
 <main id="v-lib" class="view" style="display:none;"><div id="guideContent"></div></main>
 
-<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="max" onclick="showView('max')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Massimali</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="rpe" onclick="showView('rpe')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 16l3.5-5"/></svg></span>RPE</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button></div></nav>
+<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="max" onclick="showView('max')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Massimali</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button></div></nav>
 
 <script>
 /* ============== PROFILI & MEMORIA ==============
@@ -855,7 +859,7 @@ const pctReps={40:"Oltre 30",45:"Oltre 30",50:"25-21",55:"20-17",60:"16-15",65:"
 function pctFmt(v){ v=Math.round(v*100)/100; return Number.isInteger(v) ? (""+v) : (""+v).replace(".",","); }
 function renderGuideDetail(){
   const wrap=document.getElementById("guideContent"); if(!wrap) return;
-  wrap.innerHTML = guideView==="rpe" ? renderRpeTab() : guideView==="cardio" ? renderCardioTab() : renderScalingTab();
+  wrap.innerHTML = guideView==="cardio" ? renderCardioTab() : renderScalingTab();
   if(guideView==="cardio"){ cvRender(); }
 }
 function renderScalingTab(){
@@ -1002,18 +1006,22 @@ function renderCardioTab(){
     <div class="quick" id="cvQuick"></div>
   </div>
   <div class="card2"><div class="eyebrow">Equivalenze uomo e donna</div><div id="cvOut"></div><div class="foot-note" id="cvNote"></div></div>
+  ${rpeGuideCond()}
   <div id="cvTables"></div>`;
   setTimeout(renderCardioTables,0);
   return h;
 }
 
-function renderRpeTab(){
-  let h=`<div class="card2 accent"><div class="eyebrow">Cos'è l'RPE</div><p>L'RPE (<i>Rate of Perceived Exertion</i>) misura quanto è intenso un lavoro su una scala da 1 a 10, in base a quante ripetizioni ti restano "in riserva" (RIR): <b>RPE 8</b> = potresti farne ancora 2, <b>RPE 9</b> = ancora 1, <b>RPE 10</b> = nessuna.</p><p>Per il <b>carico</b> la percentuale del massimale dipende anche dalle ripetizioni: 1 rip @ RPE 10 = 100%, ma 5 rip @ RPE 8 ≈ 81%. Usa la scheda <b>Carichi</b> per i carichi esatti.</p><p style="margin:0;">Nel <b>conditioning</b> l'RPE si lega al ritmo / frequenza cardiaca: vedi la tabella qui sotto.</p></div>`;
-  h+=`<div class="lib-card"><div class="source-tag">Fonte: Mayhem Athlete — RPE Guides</div><p style="font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0;">L'RPE (Rate of Perceived Exertion) misura l'intensità dello sforzo su scala 1-10: regola il pace nel conditioning e carico/ripetizioni in forza e bodybuilding.</p></div>`;
-  h+=`<div class="section-label"><span>Conditioning</span><div class="line"></div></div>`+dataTable(rpeCondHead, rpeCond);
-  h+=`<div class="section-label"><span>Forza</span><div class="line"></div></div><div class="rpe-list">`+rpeStrength.map(r=>rpeRow(r[0],r[1])).join("")+`</div>`;
-  h+=`<div class="section-label"><span>Bodybuilding</span><div class="line"></div></div><div class="rpe-list">`+rpeBody.map(r=>rpeRow(r[0],r[1])).join("")+`</div>`;
-  return h;
+function rpeGuideStrength(){
+  return `<details class="fold"><summary>Guida RPE — cos'è e scale</summary><div class="fold-in">
+  <p>L'RPE (<i>Rate of Perceived Exertion</i>) misura quanto è intenso un lavoro su una scala da 1 a 10, in base a quante ripetizioni ti restano "in riserva" (RIR): <b>RPE 8</b> = potresti farne ancora 2, <b>RPE 9</b> = ancora 1, <b>RPE 10</b> = nessuna.</p>
+  <div class="lbl">Forza</div><div class="rpe-list">${rpeStrength.map(r=>rpeRow(r[0],r[1])).join("")}</div>
+  <div class="lbl">Bodybuilding</div><div class="rpe-list">${rpeBody.map(r=>rpeRow(r[0],r[1])).join("")}</div>
+  <div class="foot-note">Fonte: Mayhem Athlete — RPE Guides.</div></div></details>`;
+}
+function rpeGuideCond(){
+  return `<details class="fold"><summary>RPE nel conditioning</summary><div class="fold-in">
+  <p>Nel cardio l'RPE regola il <b>ritmo</b>: RPE 8 ≈ 80% del tuo pace massimo, ~90% della frequenza cardiaca.</p></div>`+dataTable(rpeCondHead, rpeCond)+`<div class="fold-in"><div class="foot-note" style="margin-top:0;">Fonte: Mayhem Athlete — RPE Guides.</div></div></details>`;
 }
 
 /* ============== CALCOLATORE CARICHI ============== */
@@ -1142,7 +1150,8 @@ function renderRpeMode(one){
   <div class="rpe-res"><div><div class="hero-lab">${reps} rip @ RPE ${numFmt(rpe)}</div><div class="rpe-kg">${fmtKg(one*pct/100)}</div></div><div class="rpe-meta"><b>${numFmt(pct)}%</b> del 1RM<br>${10-rpe>0?`≈ ${numFmt(10-rpe)} rip in riserva`:"nessuna rip in riserva"}</div></div>
   <div class="lbl">Tutte le ripetizioni @ RPE ${numFmt(rpe)}</div>
   <div class="tgrid">${[1,2,3,4,5,6,7,8,9,10,11,12].map(r=>`<div class="tl${r===reps?" now":""}"><small>${r} rip</small><b>${fmtKg(one*pctFromRpe(r,rpe)/100)}</b><i>${numFmt(pctFromRpe(r,rpe))}%</i></div>`).join("")}</div>
-  <div class="calc-note">Scala RPE di M. Tuchscherer (RTS), la più usata nel powerlifting: vale a <b>velocità normale</b>, per questo dà carichi un po' più alti delle % a ritmo lento.</div>`;
+  <div class="calc-note">Scala RPE di M. Tuchscherer (RTS), la più usata nel powerlifting: vale a <b>velocità normale</b>, per questo dà carichi un po' più alti delle % a ritmo lento.</div>
+  <div style="margin-top:12px;">${rpeGuideStrength()}</div>`;
 }
 function setRpeReps(r){ st.rpeReps=r; saveSt(); computeCalc(); }
 function setRpe(r){ st.rpe=r; saveSt(); computeCalc(); }
@@ -1298,7 +1307,6 @@ const VIEWS={
  calc:{t:"Carichi", s:"Carichi per RM, per RPE e % del massimale"},
  max:{t:"Massimali", s:"I tuoi 1RM salvati, con lo storico"},
  cardio:{t:"Cardio", s:"Converti metri e calorie tra i macchinari"},
- rpe:{t:"Guide RPE", s:"Sforzo percepito: conditioning, forza, bodybuilding"},
  scaling:{t:"Scaling", s:"Come scalare e sostituzioni dei movimenti"}
 };
 const VIEW_KEY="rpeView_v1";
@@ -1306,6 +1314,7 @@ let currentView="calc";
 function showView(v){
   if(v==="home") v="calc"; if(v==="lib") v=guideView||"scaling";
   if(v==="pct"){ v="calc"; st.mode="pct"; }
+  if(v==="rpe"){ v="calc"; st.mode="rpe"; }
   if(!VIEWS[v]) v="calc";
   currentView=v; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){}
   document.getElementById("pageTitle").textContent=VIEWS[v].t;
