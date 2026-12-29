@@ -999,7 +999,7 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-29.4";
+const APP_VER="2026-12-29.5";
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
@@ -1965,6 +1965,18 @@ const BENCH=[
  {n:"Max Bar Muscle-Up",c:"gym",k:"reps",d:"Massimo di muscle-up alla sbarra di fila"},
  {n:"Max Push-Up",c:"gym",k:"reps",d:"Massimo di piegamenti di fila"},
  {n:"Handstand Hold",c:"gym",k:"hold",d:"Tenuta in verticale più lunga (al muro o libera: scrivilo nella nota)"},
+ {n:"Max Strict HSPU",c:"gym",k:"reps",d:"Massimo di handstand push-up stretti (senza kip) di fila"},
+ {n:"Max Ring Dip",c:"gym",k:"reps",d:"Massimo di dip agli anelli stretti di fila, braccia tese in cima"},
+ {n:"Max Bar Dip",c:"gym",k:"reps",d:"Massimo di dip alle parallele di fila"},
+ {n:"Max Strict Toes-to-Bar",c:"gym",k:"reps",d:"Massimo di toes-to-bar senza kip di fila"},
+ {n:"Max Knees-to-Elbows",c:"gym",k:"reps",d:"Massimo di knees-to-elbows di fila"},
+ {n:"Max Pistol",c:"gym",k:"reps",d:"Massimo di pistol per gamba di fila (scrivi nella nota se con appoggio)"},
+ {n:"Max Rope Climb",c:"gym",k:"reps",d:"Massimo di salite alla fune (4,5 m / 15') di fila, scendendo controllato"},
+ {n:"Max Legless Rope Climb",c:"gym",k:"reps",d:"Massimo di salite alla fune senza gambe di fila"},
+ {n:"Max Wall Walk",c:"gym",k:"reps",d:"Massimo di wall walk di fila (petto al muro, mani a ~20 cm)"},
+ {n:"Handstand Walk",c:"gym",k:"dist",d:"Distanza più lunga in camminata sulle mani, in metri"},
+ {n:"L-Sit",c:"gym",k:"hold",d:"Tenuta a L più lunga (a terra, parallele o anelli: scrivilo nella nota)"},
+ {n:"Hollow Hold",c:"gym",k:"hold",d:"Tenuta hollow più lunga: schiena a terra, braccia e gambe tese sollevate"},
  {n:"Row 500 m",c:"cardio",k:"time",d:"500 m al remoergometro, a tutta"},
  {n:"Row 2.000 m",c:"cardio",k:"time",d:"2.000 m al remoergometro"},
  {n:"Ski 1.000 m",c:"cardio",k:"time",d:"1.000 m allo Ski Erg"},
@@ -1973,12 +1985,12 @@ const BENCH=[
  {n:"Corsa 5 km",c:"cardio",k:"time",d:"5 km di corsa"}
 ];
 const BENCH_CAT={girls:"Le Girls",hero:"Hero e classici",gym:"Ginnastica",cardio:"Cardio",own:"I tuoi WOD"};
-const BENCH_KIND={time:"Tempo",rr:"Round + rip",reps:"Ripetizioni",hold:"Tenuta"};
+const BENCH_KIND={time:"Tempo",rr:"Round + rip",reps:"Ripetizioni",hold:"Tenuta",dist:"Distanza"};
 function getBench(){ return pGet("bench",[]); }
 function setBench(b){ pSet("bench",b); }
 function bPreset(n){ return BENCH.find(x=>x.n===n); }
 function bScore(b,e){ /* più alto = meglio */ return b.kind==="time"? -e.v : b.kind==="rr"? e.v*1000+(e.r||0) : e.v; }
-function bFmt(b,e){ if(b.kind==="time"||b.kind==="hold") return fmtT(e.v,1); if(b.kind==="rr") return `${e.v} round${e.r?` + ${e.r}`:""}`; return `${e.v} rip`; }
+function bFmt(b,e){ if(b.kind==="time"||b.kind==="hold") return fmtT(e.v,1); if(b.kind==="rr") return `${e.v} round${e.r?` + ${e.r}`:""}`; return b.kind==="dist"?`${numFmt(e.v)} m`:`${e.v} rip`; }
 function bHist(b){ return b.entries.slice().sort((x,y)=>eD(x).localeCompare(eD(y))||x.t-y.t); }
 function bBest(b){ const rx=b.entries.filter(e=>e.rx); const pool=rx.length?rx:b.entries; return pool.slice().sort((x,y)=>bScore(b,y)-bScore(b,x))[0]; }
 function setMaxSub(k){ maxSub=k; benchOpen=null; renderMaxView(); window.scrollTo(0,0); }
@@ -1996,6 +2008,7 @@ function benchPick(v){ benchSel=v; renderMaxView(); }
 function benchInputs(kind){
   if(kind==="time"||kind==="hold") return `<label class="f-l">${kind==="hold"?"Tempo di tenuta":"Tempo"} <small>(min:sec, es. 4:32)</small></label><input id="bnT" class="f-in" type="text" inputmode="decimal" placeholder="${kind==="hold"?"0:45":"4:32"}">`;
   if(kind==="rr") return `<div class="f-grid"><div><label class="f-l">Round completi</label><input id="bnR" class="f-in" type="number" inputmode="numeric" min="0" placeholder="18"></div><div><label class="f-l">+ ripetizioni</label><input id="bnRr" class="f-in" type="number" inputmode="numeric" min="0" placeholder="7"></div></div>`;
+  if(kind==="dist") return `<label class="f-l">Metri</label><input id="bnN" class="f-in" type="number" inputmode="decimal" min="0" step="0.5" placeholder="15">`;
   return `<label class="f-l">Ripetizioni</label><input id="bnN" class="f-in" type="number" inputmode="numeric" min="0" placeholder="25">`;
 }
 function renderBenchForm(){
@@ -2025,7 +2038,7 @@ function saveBench(){
     date:document.getElementById("bnNoDate").checked?"":document.getElementById("bnDate").value};
   if(kind==="time"||kind==="hold"){ e.v=parseTime(document.getElementById("bnT").value); if(!e.v){ toast("Scrivi il tempo come min:sec"); return; } }
   else if(kind==="rr"){ e.v=parseInt(document.getElementById("bnR").value)||0; e.r=parseInt(document.getElementById("bnRr").value)||0; if(!e.v&&!e.r){ toast("Scrivi round e ripetizioni"); return; } }
-  else { const raw=document.getElementById("bnN").value; e.v=parseInt(raw); if(raw===""||!(e.v>=0)){ toast("Scrivi le ripetizioni (anche 0)"); return; } }
+  else { const raw=document.getElementById("bnN").value.replace(",","."); e.v=kind==="dist"?parseFloat(raw):parseInt(raw); if(raw===""||!(e.v>=0)){ toast(kind==="dist"?"Scrivi i metri (anche 0)":"Scrivi le ripetizioni (anche 0)"); return; } }
   const list=getBench(); let b=list.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!b){ b={id:newId(), name, kind, desc, entries:[]}; list.push(b); }
   const prevBest=b.entries.length?bBest(b):null;
@@ -2060,7 +2073,7 @@ function benchChart(b){
    WOD: peso RX in % del tuo 1RM con le zone dello Scaling; serie da ~60% del tuo massimo di skill. */
 let benchTab="trend";
 const SKILL={
- "Max Pull-Up":{lv:[1,10,25,40], pre:[["3-5 trazioni strette","Max Strict Pull-Up",3],["Hollow hold 30 s"],["Appeso attivo (scapole attive) 30 s"]],
+ "Max Pull-Up":{lv:[1,10,25,40], pre:[["3-5 trazioni strette","Max Strict Pull-Up",3],["Hollow hold 30 s","Hollow Hold",30],["Appeso attivo (scapole attive) 30 s"]],
    prog:["Kip swing alla sbarra: hollow ↔ arch senza piegare le braccia","Kip swing + tirata fino a metà","Kipping pull-up singole, poi serie da 3-5","Serie lunghe; butterfly solo con 5+ strette e 15+ kipping"],
    tech:["Il movimento parte dal kip (hollow ↔ arch), non dalle braccia","Spingi la sbarra verso i piedi in cima, poi torna in arch","Mento sopra la sbarra a ogni ripetizione"]},
  "Max Strict Pull-Up":{lv:[1,5,12,20], pre:[["15 ring row di fila"],["Appeso alla sbarra 30 s"]],
@@ -2069,7 +2082,7 @@ const SKILL={
  "Max Chest-to-Bar":{lv:[1,10,20,30], pre:[["10 kipping pull-up","Max Pull-Up",10],["3 trazioni strette","Max Strict Pull-Up",3]],
    prog:["Strict chest-to-bar o trazioni strette alte","Kipping pull-up tirando più in alto","Chest-to-bar singole, poi serie da 3-5"],
    tech:["Kip più ampio rispetto al pull-up","In cima spingi i gomiti indietro e porta il petto alla sbarra","Torna subito in arch per la ripetizione dopo"]},
- "Max Toes-to-Bar":{lv:[1,10,20,30], pre:[["Appeso attivo 30 s"],["Hollow hold 30 s"],["10 knees-to-elbows"]],
+ "Max Toes-to-Bar":{lv:[1,10,20,30], pre:[["Appeso attivo 30 s"],["Hollow hold 30 s","Hollow Hold",30],["10 knees-to-elbows","Max Knees-to-Elbows",10]],
    prog:["Kip swing alla sbarra (hollow ↔ arch)","Hanging knee raise, poi knees-to-elbows","Toes-to-bar singole con stacco","Serie da 3-5 collegate con il kip"],
    tech:["Le braccia tirano la sbarra verso il basso mentre alzi i piedi","Dopo il tocco spingi via e torna in arch: il ritmo è tutto","Serie brevi nei WOD: ti stanchi la presa velocemente"]},
  "Max Double Under":{lv:[1,30,75,150], pre:[["100 single under di fila"]],
@@ -2078,10 +2091,10 @@ const SKILL={
  "Max HSPU":{lv:[1,10,20,30], pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["20 push-up di fila","Max Push-Up",20]],
    prog:["Pike push-up, poi con i piedi sul box","Negative in verticale: scendi in 3-5 secondi","HSPU con abmat sotto la testa, togline uno alla volta","HSPU stretti, poi kipping (solo dopo 3-5 stretti)"],
    tech:["Mani a forma di triangolo con la testa, larghe poco più delle spalle","Pancia chiusa, non inarcare la schiena","Testa che tocca a terra, poi spingi fino a braccia tese"]},
- "Max Ring Muscle-Up":{lv:[1,3,7,15], pre:[["5 trazioni strette","Max Strict Pull-Up",5],["5 ring dip stretti"],["Tenuta in appoggio agli anelli 30 s"],["Appeso con false grip 20 s"]],
+ "Max Ring Muscle-Up":{lv:[1,3,7,15], pre:[["5 trazioni strette","Max Strict Pull-Up",5],["5 ring dip stretti","Max Ring Dip",5],["Tenuta in appoggio agli anelli 30 s"],["Appeso con false grip 20 s"]],
    prog:["False grip: appeso e ring row con false grip","Transizione con anelli bassi (piedi a terra)","Kip swing agli anelli + tirata alta ai fianchi","Muscle-up con elastico, poi singoli"],
    tech:["False grip: polso sopra l'anello","Tira gli anelli ai fianchi, non al petto","Transizione veloce: busto in avanti sopra gli anelli"]},
- "Max Bar Muscle-Up":{lv:[1,5,10,20], pre:[["8 chest-to-bar","Max Chest-to-Bar",8],["5 trazioni strette","Max Strict Pull-Up",5],["10 dip alle parallele"]],
+ "Max Bar Muscle-Up":{lv:[1,5,10,20], pre:[["8 chest-to-bar","Max Chest-to-Bar",8],["5 trazioni strette","Max Strict Pull-Up",5],["10 dip alle parallele","Max Bar Dip",10]],
    prog:["Kip con anche alla sbarra (hip-to-bar)","Bar muscle-up con elastico o saltato","Singoli, poi serie da 2-3"],
    tech:["Kip ampio e chiusura forte delle anche","Braccia tese a lungo, poi tira la sbarra verso le anche","Passa sopra con il petto in avanti, gomiti dietro"]},
  "Max Push-Up":{lv:[1,15,35,55], pre:[["Plank 45 s"]],
@@ -2089,7 +2102,43 @@ const SKILL={
    tech:["Corpo dritto dalla testa ai talloni","Petto a terra, gomiti a circa 45° dal corpo","Braccia tese in cima"]},
  "Handstand Hold":{lv:[1,30,60,120], hold:true, pre:[["Plank 60 s"],["Box pike hold 30 s"]],
    prog:["Box pike hold (piedi sul box, anche sopra le spalle)","Wall walk e tenuta con petto al muro","Tenute al muro di 30-60 s","Tenuta libera: kick-up ed equilibrio con le dita"],
-   tech:["Spingi forte il pavimento, spalle vicine alle orecchie","Pancia chiusa e glutei contratti","Sguardo tra le mani"]}
+   tech:["Spingi forte il pavimento, spalle vicine alle orecchie","Pancia chiusa e glutei contratti","Sguardo tra le mani"]},
+ "Max Strict HSPU":{lv:[1,5,12,20], pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["20 push-up di fila","Max Push-Up",20],["10 pike push-up con i piedi sul box"]],
+   prog:["Pike push-up con i piedi sul box, sempre più in alto","Negative stretti: scendi in 3-5 secondi","Stretti con 1-2 abmat sotto la testa","Stretti dal pavimento, poi deficit (mani su dischi)"],
+   tech:["Niente kip: gambe ferme al muro","Gomiti in avanti, non aperti a 90°","Pancia chiusa, la schiena non si inarca"]},
+ "Max Ring Dip":{lv:[1,8,15,25], pre:[["Tenuta in appoggio agli anelli 30 s"],["10 dip alle parallele","Max Bar Dip",10]],
+   prog:["Tenuta in appoggio agli anelli (anelli girati in fuori)","Dip agli anelli con elastico o piedi a terra","Negative: scendi in 3-5 secondi","Dip completi, poi serie da 3-5"],
+   tech:["Scendi finché le spalle sono sotto i gomiti","Anelli vicini al corpo, non lasciarli allargare","In cima braccia tese e anelli girati in fuori"]},
+ "Max Bar Dip":{lv:[1,10,20,30], pre:[["Tenuta in appoggio alle parallele 30 s"],["15 push-up di fila","Max Push-Up",15]],
+   prog:["Box dip (piedi a terra)","Dip con elastico","Negative alle parallele","Dip completi, poi serie"],
+   tech:["Busto leggermente in avanti","Scendi con le spalle sotto i gomiti","Spalle basse, lontane dalle orecchie"]},
+ "Max Strict Toes-to-Bar":{lv:[1,5,10,15], pre:[["10 toes-to-bar kipping","Max Toes-to-Bar",10],["L-sit 15 s","L-Sit",15]],
+   prog:["Hanging knee raise lenti, senza dondolare","Strict knees-to-elbows","Gambe tese fino a 90° (hanging leg raise)","Strict toes-to-bar singoli, poi serie"],
+   tech:["Corpo fermo: nessun dondolio all'inizio","Braccia tese, spingi la sbarra verso il basso","Scendi lento: la discesa allena quanto la salita"]},
+ "Max Knees-to-Elbows":{lv:[1,10,20,30], pre:[["Appeso attivo 30 s"],["Hollow hold 30 s","Hollow Hold",30]],
+   prog:["Hanging knee raise","Kip swing + ginocchia al petto","Knees-to-elbows singole, poi collegate"],
+   tech:["Ginocchia che toccano i gomiti, non solo il petto","Usa il kip come nei toes-to-bar","Serie brevi nei WOD: la presa cede prima della pancia"]},
+ "Max Pistol":{lv:[1,5,10,20], pre:[["Air squat profondo con talloni a terra"],["Mobilità della caviglia: ginocchio oltre la punta del piede con tallone a terra"]],
+   prog:["Pistol su box (scendi fino a toccare il box)","Pistol con appoggio (palo, anello, TRX)","Pistol con contrappeso davanti (disco leggero)","Pistol liberi, poi serie per gamba"],
+   tech:["Tallone sempre a terra","Braccia avanti per bilanciare","Ginocchio in linea con la punta del piede"]},
+ "Max Rope Climb":{lv:[1,3,6,10], pre:[["3 trazioni strette","Max Strict Pull-Up",3],["Appeso alla fune 20 s"]],
+   prog:["Lying rope pull: da sdraiato fino in piedi tirando la fune","Bloccaggio dei piedi (J-hook o S-wrap) da seduto","Salite a metà altezza","Salite complete, poi collegate"],
+   tech:["Blocca la fune con i piedi e spingi con le gambe: le braccia servono solo a tenere","Mani in alto, poi gambe su, poi alzati","Scendi mano dopo mano, non scivolare (bruciature)"]},
+ "Max Legless Rope Climb":{lv:[1,2,4,6], pre:[["10 trazioni strette","Max Strict Pull-Up",10],["2 salite alla fune normali di fila","Max Rope Climb",2],["L-sit 20 s","L-Sit",20]],
+   prog:["Salite con i piedi solo nei primi metri","Salite senza gambe a metà altezza","Legless completi, scendendo con le gambe","Legless collegati"],
+   tech:["Gambe a L o avanti, non usarle","Prese corte e veloci, gomiti vicini","Tira la fune al petto prima di spostare la mano"]},
+ "Max Wall Walk":{lv:[1,5,10,15], pre:[["Plank 60 s"],["Box pike hold 30 s"]],
+   prog:["Wall walk parziale (mani a 1 m dal muro)","Wall walk fino alla linea a 140 cm (standard Scaled)","Wall walk completi (petto al muro)","Serie collegate"],
+   tech:["Pancia chiusa durante la salita, non inarcare","Piccoli passi con le mani, non fare un salto","Scendi controllato fino a sdraiato"]},
+ "Handstand Walk":{lv:[1,5,15,30], dist:true, pre:[["Tenuta in verticale al muro 60 s","Handstand Hold",60],["Kick-up controllato in verticale"]],
+   prog:["Spostamenti del peso da una mano all'altra al muro","Passi laterali al muro (shoulder taps)","Kick-up + tenuta libera di 2-5 s","Primi passi liberi, poi distanze sempre più lunghe"],
+   tech:["Spalle sopra le mani, spingi il pavimento","Passi piccoli e veloci: segui il bacino","Pancia chiusa, gambe unite"]},
+ "L-Sit":{lv:[1,10,30,60], hold:true, pre:[["Tenuta in appoggio sulle braccia 30 s"],["Hollow hold 30 s","Hollow Hold",30]],
+   prog:["Tuck sit (ginocchia al petto)","L-sit una gamba alla volta","L-sit con banda di supporto","L-sit completo, sempre più lungo"],
+   tech:["Spalle basse, braccia tese","Gambe tese e unite, punte tirate","Piccole serie da 10-15 s sommate battono una tenuta lunga fatta male"]},
+ "Hollow Hold":{lv:[1,30,60,120], hold:true, pre:[["Dead bug 10 per lato"]],
+   prog:["Hollow con ginocchia piegate","Hollow con braccia lungo i fianchi","Hollow completo (braccia sopra la testa)","Hollow rock"],
+   tech:["Zona lombare sempre a terra","Spalle staccate da terra","Se la schiena si stacca, piega le ginocchia"]}
 };
 const SK_LV=["Da sbloccare","Base","Intermedio","Avanzato","Molto avanzato"];
 const WOD_HOW={
@@ -2099,7 +2148,7 @@ const WOD_HOW={
    tip:"Singole a ritmo costante (es. 1 ogni 10-15 s) battono le serie veloci seguite da pause lunghe."},
  "Isabel":{parts:[{lift:["Squat Snatch","Power Snatch"],lb:[135,95],reps:[30]}], tip:"Singole a ritmo costante: trova un ritmo che reggi fino alla 30ª."},
  "Diane":{parts:[{lift:["Deadlift"],lb:[225,155],reps:[21,15,9]},{skill:"Max HSPU",n:"HSPU",reps:[21,15,9]}], tip:"Lo stacco spezzalo prima di perdere la schiena dritta; gli HSPU in serie brevi fin dall'inizio."},
- "Elizabeth":{parts:[{lift:["Squat Clean"],lb:[135,95],reps:[21,15,9]}], tip:"Clean in singole veloci o serie brevi; i ring dip in serie da 5-7 prima che cedano."},
+ "Elizabeth":{parts:[{lift:["Squat Clean"],lb:[135,95],reps:[21,15,9]},{skill:"Max Ring Dip",n:"Ring Dip",reps:[21,15,9]}], tip:"Clean in singole veloci o serie brevi; i ring dip in serie da 5-7 prima che cedano."},
  "Helen":{lv:[480,660,900], parts:[{skill:"Max Pull-Up",n:"Pull-Up",reps:[12,12,12]}], tip:"Corri a passo sostenuto ma non a tutta: gli swing di fila e le trazioni in 1-2 serie fanno il tempo."},
  "Karen":{parts:[], tip:"Scegli serie fisse (es. 15 o 10) con 3-5 respiri di pausa e mantienile: chi parte forte poi si pianta."},
  "Annie":{parts:[{skill:"Max Double Under",n:"Double Under",reps:[50,40,30,20,10]}], tip:"Se i doppi saltano spesso, fermati 2-3 secondi e riparti calmo: le frustate costano più delle pause."},
@@ -2108,10 +2157,10 @@ const WOD_HOW={
  "Kelly":{parts:[], tip:"È lungo (20-35 min): passo costante su corsa e box jump, wall ball in 2-3 serie."},
  "Amanda":{parts:[{skill:"Max Ring Muscle-Up",n:"Ring Muscle-Up",reps:[9,7,5]},{lift:["Squat Snatch"],lb:[135,95],reps:[9,7,5]}], tip:"Muscle-up in serie brevi per non bruciare la presa; snatch in singole veloci."},
  "Cindy":{lv:[24,19,13], rounds:true, parts:[{skill:"Max Pull-Up",n:"Pull-Up",reps:[5]},{skill:"Max Push-Up",n:"Push-Up",reps:[10]}], tip:"Il limite di solito sono i push-up: spezzali presto (es. 5+5) per tenere 1 round ogni 50-60 s."},
- "Mary":{rounds:true, parts:[{skill:"Max HSPU",n:"HSPU",reps:[5]},{skill:"Max Pull-Up",n:"Pull-Up",reps:[15]}], tip:"HSPU e pistol pesano più del previsto: ritmo costante dal primo round."},
+ "Mary":{rounds:true, parts:[{skill:"Max HSPU",n:"HSPU",reps:[5]},{skill:"Max Pistol",n:"Pistol",reps:[5]},{skill:"Max Pull-Up",n:"Pull-Up",reps:[15]}], tip:"HSPU e pistol pesano più del previsto: ritmo costante dal primo round."},
  "Murph":{parts:[{skill:"Max Pull-Up",n:"Pull-Up",reps:[100]},{skill:"Max Push-Up",n:"Push-Up",reps:[200]}], tip:"Dividi il blocco centrale: per esempio 20 round di 5 pull-up, 10 push-up, 15 squat. La prima corsa facile."},
  "DT":{parts:[{lift:["Deadlift"],lb:[155,105],reps:[12,12,12,12,12]},{lift:["Power Clean"],lb:[155,105],reps:[9,9,9,9,9]},{lift:["Push Jerk","Push Press"],lb:[155,105],reps:[6,6,6,6,6]}], tip:"Non mollare mai il bilanciere troppo a lungo: pause brevi con il bilanciere a terra, mai in mano."},
- "JT":{parts:[{skill:"Max HSPU",n:"HSPU",reps:[21,15,9]},{skill:"Max Push-Up",n:"Push-Up",reps:[21,15,9]}], tip:"Tutto spinta: serie brevi fin dal primo round per non arrivare a zero."},
+ "JT":{parts:[{skill:"Max HSPU",n:"HSPU",reps:[21,15,9]},{skill:"Max Ring Dip",n:"Ring Dip",reps:[21,15,9]},{skill:"Max Push-Up",n:"Push-Up",reps:[21,15,9]}], tip:"Tutto spinta: serie brevi fin dal primo round per non arrivare a zero."},
  "Fight Gone Bad":{parts:[{lift:["Push Press"],lb:[75,55],reps:[20]}], tip:"Punteggio = ripetizioni: wall ball e row sono dove fai più punti, non mollarli."}
 };
 function bLatest(name){ const b=getBench().find(x=>x.name===name); if(!b||!b.entries.length) return null; return bBest(b); }
@@ -2121,13 +2170,14 @@ function setRxSex(x){ pSet("rxSex",x); renderMaxView(); }
 function skillHow(b){
   const sk=SKILL[b.name]; if(!sk) return "";
   const best=bBest(b), M=best.v, lvl=skillLevel(sk,M);
-  const unit=sk.hold?"s":"rip", f=v=>sk.hold?fmtT(v,1):v;
+  const unit=sk.hold?"s":sk.dist?"m":"rip", f=v=>sk.hold?fmtT(v,1):numFmt(v);
   const lvHtml=`<div class="sk-lv">${SK_LV.map((t,i)=>`<span class="${i===lvl?"on":""}">${t}<small>${i===0?"0":i<4?`${f(sk.lv[i-1])}–${sk.hold?fmtT(sk.lv[i]-1,1):sk.lv[i]-1}`:`${f(sk.lv[3])}+`}</small></span>`).join("")}</div>`;
   const pre=sk.pre.map(([t,bn,min])=>{ if(!bn) return `<li class="pq">${t}</li>`; const v=bLatest(bn); const ok=v&&v.v>=min;
-    return `<li class="pq ${v?(ok?"ok":"no"):""}">${t}${v?` <small>(il tuo: ${SKILL[bn]&&SKILL[bn].hold?fmtT(v.v,1):v.v+" rip"})</small>`:""}</li>`; }).join("");
+    return `<li class="pq ${v?(ok?"ok":"no"):""}">${t}${v?` <small>(il tuo: ${SKILL[bn]&&SKILL[bn].hold?fmtT(v.v,1):SKILL[bn]&&SKILL[bn].dist?numFmt(v.v)+" m":v.v+" rip"})</small>`:""}</li>`; }).join("");
   const step=Math.min(sk.prog.length-1, lvl===0?0:lvl<=2?Math.max(0,sk.prog.length-2):sk.prog.length-1);
   let train;
-  if(sk.hold){ const a=Math.max(10,Math.round(M*0.6)); train=`<li><b>3 volte a settimana: 5 tenute da ${fmtT(a,1)}</b>, recupero 1 min.</li><li>Una volta a settimana: 1 tenuta al massimo.</li>`; }
+  if(sk.hold&&M>=1){ const a=Math.max(10,Math.round(M*0.6)); train=`<li><b>3 volte a settimana: 5 tenute da ${fmtT(a,1)}</b>, recupero 1 min.</li><li>Una volta a settimana: 1 tenuta al massimo.</li>`; }
+  else if(sk.dist){ const a=Math.max(2,Math.round(M*0.5)); train=`<li><b>3 volte a settimana · EMOM 8-10 min: ${a} m</b> a ogni minuto, puliti.</li><li>A fine seduta: 3 tentativi lunghi, recupero 2 min.</li><li>Se cadi spesso, aggiungi tenute al muro e spostamenti del peso da una mano all'altra.</li>`; }
   else if(M<1){ train=`<li><b>3 volte a settimana</b>, 10-15 minuti a inizio allenamento, sul passo della progressione indicato qui sopra.</li><li>Quando riesci a fare 3 serie da 5 di quel passo, passa al successivo.</li>`; }
   else {
     const e=Math.max(1,Math.round(M*0.4)), q=Math.max(1,Math.round(M*0.6)), g=Math.max(1,Math.round(M*0.5));
@@ -2135,7 +2185,7 @@ function skillHow(b){
       <li><b>Giorno B · 5 serie da ${q} ${unit}</b>, recupero 2 min, senza arrivare al cedimento.</li>
       <li>In più, se vuoi: 4-6 serie al giorno da ${g} distribuite nella giornata (metodo "grease the groove": molto usato, poche prove scientifiche).</li>`;
   }
-  const goal=sk.hold?fmtT(Math.round(M*1.25),1):Math.max(M+1,Math.round(M*1.25));
+  const goal=sk.hold?fmtT(Math.max(10,Math.round(M*1.25)),1):Math.max(M+1,Math.round(M*1.25));
   return `<div class="imp">
     <div class="lbl">Il tuo livello <span class="lbl-sub">— record ${f(M)} ${sk.hold?"":unit}</span></div>${lvHtml}
     <div class="lbl">Prerequisiti</div><ul class="imp-l sk-pre">${pre}</ul>
@@ -2193,7 +2243,7 @@ function wodHow(b){
   </div>`;
 }
 function skillGuide(name){
-  const b=getBench().find(x=>x.name===name&&x.entries.length)||{name, kind:SKILL[name].hold?"hold":"reps", entries:[{v:0,t:0,rx:true,date:""}]};
+  const b=getBench().find(x=>x.name===name&&x.entries.length)||{name, kind:SKILL[name].hold?"hold":SKILL[name].dist?"dist":"reps", entries:[{v:0,t:0,rx:true,date:""}]};
   openSheet(`<h3>${esc(name)}</h3>${skillHow(b)}<div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Chiudi</button></div>`);
 }
 function benchHow(b){ return skillHow(b)||wodHow(b)||cardioHow(b)||`<div class="imp"><div class="f-hint">Ritestalo ogni 2-3 mesi alle stesse condizioni. Se uno dei movimenti ti blocca, cercalo in Scaling o salvane il massimo qui nei Benchmark.</div></div>`; }
