@@ -900,7 +900,7 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .pl-nav>button:disabled{opacity:.3;}
 .pl-wk{font-family:'Oswald',sans-serif;font-size:22px;text-transform:uppercase;color:var(--chalk);} .pl-wk small{font-size:14px;color:var(--chalk-dim);}
 .pl-type{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(201,162,75,.18);color:var(--brass);}
-.pl-type.Scarico{background:rgba(110,160,110,.2);color:#8fc28f;} .pl-type.Test{background:rgba(192,57,43,.2);color:#e07b6c;} .pl-type.Picco{background:rgba(224,123,60,.2);color:#e8a06c;}
+.pl-type.Scarico{background:rgba(110,160,110,.2);color:#8fc28f;} .pl-type.Test{background:rgba(192,57,43,.2);color:#e07b6c;} .pl-type.Rifinitura{background:rgba(224,123,60,.2);color:#e8a06c;}
 .pl-now{font-size:11px;color:var(--chalk-dim);}
 .pl-bar{height:6px;border-radius:4px;background:var(--panel-alt);margin:12px 0 6px;overflow:hidden;} .pl-bar i{display:block;height:100%;background:var(--brass);border-radius:4px;}
 .pl-sub{font-size:12px;color:var(--chalk-dim);text-align:center;}
@@ -926,6 +926,10 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .pl-rest{font-size:12.5px;color:var(--chalk-dim);padding:4px 4px 10px;}
 .btn:disabled{opacity:.4;}
 .rt-n{display:block;color:var(--chalk-dim);margin-bottom:4px;}
+.pl-sci li{font-size:12.5px;}
+.imp-plan{display:flex;align-items:center;gap:12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 4px;}
+.imp-plan>div{flex:1;} .imp-plan b{display:block;color:var(--chalk);font-size:14px;} .imp-plan span{font-size:12.5px;color:var(--chalk-dim);line-height:1.45;}
+.imp-plan .btn{white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -1591,7 +1595,7 @@ function renderRmMode(one, cur){
   const set=[1,2,3,4,5,6,7,8,9,10,12,15];
   return `<div class="lbl">Carichi per RM <span class="lbl-sub">— per i @10RM, @8RM, @7RM</span></div>
   <div class="tgrid">${set.map(r=>`<div class="tl${r===cur?" now":""}"><small>${r}RM</small><b>${fmtKg(one*pctFromReps(r)/100)}</b><i>${numFmt(Math.round(pctFromReps(r)))}%</i></div>`).join("")}</div>
-  <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → usa il tuo <b>10RM</b> e fai 8 ripetizioni, con un paio di rip di margine. Relazione ripetizioni / % a <b>ritmo lento</b>, coerente con i programmi.</div>`;
+  <div class="calc-note">Es. «3 × 8 <b>@10RM</b>» → usa il tuo <b>10RM</b> e fai 8 ripetizioni, con un paio di rip di margine. Relazione ripetizioni / % a <b>ritmo lento</b>, coerente con i programmi. Sono valori medi: da persona a persona cambiano anche di 2-4 ripetizioni, quindi usa l\'RPE per aggiustare.</div>`;
 }
 function renderRpeMode(one){
   const reps=st.rpeReps, rpe=st.rpe, pct=pctFromRpe(reps,rpe);
@@ -1665,10 +1669,13 @@ const PL_DAYS=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 const PL_DAYS_L=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 /* [serie, ripetizioni, %1RM, RPE atteso] */
 const PL_SCHEME={
- std:{6:{H:[[5,5,75,7],[5,4,80,7.5],[4,3,85,8],[3,5,65,6],[3,2,90,8.5],"T"], V:[[4,8,65,7],[4,7,68,7],[4,6,72,7.5],[2,8,60,5.5],[3,5,75,7.5],null]},
-      8:{H:[[5,5,72,6.5],[5,5,75,7],[5,4,80,7.5],[3,5,65,6],[4,3,85,8],[5,2,88,8.5],[3,1,92,9],"T"], V:[[4,8,62,6.5],[4,8,65,7],[4,7,68,7.5],[2,8,60,5.5],[4,6,72,7.5],[3,5,75,7.5],[3,3,70,6.5],null]}},
- oly:{6:{H:[[5,3,70,7],[5,3,75,7.5],[6,2,80,8],[4,2,70,6],[5,1,88,8.5],"T"], V:[[5,2,65,6],[5,2,68,6.5],[4,2,72,7],[3,2,60,5],[4,2,75,7],null]},
-      8:{H:[[5,3,68,6.5],[5,3,72,7],[6,2,78,7.5],[4,2,68,6],[6,2,82,8],[5,1,88,8.5],[4,1,92,9],"T"], V:[[5,2,62,6],[5,2,65,6],[5,2,70,6.5],[3,2,60,5],[4,2,72,7],[4,2,75,7],[3,2,70,6.5],null]}}
+ /* 6 sett.: carico continuo 1-4 (niente scarico a metà: in un blocco corto fa perdere un po' di forza, Coleman 2024),
+    5 = rifinitura (volume ridotto ~50-60%, intensità mantenuta: Pritchard 2015), 6 = test */
+ std:{6:{H:[[5,5,75,7],[5,4,80,7.5],[4,3,85,8],[4,2,88,8.5],[2,1,92,8],"T"], V:[[4,8,65,7],[4,7,68,7],[4,6,70,7.5],[3,5,72,7.5],[2,3,65,6],null]},
+ /* 8 sett.: scarico leggero alla 4ª (volume dimezzato, non stop totale), 7 = rifinitura, 8 = test */
+      8:{H:[[5,5,72,6.5],[5,5,75,7],[5,4,80,7.5],[3,4,75,6.5],[4,3,85,8],[4,2,88,8.5],[2,1,92,8],"T"], V:[[4,8,62,6.5],[4,8,65,7],[4,7,68,7.5],[2,6,65,6],[4,5,72,7.5],[3,5,75,7.5],[2,3,65,6],null]}},
+ oly:{6:{H:[[5,3,70,7],[5,3,75,7.5],[6,2,80,8],[5,2,84,8.5],[3,1,90,8],"T"], V:[[5,2,65,6],[5,2,68,6.5],[4,2,72,7],[4,2,75,7],[2,2,65,5.5],null]},
+      8:{H:[[5,3,68,6.5],[5,3,72,7],[6,2,78,7.5],[4,2,72,6.5],[6,2,82,8],[5,2,85,8.5],[3,1,90,8],"T"], V:[[5,2,62,6],[5,2,65,6],[5,2,70,6.5],[3,2,62,5.5],[4,2,72,7],[4,2,75,7],[2,2,65,5.5],null]}}
 };
 function plKind(name){ return LIFT_GROUP[name]==="oly"?"oly":"std"; }
 function plLeg(name){ const g=LIFT_GROUP[name]; return g==="squat"||g==="hinge"||g==="oly"; }
@@ -1678,7 +1685,7 @@ function dOf(iso){ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m
 function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function wdToday(){ return (new Date().getDay()+6)%7; }
 function plWeekNow(pl){ const n=Math.floor((dOf(today())-dOf(pl.start))/864e5/7)+1; return n; }
-function plWeekType(pl,w){ if(w===pl.weeks) return "Test"; if(w===4) return "Scarico"; if(w===pl.weeks-1) return "Picco"; return "Carico"; }
+function plWeekType(pl,w){ if(w===pl.weeks) return "Test"; if(w===pl.weeks-1) return "Rifinitura"; if(pl.weeks===8&&w===4) return "Scarico"; return "Carico"; }
 
 /* assegna le sessioni ai giorni: ricerca completa (al massimo 6^6 combinazioni) */
 function plSchedule(lifts, days){
@@ -1741,9 +1748,16 @@ function renderPlanSetup(){
   <details class="fold"><summary>Come funziona il piano</summary><div class="fold-in"><ul class="mini-list">
     <li>Ogni esercizio ha un <b>giorno pesante</b> (poche ripetizioni, carico alto) e, se fai forza almeno 2 giorni, un <b>giorno di volume</b> (più ripetizioni, carico medio).</li>
     <li>Squat, stacco e sollevamenti olimpici pesanti non finiscono nello stesso giorno o in giorni attaccati, quando si può.</li>
-    <li>Le settimane salgono di carico; la <b>4ª è di scarico</b>; l'ultima è il <b>test</b> del nuovo massimale.</li>
+    <li>Le settimane salgono di carico. La penultima è di <b>rifinitura</b>: poche serie ma pesanti, per arrivare fresco al <b>test</b> dell'ultima settimana. Nel blocco da 8 settimane la 4ª è più leggera (metà delle serie).</li>
+    <li>Le ripetizioni che riesci a fare a una certa % cambiano molto da persona a persona (anche ±2-4 ripetizioni): per questo l'RPE corregge i carichi.</li>
     <li>Dopo ogni sessione segna l'RPE: se è più alto del previsto abbasso del 2,5% i carichi delle settimane successive, se è più basso li alzo.</li>
-    <li>Fai la parte di forza prima del WOD, a fresco.</li></ul></div></details>`;
+    <li>Fai la parte di forza prima del WOD, a fresco.</li></ul>
+    <div class="lbl">Su cosa si basa</div><ul class="mini-list pl-sci">
+    <li><b>Allenare ogni alzata 2 volte a settimana</b> con un giorno pesante e uno di volume: la periodizzazione ondulata dà guadagni di 1RM uguali o un po' migliori di quella lineare, soprattutto in chi è già allenato (Harries 2015; Moesgaard 2022). Conta soprattutto il volume totale a settimana (Grgic 2018).</li>
+    <li><b>Carichi sopra l'80%</b> nei giorni pesanti: per il massimale servono carichi alti (Schoenfeld 2017; Lopez 2021).</li>
+    <li><b>Correzione con l'RPE</b>: regolare i carichi in base alla fatica funziona almeno quanto le percentuali fisse, spesso un po' meglio (Helms 2018; meta-analisi Zhang 2021).</li>
+    <li><b>Rifinitura prima del test</b>: meno volume ma stessa intensità (Pritchard 2015). Fermarsi del tutto una settimana fa perdere un po' di forza nelle gambe (Coleman 2024), per questo il piano non prevede settimane di stop.</li></ul>
+    <div class="foot-note">Sono indicazioni medie: ascolta il corpo e, se hai dolori, fermati.</div></div></details>`;
 }
 function plToggleLift(id){ const i=planDraft.ids.indexOf(id); if(i>=0) planDraft.ids.splice(i,1); else { if(planDraft.ids.length>=3){ toast("Massimo 3 esercizi"); return; } planDraft.ids.push(id); } renderPlan(); }
 function plToggleDay(d){ const i=planDraft.days.indexOf(d); if(i>=0) planDraft.days.splice(i,1); else { if(planDraft.days.length>=6){ toast("Lascia almeno un giorno di riposo"); return; } planDraft.days.push(d); } renderPlan(); }
@@ -1961,7 +1975,7 @@ const RATIOS=[
  {a:"Squat Snatch",b:"Squat Clean",r:0.8,lo:0.75,hi:0.85,txt:"Snatch ≈ 80% del clean"},
  {a:"Power Clean",b:"Squat Clean",r:0.85,lo:0.8,hi:0.9,txt:"Power clean ≈ 85% dello squat clean"},
  {a:"Push Press",b:"Strict Press",r:1.3,lo:1.2,hi:1.45,txt:"Push press ≈ 130% dello strict press"},
- {a:"Deadlift",b:"Back Squat",r:1.2,lo:1.1,hi:1.35,txt:"Stacco ≈ 120% del back squat"}
+ {a:"Deadlift",b:"Back Squat",r:1.22,lo:1.1,hi:1.35,txt:"Stacco ≈ 120% del back squat"}
 ];
 function itDel(n){ return /^(s[^aeiou]|z|ps|gn|x|y)/i.test(n)?"dello":"del"; }
 function itPct(v){ const t=String(v); return /^(8\d?|11)$/.test(t)?"l'"+t+"%":"il "+t+"%"; }
@@ -1980,25 +1994,25 @@ function ratioHints(l){
   });
   return out.join("");
 }
-function improvePlan(one){
-  const wk=[["Sett. 1","4 × 6",70],["Sett. 2","4 × 5",75],["Sett. 3","5 × 3",80],["Sett. 4","4 × 2",85],["Sett. 5","3 × 1-2",90],["Sett. 6","Scarico, poi test",null]];
-  return `<div class="plan">${wk.map(w=>`<div class="plan-r"><span>${w[0]}</span><span>${w[1]}</span><b>${w[2]?fmtKg(one*w[2]/100)+` <i>${w[2]}%</i>`:"—"}</b></div>`).join("")}</div>`;
+function plStartWith(id){
+  const pl=getPlan();
+  if(!(pl&&pl.lifts.some(x=>x.id===id))){ planEdit=!!pl; if(!planDraft.ids.includes(id)){ if(planDraft.ids.length>=3) planDraft.ids.shift(); planDraft.ids.push(id); } }
+  showView("plan");
 }
 function improveBox(l){
   const s=liftStats(l), g=GROUP_TIPS[LIFT_GROUP[l.name]||"gen"];
   let status;
-  if(s.h.length===1) status={c:"info",t:"Primo test salvato",d:"Allenati 6-8 settimane con il blocco qui sotto, poi ritesta per vedere l'andamento."};
+  if(s.h.length===1) status={c:"info",t:"Primo test salvato",d:"Allenati 6-8 settimane con un piano, poi ritesta per vedere l'andamento."};
   else if(s.stall) status={c:"warn",t:"Sei fermo da 3 test",d:"Cambia stimolo: prova un blocco a ripetizioni diverse (es. 5×5 → 3×3), una variante (con fermo, tempo) e fai una settimana di scarico prima del test."};
   else if(s.since>=84) status={c:"info",t:`Ultimo test ${Math.round(s.since/7)} settimane fa`,d:"È ora di ritestare: fai un 1RM o una 3RM e salvala qui."};
   else if(s.gain>0) status={c:"good",t:`+${numFmt(s.gain)} kg dal primo test`,d:s.perMonth?`Circa ${numFmt(Math.round(s.perMonth*10)/10)} kg al mese. Continua così: aumenta il carico poco e spesso.`:"Continua così: aumenta il carico poco e spesso."};
-  else status={c:"warn",t:"Nessun miglioramento dal primo test",d:"Controlla recupero, costanza e tecnica; usa il blocco qui sotto e ritesta tra 6 settimane."};
+  else status={c:"warn",t:"Nessun miglioramento dal primo test",d:"Controlla recupero, costanza e tecnica; crea un piano qui sotto e ritesta a fine blocco."};
   const rh=ratioHints(l);
   return `<div class="imp">
     <div class="imp-st ${status.c}"><b>${status.t}</b><span>${status.d}</span></div>
-    <div class="lbl">Blocco di 6 settimane <span class="lbl-sub">— dal tuo ${numFmt(s.cur.one)} kg</span></div>
-    ${improvePlan(s.cur.one)}
-    <div class="f-hint">Progressione lineare indicativa, 1-2 sedute a settimana su questa alzata. Se una seduta è troppo pesante (oltre RPE 9) resta allo stesso carico la settimana dopo.</div>
-    ${rh?`<div class="lbl">Confronto con le altre alzate</div><div class="f-hint" style="margin:-4px 0 8px;">Le alzate di solito stanno in certe proporzioni tra loro: se una è fuori, ti dice dove hai margine.</div>${rh}`:""}
+    <div class="imp-plan"><div><b>Vuoi migliorarlo?</b><span>Crea un piano di 6 o 8 settimane: carichi in kg dal tuo ${numFmt(s.cur.one)} kg, distribuiti nei tuoi giorni di forza.</span></div>
+      <button class="btn" onclick="plStartWith('${l.id}')">${(getPlan()&&getPlan().lifts.some(x=>x.id===l.id))?"Vai al piano →":"Crea un piano →"}</button></div>
+    ${rh?`<div class="lbl">Confronto con le altre alzate</div><div class="f-hint" style="margin:-4px 0 8px;">Le alzate di solito stanno in certe proporzioni tra loro: se una è fuori, ti dice dove hai margine. Sono regole pratiche degli allenatori, non valori scientifici: le proporzioni del corpo (braccia, gambe, busto) le spostano parecchio.</div>${rh}`:""}
     <div class="lbl">Tecnica · ${g.t}</div><ul class="imp-l">${g.tech.map(t=>`<li>${t}</li>`).join("")}</ul>
     <div class="lbl">Complementari utili</div><ul class="imp-l">${g.acc.map(t=>`<li>${t}</li>`).join("")}</ul>
   </div>`;
