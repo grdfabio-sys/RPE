@@ -968,6 +968,11 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 .btn.sm{padding:8px 12px;font-size:12px;margin-top:8px;}
 .sx-mini{width:auto;} .sx-mini button{padding:6px 10px;}
 .sk-prog em{white-space:nowrap;}
+.bn-row .bn-l{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}
+.bn-row .bn-d{font-family:'IBM Plex Mono',monospace;color:var(--chalk-dim);font-size:12px;white-space:nowrap;}
+.bn-row .bn-tag{margin-left:0;}
+.bn-row .bn-note{flex-basis:100%;margin-top:0;}
+.bn-row .bn-v{font-family:'IBM Plex Mono',monospace;font-size:14px;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -994,7 +999,7 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-29.3";
+const APP_VER="2026-12-29.4";
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 }
@@ -2214,7 +2219,7 @@ function renderBenchView(){
           <div class="segm steel mx-tabs"><button class="${benchTab==="trend"?"on":""}" onclick="benchTab='trend';renderMaxView()">Andamento</button><button class="${benchTab==="imp"?"on":""}" onclick="benchTab='imp';renderMaxView()">Come migliorare</button></div>
           ${benchTab==="imp"?benchHow(b):`${benchChart(b)}
           <div class="lbl">Storico</div>
-          <div class="mx-hist">${hist.slice().reverse().map(e=>`<div class="mx-row"><span>${fmtDate(e.date)} <i class="bn-tag${e.rx?" rx":""}">${e.rx?"RX":"Scaled"}</i>${e.note?`<small class="bn-note">${esc(e.note)}</small>`:""}</span><span><b>${bFmt(b,e)}</b></span><button aria-label="Elimina" onclick="delBench('${b.id}',${e.t})">✕</button></div>`).join("")}</div>`}
+          <div class="mx-hist">${hist.slice().reverse().map(e=>`<div class="mx-row bn-row"><div class="bn-l"><span class="bn-d">${fmtDate(e.date)}</span><i class="bn-tag${e.rx?" rx":""}">${e.rx?"RX":"Scaled"}</i>${e.note?`<small class="bn-note">${esc(e.note)}</small>`:""}</div><b class="bn-v">${bFmt(b,e)}</b><button aria-label="Elimina" onclick="delBench('${b.id}',${e.t})">✕</button></div>`).join("")}</div>`}
           <div class="mx-act"><button class="btn" onclick="benchSel='${esc(b.name).replace(/'/g,"\\'")}';benchOpen=null;renderMaxView();window.scrollTo(0,0)">＋ Nuovo risultato</button></div>
         </div>`:""}
       </div>`; }).join("")).join("");
