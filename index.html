@@ -1139,7 +1139,7 @@ const CV_QUICK={m:[100,200,250,400,500,800,1000,1600,2000,5000],cal:[10,12,15,20
 const CV_KEY="rpeCardioConv_v3";
 let cv={src:"cf", from:"run", unit:"m", val:400, sex:"M"};
 const CV_DEF={src:"cf", from:"run", unit:"m", val:400, sex:"M"};
-function cvLoad(){ cv=Object.assign({},CV_DEF,pGet("cardio",{})); if(!CV_SOURCES[cv.src]) cv.src="cf"; }
+function cvLoad(){ cv=Object.assign({},CV_DEF,pGet("cardio",{})); cv.src="cf"; }
 cvLoad();
 function cvSave(){ pSet("cardio", cv); }
 function cvList(){ return CV_SOURCES[cv.src].machines; }
@@ -1170,7 +1170,7 @@ function cvRender(){
   const inp=document.getElementById("cvVal"); if(inp && document.activeElement!==inp) inp.value=cv.val??"";
   const v=parseFloat(cv.val);
   document.getElementById("cvQuick").innerHTML=CV_QUICK[cv.unit].map(q=>`<button class="${q===v?"on":""}" onclick="cvSetVal(${q})">${q}</button>`).join("");
-  document.getElementById("cvNote").textContent="Fonte: "+CV_SOURCES[cv.src].note+" Valori indicativi e arrotondati.";
+  document.getElementById("cvNote").textContent="Valori indicativi e arrotondati.";
   const runM=cvRunM();
   if(!runM){ out.innerHTML='<div class="empty">Scrivi la distanza o le calorie del workout.</div>'; return; }
   const tt=cvTime(runM);
@@ -1266,14 +1266,12 @@ function paceRender(){
       <div class="pc-col"><div class="pc-h">Metri</div>${dists.map(d=>`<div class="pc-r"><span>${String(d).replace(/\B(?=(\d{3})+(?!\d))/g,".")} m</span><b>${fmtT(d/mps,1)}</b></div>`).join("")}</div>
       <div class="pc-col"><div class="pc-h">Calorie</div>${cals.map(c=>`<div class="pc-r"><span>${c} cal</span><b>${fmtT(c/cps,1)}</b></div>`).join("")}</div>
     </div>
-    <div class="foot-note">Formule ufficiali Concept2 (watt = 2,80 / passo³; cal/ora = watt × 3,44 + 300). Le calorie del monitor dipendono solo dalla potenza, non dal peso corporeo. ${e.d===1000?"Sulla Bike Erg il passo è sui 1000 m.":""}</div>
+    <div class="foot-note">Le calorie del monitor dipendono solo dalla potenza, non dal peso corporeo. ${e.d===1000?"Sulla Bike Erg il passo è sui 1000 m.":""}</div>
   </div>`;
 }
 
 function renderCardioTables(){ const t=document.getElementById("cvTables"); if(!t) return;
-  t.innerHTML = cv.src==="cf"
-   ? `<details class="fold"><summary>Tabella CrossFit — calorie</summary>`+dataTable(cfCalHead,cfCal)+`</details><details class="fold"><summary>Tabella CrossFit — metri</summary>`+dataTable(cfMetHead,cfMet)+`</details>`
-   : `<details class="fold"><summary>Tabella Mayhem — distanza</summary>`+dataTable(mayhemDistHead, mayhemDistance)+`</details><details class="fold"><summary>Tabella Mayhem — calorie</summary>`+dataTable(mayhemCalHead, mayhemCalorie)+`</details>`;
+  t.innerHTML=`<details class="fold"><summary>Tabella calorie</summary>`+dataTable(cfCalHead,cfCal)+`</details><details class="fold"><summary>Tabella metri</summary>`+dataTable(cfMetHead,cfMet)+`</details>`;
 }
 function renderCardioTab(){
   const tabs=`<div class="segm steel cd-tabs"><button class="${cdTab==="conv"?"on":""}" onclick="setCdTab('conv')">Converti macchinari</button><button class="${cdTab==="pace"?"on":""}" onclick="setCdTab('pace')">Passo Concept2</button></div>`;
@@ -1287,7 +1285,6 @@ function renderCardioTab(){
     <div class="big-in"><input id="cvVal" class="num lg" type="number" inputmode="decimal" min="1" placeholder="400" oninput="cvInput()"><span class="unit" id="cvUnit">m</span></div>
     <div class="sexrow" id="cvSexWrap"><span class="sx-l">Il valore scritto è per</span><div class="segm sexs"><button data-cv-sex="M" onclick="cvSex('M')">♂ Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">♀ Donna</button></div></div>
     <div class="quick" id="cvQuick"></div>
-    <div class="ws-dur"><span>Tabella</span><div class="segm mini">${Object.keys(CV_SOURCES).map(k=>`<button data-cv-src="${k}" onclick="cvSetSource('${k}')">${CV_SOURCES[k].short}</button>`).join("")}</div></div>
   </div>
   <div class="card2"><div class="eyebrow">Equivalenze uomo e donna</div><div id="cvOut"></div><div class="foot-note" id="cvNote"></div></div>
   ${rpeGuideCond()}
@@ -1305,7 +1302,7 @@ function rpeGuideStrength(){
 }
 function rpeGuideCond(){
   return `<details class="fold"><summary>RPE nel conditioning</summary><div class="fold-in">
-  <p>Nel cardio l'RPE regola il <b>ritmo</b>: RPE 8 ≈ 80% del tuo pace massimo, ~90% della frequenza cardiaca.</p></div>`+dataTable(rpeCondHead, rpeCond)+`<div class="fold-in"><div class="foot-note" style="margin-top:0;">Fonte: Mayhem Athlete — RPE Guides.</div></div></details>`;
+  <p>Nel cardio l'RPE regola il <b>ritmo</b>: RPE 8 ≈ 80% del tuo pace massimo, ~90% della frequenza cardiaca.</p></div>`+dataTable(rpeCondHead, rpeCond)+`</details>`;
 }
 
 /* ============== CALCOLATORE CARICHI ============== */
