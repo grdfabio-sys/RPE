@@ -871,6 +871,18 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .sc li{font-size:13px;line-height:1.55;color:var(--chalk);margin-bottom:5px;}
 .sc .scale-note{margin:6px 14px 0;}
 .sc-src{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--chalk-dim);padding:6px 14px 12px;letter-spacing:.04em;}
+.cd-tabs{margin-bottom:12px;}
+.pc-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px;}
+.pc-stats div{padding:9px 4px;text-align:center;border-left:1px solid var(--line);background:var(--panel-alt);}
+.pc-stats div:first-child{border-left:0;}
+.pc-stats b{display:block;font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--chalk);}
+.pc-stats small{font-size:10.5px;color:var(--chalk-dim);}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pc-col{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.pc-h{background:var(--panel-alt);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);padding:7px 11px;}
+.pc-r{display:flex;justify-content:space-between;padding:8px 11px;border-top:1px solid var(--line);font-size:13px;}
+.pc-r span{color:var(--chalk-dim);}
+.pc-r b{font-family:'IBM Plex Mono',monospace;color:var(--chalk);}
 </style>
 </head>
 <body>
@@ -996,7 +1008,7 @@ function pctFmt(v){ v=Math.round(v*100)/100; return Number.isInteger(v) ? (""+v)
 function renderGuideDetail(){
   const wrap=document.getElementById("guideContent"); if(!wrap) return;
   wrap.innerHTML = guideView==="cardio" ? renderCardioTab() : renderScalingTab();
-  if(guideView==="cardio"){ cvRender(); }
+  if(guideView==="cardio"){ if(cdTab==="pace") paceRender(); else cvRender(); }
   if(guideView==="scaling"){ wsRender(); scaleFilter(); }
 }
 function renderScalingTab(){
@@ -1186,22 +1198,96 @@ function cvSetUnit(u){
 function cvSetMachine(id){ cvApply(()=>{cv.from=id; const m=cvSrc(); if(!m[cv.unit]) cv.unit=m.m?"m":"cal";}); }
 function cvSex(x){ cv.sex=x; cvSave(); cvRender(); }
 function cvSetSource(k){ cv.src=k; cvFix(); cvSave(); cvRender(); renderCardioTables(); }
+
+/* ============== PASSO CONCEPT2 (RowErg, SkiErg, BikeErg) ==============
+   Formule ufficiali Concept2: watt = 2,80 / (s/m)³ ; cal/ora = watt × 4 × 0,8604 + 300.
+   La BikeErg mostra il passo sui 1000 m: a parità di watt vale come il passo sui 500 m del remoergometro. */
+let cdTab="conv";
+function setCdTab(t){ cdTab=t; renderGuideDetail(); }
+const PC_DEF={erg:"row", mode:"pace", pace:"2:00", goalKind:"cal", goal:20, goalTime:"1:00"};
+let pc={};
+function pcLoad(){ pc=Object.assign({},PC_DEF,pGet("pace",{})); }
+function pcSave(){ pSet("pace",pc); }
+pcLoad();
+const PC_ERG={row:{n:"Row",d:500},ski:{n:"Ski Erg",d:500},bike:{n:"Bike Erg",d:1000}};
+function parseTime(t){ t=String(t||"").trim().replace(",","."); if(!t) return null;
+  const p=t.split(/[:.']/).map(Number); if(p.some(isNaN)) return null;
+  if(p.length===1) return p[0]>0?p[0]:null; if(p.length===2) return p[0]*60+p[1]; return p[0]*3600+p[1]*60+p[2]; }
+function fmtT(sec,whole){ if(!(sec>0)||!isFinite(sec)) return "—"; sec=whole?Math.round(sec):Math.round(sec*10)/10; const m=Math.floor(sec/60), s=sec-m*60;
+  const ss=(Math.round(s*10)/10).toFixed(s%1?1:0).replace(".",","); return m+":"+(s<10?"0":"")+ss; }
+function calH(w){ return w*4*0.8604+300; }
+function splitFromW(w){ return 500*Math.cbrt(2.8/w); }
+function renderPaceTab(){
+  const e=PC_ERG[pc.erg]||PC_ERG.row;
+  return `<div class="card2 accent">
+    <p class="ws-intro">Per Row, Ski e Bike Erg Concept2: dal passo ti dico watt, calorie e quanto ci metti. Oppure dall'obiettivo (es. 20 cal in 1 minuto) ti dico che passo tenere.</p>
+    <div class="segm mini" style="margin-top:6px;">${Object.entries(PC_ERG).map(([k,v])=>`<button class="${pc.erg===k?"on":""}" onclick="pcSet('erg','${k}')">${v.n}</button>`).join("")}</div>
+    <div class="segm steel" style="margin-top:12px;"><button class="${pc.mode==="pace"?"on":""}" onclick="pcSet('mode','pace')">Ho un passo</button><button class="${pc.mode==="goal"?"on":""}" onclick="pcSet('mode','goal')">Ho un obiettivo</button></div>
+    ${pc.mode==="pace"?`
+      <div class="ws-step"><span class="ws-n">1</span><div class="ws-q">Il tuo passo<small>Il tempo sui ${e.d} m che vedi sul monitor (min:sec)</small></div></div>
+      <div class="big-in"><input id="pcPace" class="num lg" type="text" inputmode="decimal" placeholder="${e.d===1000?"2:00":"2:00"}" value="${esc(pc.pace)}" oninput="pcSet('pace',this.value,true)"><span class="unit">/${e.d} m</span></div>
+      <div class="quick">${(e.d===1000?["1:40","1:50","2:00","2:10","2:20","2:30","2:45"]:["1:40","1:45","1:50","1:55","2:00","2:05","2:10","2:20","2:30"]).map(q=>`<button class="${pc.pace===q?"on":""}" onclick="pcSetQ('pace','${q}')">${q}</button>`).join("")}</div>`
+    :`
+      <div class="ws-step"><span class="ws-n">1</span><div class="ws-q">Cosa vuoi fare?</div></div>
+      <div class="segm mini" style="margin-bottom:10px;"><button class="${pc.goalKind==="cal"?"on":""}" onclick="pcSet('goalKind','cal')">Calorie</button><button class="${pc.goalKind==="m"?"on":""}" onclick="pcSet('goalKind','m')">Metri</button></div>
+      <div class="big-in"><input id="pcGoal" class="num lg" type="number" inputmode="decimal" min="1" value="${esc(pc.goal)}" oninput="pcSet('goal',this.value,true)"><span class="unit">${pc.goalKind==="cal"?"cal":"m"}</span></div>
+      <div class="ws-step"><span class="ws-n">2</span><div class="ws-q">In quanto tempo?<small>min:sec, es. 1:00</small></div></div>
+      <div class="big-in"><input id="pcGoalT" class="num lg" type="text" inputmode="decimal" placeholder="1:00" value="${esc(pc.goalTime)}" oninput="pcSet('goalTime',this.value,true)"></div>
+      <div class="quick">${["0:30","0:45","1:00","1:30","2:00","3:00","5:00"].map(q=>`<button class="${pc.goalTime===q?"on":""}" onclick="pcSetQ('goalTime','${q}')">${q}</button>`).join("")}</div>`}
+  </div>
+  <div id="pcOut"></div>`;
+}
+function pcSet(k,v,soft){ pc[k]=v; pcSave(); if(soft) paceRender(); else { const y=window.scrollY; renderGuideDetail(); window.scrollTo(0,y); } }
+function pcSetQ(k,v){ pcSet(k,v); }
+function paceRender(){
+  const out=document.getElementById("pcOut"); if(!out) return;
+  const e=PC_ERG[pc.erg]||PC_ERG.row;
+  let split500;   /* passo equivalente sui 500 m del remoergometro */
+  let head="";
+  if(pc.mode==="pace"){
+    const sp=parseTime(pc.pace); if(!sp){ out.innerHTML=`<div class="card2 ws-wait"><b>Scrivi il passo</b> come min:sec, es. 2:00.</div>`; return; }
+    split500 = sp;
+  } else {
+    const g=parseFloat(pc.goal), t=parseTime(pc.goalTime);
+    if(!(g>0)||!t){ out.innerHTML=`<div class="card2 ws-wait"><b>Manca ancora:</b> ${!(g>0)?"quanto vuoi fare":""}${!(g>0)&&!t?", ":""}${!t?"il tempo":""}.</div>`; return; }
+    if(pc.goalKind==="cal"){ const ch=g/t*3600; if(ch<=300){ out.innerHTML=`<div class="card2 ws-wait">Obiettivo troppo facile da calcolare: il monitor conta almeno 300 cal/ora anche da fermo.</div>`; return; }
+      split500=splitFromW((ch-300)/(4*0.8604)); }
+    else { split500 = t/(g/e.d); }
+    head=`<div class="ws-l1">Per fare ${numFmt(g)} ${pc.goalKind==="cal"?"cal":"m"} in ${fmtT(t)} su ${e.n}</div><div class="ws-big">👉 Tieni ${fmtT(split500)} /${e.d} m</div><div class="ws-l2">o più veloce</div>`;
+  }
+  const w=2.8/Math.pow(split500/500,3), ch=calH(w), cps=ch/3600, mps=e.d/split500;
+  const dists=e.d===1000?[500,1000,2000,4000,10000]:[250,500,1000,2000,5000];
+  const cals=[10,15,20,30,50];
+  out.innerHTML=`<div class="card2 ws-ans good">
+    ${head}
+    <div class="pc-stats"><div><b>${fmtT(split500)}</b><small>/${e.d} m</small></div><div><b>${Math.round(w)}</b><small>watt</small></div><div><b>${Math.round(ch)}</b><small>cal/ora</small></div><div><b>${numFmt(Math.round(cps*600)/10)}</b><small>cal/min</small></div></div>
+    <div class="lbl">Quanto ci metti a questo passo</div>
+    <div class="pc-grid">
+      <div class="pc-col"><div class="pc-h">Metri</div>${dists.map(d=>`<div class="pc-r"><span>${String(d).replace(/\B(?=(\d{3})+(?!\d))/g,".")} m</span><b>${fmtT(d/mps,1)}</b></div>`).join("")}</div>
+      <div class="pc-col"><div class="pc-h">Calorie</div>${cals.map(c=>`<div class="pc-r"><span>${c} cal</span><b>${fmtT(c/cps,1)}</b></div>`).join("")}</div>
+    </div>
+    <div class="foot-note">Formule ufficiali Concept2 (watt = 2,80 / passo³; cal/ora = watt × 3,44 + 300). Le calorie del monitor dipendono solo dalla potenza, non dal peso corporeo. ${e.d===1000?"Sulla Bike Erg il passo è sui 1000 m.":""}</div>
+  </div>`;
+}
+
 function renderCardioTables(){ const t=document.getElementById("cvTables"); if(!t) return;
   t.innerHTML = cv.src==="cf"
    ? `<details class="fold"><summary>Tabella CrossFit — calorie</summary>`+dataTable(cfCalHead,cfCal)+`</details><details class="fold"><summary>Tabella CrossFit — metri</summary>`+dataTable(cfMetHead,cfMet)+`</details>`
    : `<details class="fold"><summary>Tabella Mayhem — distanza</summary>`+dataTable(mayhemDistHead, mayhemDistance)+`</details><details class="fold"><summary>Tabella Mayhem — calorie</summary>`+dataTable(mayhemCalHead, mayhemCalorie)+`</details>`;
 }
 function renderCardioTab(){
-  let h=`<div class="card2 accent">
-    <div class="lbl">Fonte</div>
-    <div class="segm steel mini-src">${Object.keys(CV_SOURCES).map(k=>`<button data-cv-src="${k}" onclick="cvSetSource('${k}')">${CV_SOURCES[k].name}</button>`).join("")}</div>
-    <div class="lbl">Macchinario del workout</div>
+  const tabs=`<div class="segm steel cd-tabs"><button class="${cdTab==="conv"?"on":""}" onclick="setCdTab('conv')">Converti macchinari</button><button class="${cdTab==="pace"?"on":""}" onclick="setCdTab('pace')">Passo Concept2</button></div>`;
+  if(cdTab==="pace") return tabs+renderPaceTab()+rpeGuideCond();
+  let h=tabs+`<div class="card2 accent">
+    <p class="ws-intro">Il WOD prevede un macchinario che non hai o che vuoi cambiare? Ti dico quanto fare sugli altri.</p>
+    <div class="ws-step"><span class="ws-n">1</span><div class="ws-q">Cosa dice il WOD?</div></div>
     <div class="mgrid" id="cvMachines"></div>
-    <div class="lbl">Quanto</div>
+    <div class="ws-step"><span class="ws-n">2</span><div class="ws-q">Quanto?</div></div>
     <div class="segm" id="cvUnitSeg" style="margin-bottom:10px;"></div><div class="unit-hint" id="cvUnitHint"></div>
     <div class="big-in"><input id="cvVal" class="num lg" type="number" inputmode="decimal" min="1" placeholder="400" oninput="cvInput()"><span class="unit" id="cvUnit">m</span></div>
     <div class="sexrow" id="cvSexWrap"><span class="sx-l">Il valore scritto è per</span><div class="segm sexs"><button data-cv-sex="M" onclick="cvSex('M')">♂ Uomo</button><button data-cv-sex="F" onclick="cvSex('F')">♀ Donna</button></div></div>
     <div class="quick" id="cvQuick"></div>
+    <div class="ws-dur"><span>Tabella</span><div class="segm mini">${Object.keys(CV_SOURCES).map(k=>`<button data-cv-src="${k}" onclick="cvSetSource('${k}')">${CV_SOURCES[k].short}</button>`).join("")}</div></div>
   </div>
   <div class="card2"><div class="eyebrow">Equivalenze uomo e donna</div><div id="cvOut"></div><div class="foot-note" id="cvNote"></div></div>
   ${rpeGuideCond()}
@@ -1719,13 +1805,13 @@ function importProfile(inp){
     }catch(e){ alert("File non valido."); } };
   r.readAsText(f);
 }
-function reloadAll(){ stLoad(); cvLoad(); wsLoad(); maxOpen=null; renderProfPill(); showView(currentView); }
+function reloadAll(){ stLoad(); cvLoad(); wsLoad(); pcLoad(); maxOpen=null; renderProfPill(); showView(currentView); }
 
 /* ---- Router (bottom nav) ---- */
 const VIEWS={
  calc:{t:"Carichi", s:"Carichi per RM, per RPE e % del massimale"},
  max:{t:"Massimali", s:"I tuoi 1RM salvati, con lo storico"},
- cardio:{t:"Cardio", s:"Converti metri e calorie tra i macchinari"},
+ cardio:{t:"Cardio", s:"Converti i macchinari e calcola il passo"},
  scaling:{t:"Scaling", s:"Scala il peso del WOD e sostituisci i movimenti"}
 };
 const VIEW_KEY="rpeView_v1";
