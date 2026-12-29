@@ -883,6 +883,7 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .pc-r{display:flex;justify-content:space-between;padding:8px 11px;border-top:1px solid var(--line);font-size:13px;}
 .pc-r span{color:var(--chalk-dim);}
 .pc-r b{font-family:'IBM Plex Mono',monospace;color:var(--chalk);}
+#scList{display:flex;flex-direction:column;}
 </style>
 </head>
 <body>
@@ -932,23 +933,23 @@ pLoad();
 const scalingTips=["Preserva lo stimolo originale del workout","Mantieni il time domain (durata) del workout e del movimento","Mantieni il pattern di movimento","Riduci le ripetizioni","Riduci il carico"];
 const scalingQuestions=["Riesco a fare il peso RX e le ripetizioni RX?","Ho la skill per l'RX?","Riesco a finire il workout nel time domain RX?"];
 const mayhemScaling=[
- {move:"Handstand Walk", rx:"100'", opts:["20/16 cal Ski","15 HSPU","100' Bear Crawl","6 Wall Walks","40 HS Shoulder Taps","1:00 Handstand Hold","20 DB Strict Shoulder Press"]},
- {move:"Rope Climb", rx:"1 a 15'", opts:["3-4 Toes-to-Bar","3 Strict Pull-Ups","25' Hand over Hand Sled Pull (145/125)","4-5 Strict Knees-to-Elbows"]},
+ {move:"Handstand Walk", rx:"100'", opts:["20/16 cal Ski", "15 HSPU", "100' Bear Crawl (è anche la versione Scaled del CrossFit Open)", "6 Wall Walks", "40 HS Shoulder Taps", "1:00 Handstand Hold", "20 DB Strict Shoulder Press"]},
+ {move:"Rope Climb", rx:"1 a 15'", opts:["3-4 Toes-to-Bar", "3 Strict Pull-Ups", "25' Hand over Hand Sled Pull (145/125)", "4-5 Strict Knees-to-Elbows", "3 Towel Pull-Up (trazioni con asciugamano, una mano alta e una bassa)", "Fune a metà altezza", "3 Lying Rope Pull (da sdraiato fino in piedi tirando la fune)"]},
  {move:"Legless Rope Climb", rx:"1 a 15'", opts:["4 Strict Pull-Ups","25' Sled Pull"]},
  {move:"Squat Snatch", rx:"135/95", opts:["1 Power Snatch (135/95)","1 Overhead Squat (135/95)"]},
  {move:"Pegboard", rx:"1", opts:["1 Legless Rope Climb","2 Rope Climbs","5 Strict Pull-Ups"]},
  {move:"Toes to Bar", rx:"10", opts:["12 GHD Sit-Ups","14 V-Ups","16 Alternating V-Ups","20 Abmat Sit-Ups","10 Weighted Abmat Sit-Ups (peso leggero-mod)"]},
- {move:"GHD Sit-Ups", rx:"10", opts:["8 Toes-to-Bar","12 V-Ups","14 Alternating V-Ups","16 Abmat Sit-Ups","8 Weighted Abmat Sit-Ups (peso leggero-mod)"]},
+ {move:"GHD Sit-Ups", rx:"10", opts:["8 Toes-to-Bar", "12 V-Ups", "14 Alternating V-Ups", "16 Abmat Sit-Ups", "8 Weighted Abmat Sit-Ups (peso leggero-mod)", "10 Sit-Up su fitball o panca con piedi bloccati"]},
  {move:"Heavy Double Unders", rx:"50", opts:["75 Double-Unders","150 Single-Unders"]},
  {move:"Sled Push", rx:"100' a 190/145 lbs · slitta vuota = 100 lbs", opts:["50' Front Rack Lunge (95/65)","50' Back Rack Lunge (135/95)","100' Front Rack Walking Carry (155/105)","100' Sandbag Carry on Shoulder (100/75)","15/12 cal Assault o 12/9 cal Echo Bike"], note:"Se aumenta il peso della slitta, gli incrementi del bilanciere sono 95/65, 115/80, 135/95, 155/105, 185/125. Se aumenta la distanza, fai metà distanza in lunges o distanza intera in carries."},
  {move:"Sled Pull (Hand over Hand)", rx:"100' a 190/145 lbs · slitta vuota = 100 lbs", opts:["5 Strict Pull-Ups","1 Legless Rope Climb","2 Rope Climbs","100' Farmers Carry (2 KB o manubri di peso moderato)"]},
  {move:"Sled Drag", rx:"slitta vuota = 100 lbs", opts:["Backwards Sandbag Carry","Lega un disco/DB/KB in vita con una cinghia e cammina"]},
- {move:"Ring Muscle-Up", rx:"", opts:["Bar Muscle-Up","Burpee Pull-Up","2 Pull-Ups per RMU se manca l'attrezzatura","1 Pull-Up per RMU se manca la skill del RMU"]},
- {move:"Pull-Up (Kipping)", rx:"10", opts:["10-15 Banded Pull-Ups","10-15 Jumping Pull-Ups","5 Strict Pull-Ups","15 Ring Rows","15 Body Rows"]},
+ {move:"Ring Muscle-Up", rx:"", opts:["Bar Muscle-Up", "Burpee Pull-Up", "2 Pull-Ups per RMU se manca l'attrezzatura", "1 Pull-Up per RMU se manca la skill del RMU", "Pull-Up + Dip (es. 3 + 3 per muscle-up, in base al livello)"]},
+ {move:"Pull-Up (Kipping)", rx:"10", opts:["10-15 Banded Pull-Ups", "10-15 Jumping Pull-Ups", "5 Strict Pull-Ups", "15 Ring Rows", "15 Body Rows", "10 Lat Machine (pull-down)", "3-5 Negative Pull-Up (poche: le discese stancano molto i muscoli)"]},
  {move:"Parallette HSPU", rx:"1", opts:["1 Deficit HSPU (6\"/4\")","1 Strict HSPU","HSPU","2 HSPU per rep se manca l'attrezzatura","1 HSPU per rep se manca la skill del PHSPU"]},
  {move:"Sandbag Clean", rx:"", opts:["150/100 Sandbag = Power Clean (185/125)","100/70 Sandbag = Power Clean (115/80)"]},
  {move:"Sandbag Squat", rx:"", opts:["150/100 Sandbag = Front Squat (185/125)","100/70 Sandbag = Front Squat (115/80)"]},
- {move:"Wall Ball", rx:"", opts:["Empty Bar Thruster (45/35)","DB Thruster (2x35/2x25)","Sandbag Thruster"]},
+ {move:"Wall Ball", rx:"20/14 lb a 10'/9'", opts:["Empty Bar Thruster (45/35)","DB Thruster (2x35/25 lb)","Sandbag Thruster"], note:"Se usi un thruster al posto della palla, CrossFit consiglia circa il doppio del peso della palla."},
  {move:"Shuttle Run", rx:"10 · 1 shuttle = 50' (25' andata, 25' ritorno)", opts:["Row: 250m / 200m","Bike Erg: 500m","Ski: 250m / 200m","Assault Bike: 15/12 cal","Echo Bike: 12/10 cal"]}
 ];
 const mayhemDistHead=["Run","Row","Bike Erg","Ski Erg","Assault Bike","Echo Bike"];
@@ -1040,25 +1041,25 @@ const SC_IT={"Handstand Walk":"camminata in verticale","Rope Climb":"salita alla
  "Sled Drag":"traino slitta","Ring Muscle-Up":"muscle-up agli anelli","Pull-Up (Kipping)":"trazioni kipping","Parallette HSPU":"piegamenti in verticale alle parallele",
  "Sandbag Clean":"girata con sandbag","Sandbag Squat":"squat con sandbag","Wall Ball":"wall ball","Shuttle Run":"navetta"};
 const SC_GENERAL=[
- {move:"Double Unders", it:"doppi salti con la corda", cat:"mono", rx:"50", opts:["100 Single-Unders (2 singoli per doppio)","Tentativi di doppi per lo stesso tempo (es. 1:00)","50 salti laterali sopra una linea"]},
- {move:"HSPU (Kipping)", it:"piegamenti in verticale", cat:"gym", rx:"10", opts:["10 HSPU con uno o più abmat sotto la testa","10 Box Pike Push-Up (piedi sul box)","15 Pike Push-Up","10 DB Push Press leggero-moderato","20 Push-Up"]},
+ {move:"Double Unders", it:"doppi salti con la corda", cat:"mono", rx:"50", opts:["Tentativi di doppi per lo stesso tempo (massimo 1-2 minuti)", "50 Tuck Jump (salti raccolti)", "100-150 Single-Unders (2-3 per doppio)", "50 salti laterali sopra una linea (se hai un fastidio)"], note:"CrossFit consiglia di provare i doppi o fare tuck jump: i salti singoli non danno la stessa fatica. Molte palestre usano comunque 2-3 singoli per doppio."},
+ {move:"HSPU (Kipping)", it:"piegamenti in verticale", cat:"gym", rx:"10", opts:["10 Hand-Release Push-Up (versione Scaled del CrossFit Open)", "10 HSPU con uno o più abmat sotto la testa", "10 Box Pike Push-Up (piedi sul box)", "15 Pike Push-Up", "10 Strict Press senza spinta delle gambe"]},
  {move:"Chest-to-Bar Pull-Up", it:"trazioni petto alla sbarra", cat:"gym", rx:"10", opts:["10 Pull-Up (mento sopra la sbarra)","10-15 Banded Pull-Up","10-15 Jumping Chest-to-Bar","15 Ring Row"]},
  {move:"Bar Muscle-Up", it:"muscle-up alla sbarra", cat:"gym", rx:"5", opts:["5 Jumping Bar Muscle-Up","10 Chest-to-Bar + 10 Dip","10 Pull-Up + 10 Push-Up","5 Banded Bar Muscle-Up"]},
  {move:"Pistol", it:"squat su una gamba", cat:"gym", rx:"20 alternati", opts:["20 Pistol su box o con appoggio","20 Reverse Lunge alternati","30 Air Squat","20 Step-Up"]},
  {move:"Box Jump", it:"salti sul box", cat:"mono", rx:"20 a 24\"/20\"", opts:["20 Box Jump su box più basso","20 Step-Up (una gamba alla volta)","20 Tuck Jump a terra"]},
  {move:"Burpee", it:"burpee", cat:"mono", rx:"15", opts:["15 Burpee senza piegamento (step-back)","15 Burpee con le mani su un rialzo","20 Squat Thrust"]},
- {move:"Wall Walk", it:"camminata al muro", cat:"gym", rx:"5", opts:["5 Wall Walk parziali (mani a 1 m dal muro)","10 Inchworm","30\" di plank con tocchi spalla per ripetizione"]},
+ {move:"Wall Walk", it:"camminata al muro", cat:"gym", rx:"5", opts:["5 Wall Walk fino alla linea a 140 cm (55\") dal muro (standard Scaled del CrossFit Open)", "5 Wall Walk parziali (dove riesci a tenere il controllo)", "10 Inchworm", "5 × 0:10 Box Pike Hold"]},
  {move:"Thruster", it:"thruster", cat:"bar", rx:"95/65", opts:["Thruster con peso ridotto (vedi calcolatore qui sopra)","DB Thruster (2 manubri leggeri)","Wall Ball allo stesso numero di ripetizioni"]},
  {move:"Clean & Jerk", it:"slancio", cat:"bar", rx:"135/95", opts:["Power Clean + Push Press allo stesso peso","Hang Power Clean + Push Jerk (peso ridotto)","DB Clean & Jerk (1 manubrio)"]},
  {move:"Deadlift", it:"stacco", cat:"bar", rx:"225/155", opts:["Stacco a peso ridotto per mantenere le serie","KB Deadlift (kettlebell pesante)","Stacco con trap bar"]},
  /* ginnastica */
- {move:"Strict Pull-Up", it:"trazioni strette", cat:"gym", rx:"10", opts:["10-15 Banded Strict Pull-Up","5 Negative Pull-Up (discesa in 3-5\")","15 Ring Row","10 Jumping Pull-Up con discesa lenta"]},
- {move:"Strict HSPU", it:"piegamenti in verticale stretti", cat:"gym", rx:"10", opts:["10 HSPU con abmat sotto la testa","10 Box Pike Push-Up","10 HSPU negativi (solo discesa)","10 DB Strict Press"]},
+ {move:"Strict Pull-Up", it:"trazioni strette", cat:"gym", rx:"10", opts:["10-15 Banded Strict Pull-Up", "15 Ring Row", "10 Lat Machine (pull-down)", "3-5 Negative Pull-Up (discesa in 3-5\"; poche ripetizioni)", "10 Jumping Pull-Up con discesa lenta"]},
+ {move:"Strict HSPU", it:"piegamenti in verticale stretti", cat:"gym", rx:"10", opts:["10 HSPU con abmat sotto la testa", "10 Box Pike Push-Up", "10 Hand-Release Push-Up", "5 HSPU negativi (solo discesa lenta)", "10 Strict Press senza spinta delle gambe"]},
  {move:"Deficit HSPU", it:"HSPU con rialzo", cat:"gym", rx:"10 a 4\"/2\"", opts:["10 HSPU senza deficit","10 HSPU con deficit ridotto","15 Box Pike Push-Up"]},
- {move:"Ring Dip", it:"dip agli anelli", cat:"gym", rx:"15", opts:["15 Bar Dip (parallele)","15 Banded Ring Dip","20 Box Dip (piedi a terra)","20 Push-Up"]},
+ {move:"Ring Dip", it:"dip agli anelli", cat:"gym", rx:"15", opts:["45 Bar Dip alle parallele (3 per ogni ring dip)", "15 Banded Ring Dip", "20 Box Dip (piedi a terra)", "20 Push-Up"], note:"CrossFit indica 3 dip alle parallele per ogni dip agli anelli."},
  {move:"Push-Up", it:"piegamenti", cat:"gym", rx:"20", opts:["20 Push-Up con mani su un rialzo (box/panca)","20 Push-Up sulle ginocchia","15 Push-Up a terra con pausa tra le serie"]},
  {move:"Knees-to-Elbows", it:"ginocchia ai gomiti", cat:"gym", rx:"15", opts:["15 Hanging Knee Raise","15 Toes-to-Bar","20 V-Up","30 Abmat Sit-Up"]},
- {move:"L-Sit", it:"tenuta a L", cat:"gym", rx:"0:30", opts:["0:30 Tuck Sit (ginocchia al petto)","0:30 L-Sit una gamba alla volta","0:30 Hollow Hold a terra"]},
+ {move:"L-Sit", it:"tenuta a L", cat:"gym", rx:"0:30", opts:["0:30 Tuck Sit (ginocchia al petto)", "0:30 L-Sit una gamba alla volta (alterna)", "0:30 L-Sit con banda di supporto", "0:30 Hollow Hold a terra"]},
  {move:"Abmat Sit-Up", it:"addominali con abmat", cat:"gym", rx:"30", opts:["30 Crunch","20 V-Up","0:45 Hollow Hold"]},
  {move:"Hollow Rock", it:"dondolo hollow", cat:"gym", rx:"20", opts:["0:30 Hollow Hold","20 Tuck Hollow Rock (ginocchia piegate)","20 Dead Bug"]},
  {move:"Burpee Pull-Up", it:"burpee con trazione", cat:"gym", rx:"10", opts:["10 Burpee + 10 Jumping Pull-Up","10 Burpee + 10 Ring Row","10 Burpee senza piegamento + 10 Banded Pull-Up"]},
@@ -1081,8 +1082,8 @@ const SC_GENERAL=[
  {move:"Sumo Deadlift High Pull", it:"tirata alta da stacco sumo", cat:"bar", rx:"75/55", opts:["KB Sumo Deadlift High Pull","SDHP a peso ridotto","Sumo Deadlift + Upright Row leggero"]},
  {move:"Bench Press", it:"panca piana", cat:"bar", rx:"135/95", opts:["Panca a peso ridotto","DB Bench Press","Push-Up"]},
  /* manubri & KB */
- {move:"Kettlebell Swing (American)", it:"swing sopra la testa", cat:"kb", rx:"53/35 lb", opts:["Russian KB Swing (all'altezza degli occhi)","American Swing con KB più leggero","DB Swing"]},
- {move:"Kettlebell Swing (Russian)", it:"swing all'altezza degli occhi", cat:"kb", rx:"70/53 lb", opts:["Russian Swing con KB più leggero","KB Deadlift","Hip Hinge con banda"]},
+ {move:"Kettlebell Swing (American)", it:"swing sopra la testa", cat:"kb", rx:"53/35 lb", opts:["Russian KB Swing (all'altezza degli occhi)", "American Swing con KB più leggero", "DB Swing"], note:"Nei WOD \"heavy\" la versione RX è 70/53 lb."},
+ {move:"Kettlebell Swing (Russian)", it:"swing all'altezza degli occhi", cat:"kb", rx:"53/35 lb", opts:["Russian Swing con KB più leggero","KB Deadlift","Hip Hinge con banda"]},
  {move:"DB Snatch", it:"strappo con manubrio", cat:"kb", rx:"50/35 lb", opts:["DB Snatch più leggero","DB Hang Snatch","KB Snatch","DB Clean & Jerk"]},
  {move:"DB Clean & Jerk", it:"slancio con manubrio", cat:"kb", rx:"50/35 lb", opts:["DB Clean & Jerk più leggero","DB Hang Clean & Press","DB Push Press"]},
  {move:"DB Box Step-Over", it:"step sul box con manubri", cat:"kb", rx:"2x50/35 lb a 24\"/20\"", opts:["Step-Over senza manubri","Step-Over con box più basso","DB Walking Lunge"]},
@@ -1104,7 +1105,7 @@ const SC_GENERAL=[
  {move:"Run", it:"corsa", cat:"mono", rx:"400 m", opts:["Row 500/400 m","Bike Erg 1.000/800 m","Ski Erg 500/400 m","Assault Bike 32/24 cal","Per altre distanze usa la scheda Cardio"]},
  /* ginnastica — verticale e spinte */
  {move:"Chest-to-Wall Handstand Hold", it:"verticale con petto al muro", cat:"gym", rx:"1:00", opts:["1:00 Wall Walk parziale (mani a 50-70 cm dal muro)","1:00 Box Pike Hold (piedi sul box, anche a intervalli)","1:00 Plank con piedi al muro","1:00 Plank"]},
- {move:"Chest-to-Wall HSPU", it:"piegamenti in verticale fronte al muro", cat:"gym", rx:"10", opts:["10 HSPU fronte al muro con abmat","10 Negative (solo discesa) fronte al muro","15 Box Pike Push-Up","10 HSPU kipping schiena al muro"]},
+ {move:"Chest-to-Wall HSPU", it:"piegamenti in verticale fronte al muro", cat:"gym", rx:"10", opts:["10 HSPU fronte al muro con abmat", "10 Negative (solo discesa) fronte al muro", "15 Box Pike Push-Up", "10 HSPU kipping schiena al muro", "10 Hand-Release Push-Up"]},
  {move:"Wall-Facing Shoulder Taps", it:"tocchi spalla in verticale fronte al muro", cat:"gym", rx:"20", opts:["20 Shoulder Taps in Wall Walk parziale","20 Shoulder Taps in Box Pike","30 Shoulder Taps in plank"]},
  {move:"Pike Push-Up", it:"piegamenti a V", cat:"gym", rx:"15", opts:["15 Pike Push-Up con mani su rialzo","20 Push-Up","15 DB Strict Press leggero"]},
  {move:"Ring Push-Up", it:"piegamenti agli anelli", cat:"gym", rx:"15", opts:["15 Ring Push-Up con anelli più alti","15 Push-Up a terra","20 Push-Up con mani su rialzo"]},
@@ -1120,7 +1121,7 @@ const SC_GENERAL=[
  {move:"Bar Hang", it:"tenuta appeso alla sbarra", cat:"gym", rx:"1:00", opts:["1:00 Hang con piedi che toccano il box","Più serie brevi per lo stesso tempo totale","1:00 Ring Row Hold"]},
  /* ginnastica — core e corpo libero */
  {move:"V-Up", it:"addominali a V", cat:"gym", rx:"20", opts:["20 Tuck-Up","20 Abmat Sit-Up","0:30 Hollow Hold"]},
- {move:"GHD Hip Extension", it:"estensioni dell'anca al GHD", cat:"gym", rx:"15", opts:["15 Back Extension a terra (Superman)","15 Good Morning con bilanciere leggero","15 KB Swing russo"]},
+ {move:"GHD Hip Extension", it:"estensioni dell'anca al GHD", cat:"gym", rx:"15", opts:["15 Back Extension a terra (Superman)", "15 Good Morning (a corpo libero o bilanciere leggero)", "15 Back Extension su fitball con piedi bloccati", "15 KB Swing russo"]},
  {move:"Plank", it:"plank", cat:"gym", rx:"1:00", opts:["1:00 Plank sulle ginocchia","Più serie brevi per lo stesso tempo","1:00 Plank con mani su rialzo"]},
  {move:"Wall Sit", it:"seduta al muro", cat:"gym", rx:"1:00", opts:["1:00 Wall Sit più alto (angolo più aperto)","Più serie brevi","20 Air Squat lenti"]},
  {move:"Bear Crawl", it:"camminata dell'orso", cat:"gym", rx:"20 m", opts:["20 m Bear Crawl con pause","1:00 Bear Hold (ginocchia sollevate, fermo)","20 m Inchworm"]},
@@ -1156,7 +1157,7 @@ const SC_GENERAL=[
  {move:"Sandbag Lunge", it:"affondi con sacco", cat:"odd", rx:"100/70 lb · 20 m", opts:["Sandbag più leggero","Front Rack Lunge con bilanciere","Walking Lunge"]},
  {move:"Tire Flip", it:"ribaltamento dello pneumatico", cat:"odd", rx:"5", opts:["Pneumatico più leggero","Deadlift + Burpee","Sandbag over Shoulder"]},
  /* corsa, salti, macchine */
- {move:"Row", it:"vogatore", cat:"mono", rx:"500/400 m", opts:["Run 400 m","Ski Erg 500/400 m","Bike Erg 1.000/800 m","Per altre distanze usa la scheda Cardio"]},
+ {move:"Row", it:"vogatore", cat:"mono", rx:"500/400 m", opts:["Run 400 m", "Ski Erg 500/400 m", "Bike Erg 1.000/800 m", "Per altre distanze usa la scheda Cardio", "10 Sumo Deadlift High Pull a 45/35 lb per ogni 100 m (1 rip = 10 m, senza macchina)"]},
  {move:"Ski Erg", it:"ski erg", cat:"mono", rx:"500/400 m", opts:["Row 500/400 m","Run 400 m","Per altre distanze usa la scheda Cardio"]},
  {move:"Bike Erg", it:"bike erg", cat:"mono", rx:"1.000/800 m", opts:["Row 500/400 m","Assault Bike 32/24 cal","Per altre distanze usa la scheda Cardio"]},
  {move:"Assault / Echo Bike", it:"air bike", cat:"mono", rx:"20/15 cal", opts:["Row 25/20 cal","Bike Erg 25/20 cal","Run 250 m","Per altre quantità usa la scheda Cardio"]},
@@ -1199,7 +1200,11 @@ function scaleFilter(){
   const nz=t=>String(t||"").toLowerCase().replace(/[-–_.,/()']+/g," ").replace(/\s+/g," ").trim();
   const q=nz(scaleQ); let n=0;
   document.querySelectorAll(".sc-cats [data-cat]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cat")===scaleCat));
-  document.querySelectorAll("#scList .sc").forEach(c=>{ const show=(scaleCat==="all"||c.getAttribute("data-cat")===scaleCat)&&(!q||(q.length<=3 ? (" "+nz(c.getAttribute("data-n"))).split(" ").some(w=>w.startsWith(q)) : (nz(c.getAttribute("data-q"))+" "+nz(c.getAttribute("data-q")).replace(/ /g,"")).includes(q))); c.style.display=show?"":"none"; if(show) n++; if(q) c.open=show&&n<=3; });
+  const hits=[];
+  document.querySelectorAll("#scList .sc").forEach(c=>{ const nm=nz(c.getAttribute("data-n")); const show=(scaleCat==="all"||c.getAttribute("data-cat")===scaleCat)&&(!q||(q.length<=3 ? (" "+nm).split(" ").some(w=>w.startsWith(q)) : (nz(c.getAttribute("data-q"))+" "+nz(c.getAttribute("data-q")).replace(/ /g,"")).includes(q)));
+    c.style.display=show?"":"none"; if(show) n++;
+    const rank=!q?0:(nm.startsWith(q)?0:((nm+" "+nm.replace(/ /g,"")).includes(q)?1:2)); c.style.order=rank; c.open=false; if(show&&q) hits.push([rank,c]); });
+  hits.sort((a,b)=>a[0]-b[0]).slice(0,3).forEach(([r,c],k)=>{ if(r<2||k===0) c.open=true; });
   const none=document.getElementById("scNone"); if(none) none.style.display=n?"none":"block";
 }
 
