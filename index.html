@@ -857,6 +857,20 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .nodate{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--chalk-dim);margin-bottom:6px;cursor:pointer;}
 .nodate input{width:18px;height:18px;accent-color:var(--brass);}
 .f-in:disabled{opacity:.35;}
+.sc{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;overflow:hidden;}
+.sc[open]{border-color:var(--brass-dim);}
+.sc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;}
+.sc summary::-webkit-details-marker{display:none;}
+.sc summary::after{content:"+";font-family:'IBM Plex Mono',monospace;color:var(--brass);font-size:17px;flex:none;}
+.sc[open] summary::after{content:"−";}
+.sc-h{flex:1;min-width:0;}
+.sc-h b{display:block;font-family:'Oswald',sans-serif;font-size:15.5px;text-transform:uppercase;letter-spacing:.03em;font-weight:600;}
+.sc-h small{display:block;font-size:11.5px;color:var(--chalk-dim);margin-top:1px;}
+.sc-rx{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--rust);text-align:right;max-width:45%;}
+.sc ol{margin:0;padding:2px 16px 4px 34px;border-top:1px solid var(--line);padding-top:10px;}
+.sc li{font-size:13px;line-height:1.55;color:var(--chalk);margin-bottom:5px;}
+.sc .scale-note{margin:6px 14px 0;}
+.sc-src{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--chalk-dim);padding:6px 14px 12px;letter-spacing:.04em;}
 </style>
 </head>
 <body>
@@ -983,7 +997,7 @@ function renderGuideDetail(){
   const wrap=document.getElementById("guideContent"); if(!wrap) return;
   wrap.innerHTML = guideView==="cardio" ? renderCardioTab() : renderScalingTab();
   if(guideView==="cardio"){ cvRender(); }
-  if(guideView==="scaling"){ wsRender(); }
+  if(guideView==="scaling"){ wsRender(); scaleFilter(); }
 }
 function renderScalingTab(){
   let h=renderWsCard();
@@ -992,15 +1006,66 @@ function renderScalingTab(){
   h+=`<p style="font-size:12.5px;color:var(--chalk);margin:12px 0 4px;"><b>Prima di scalare, chiediti:</b></p><ol class="mini-list">`+scalingQuestions.map(q=>`<li>${q}</li>`).join("")+`</ol>`;
   h+=`<p style="font-size:12px;color:var(--chalk-dim);margin:8px 0 0;">Se rispondi "no" a una qualsiasi, scala per mantenere lo stimolo del workout.</p><div class="foot-note">Fonte: Mayhem Athlete — Scaling & Movement Substitutions.</div></div></details>`;
   h+=`<div class="section-label"><span>Sostituzioni movimenti</span><div class="line"></div></div>`;
-  h+=`<input class="search" type="search" placeholder="Cerca un movimento…" oninput="scaleFilter(this.value)">`;
-  mayhemScaling.forEach(m=>{
-    h+=`<div class="scale-card" data-q="${(m.move+" "+m.opts.join(" ")).toLowerCase().replace(/"/g,"")}"><div class="scale-head"><h3>${m.move}</h3>${m.rx?`<div class="scale-rx">${m.rx}</div>`:""}</div><ol>`+m.opts.map(o=>`<li>${o}</li>`).join("")+`</ol>${m.note?`<div class="scale-note">${m.note}</div>`:""}</div>`;
-  });
+  h+=`<input class="search" type="search" placeholder="Cerca un movimento… (es. rope, HSPU)" oninput="scaleQ=this.value;scaleFilter()" value="${esc(scaleQ)}">`;
+  h+=`<div class="quick wrap sc-cats" style="margin:0 0 12px;">${SC_CATS.map(c=>`<button data-cat="${c.k}" class="${scaleCat===c.k?"on":""}" onclick="scaleCat='${c.k}';scaleFilter()">${c.t}</button>`).join("")}</div>`;
+  h+=`<div id="scList">`+allScaling().map(m=>{
+    const q=(m.move+" "+m.opts.join(" ")+" "+(m.it||"")).toLowerCase().replace(/"/g,"");
+    return `<details class="sc" data-q="${esc(q)}" data-cat="${m.cat}"><summary><div class="sc-h"><b>${m.move}</b>${m.it?`<small>${m.it}</small>`:""}</div>${m.rx?`<span class="sc-rx">${scLocal(m.rx).replace(" · ","<br>")}</span>`:""}</summary>
+      <ol>${m.opts.map(o=>`<li>${scLocal(o)}</li>`).join("")}</ol>${m.note?`<div class="scale-note">${scLocal(m.note)}</div>`:""}<div class="sc-src">${m.src==="gen"?"Opzioni di scaling comuni":"Fonte: Mayhem Athlete"}</div></details>`;
+  }).join("")+`</div><div class="empty" id="scNone" style="display:none;">Nessun movimento trovato.</div>`;
   h+=`<p style="font-size:12.5px;color:var(--chalk-dim);margin:18px 0 0;">Per convertire corsa, row, bike, ski e air bike usa la scheda <b>Cardio</b>.</p>`;
   return h;
 }
 
-function scaleFilter(q){ q=(q||"").toLowerCase().trim(); document.querySelectorAll(".scale-card[data-q]").forEach(c=>{ c.style.display=!q||c.getAttribute("data-q").includes(q)?"":"none"; }); }
+/* --- sostituzioni: categorie, unità in kg/metri, movimenti comuni aggiunti --- */
+let scaleQ="", scaleCat="all";
+const SC_CATS=[{k:"all",t:"Tutti"},{k:"gym",t:"Ginnastica"},{k:"bar",t:"Bilanciere"},{k:"odd",t:"Attrezzi"},{k:"mono",t:"Corsa & salti"}];
+const SC_CAT_OF={"Handstand Walk":"gym","Rope Climb":"gym","Legless Rope Climb":"gym","Squat Snatch":"bar","Pegboard":"gym","Toes to Bar":"gym","GHD Sit-Ups":"gym",
+ "Heavy Double Unders":"mono","Sled Push":"odd","Sled Pull (Hand over Hand)":"odd","Sled Drag":"odd","Ring Muscle-Up":"gym","Pull-Up (Kipping)":"gym","Parallette HSPU":"gym",
+ "Sandbag Clean":"odd","Sandbag Squat":"odd","Wall Ball":"bar","Shuttle Run":"mono"};
+const SC_IT={"Handstand Walk":"camminata in verticale","Rope Climb":"salita alla fune","Legless Rope Climb":"fune senza gambe","Squat Snatch":"strappo","Pegboard":"pegboard",
+ "Toes to Bar":"piedi alla sbarra","GHD Sit-Ups":"addominali al GHD","Heavy Double Unders":"doppi salti con corda pesante","Sled Push":"spinta slitta","Sled Pull (Hand over Hand)":"traino slitta a mani",
+ "Sled Drag":"traino slitta","Ring Muscle-Up":"muscle-up agli anelli","Pull-Up (Kipping)":"trazioni kipping","Parallette HSPU":"piegamenti in verticale alle parallele",
+ "Sandbag Clean":"girata con sandbag","Sandbag Squat":"squat con sandbag","Wall Ball":"wall ball","Shuttle Run":"navetta"};
+const SC_GENERAL=[
+ {move:"Double Unders", it:"doppi salti con la corda", cat:"mono", rx:"50", opts:["100 Single-Unders (2 singoli per doppio)","Tentativi di doppi per lo stesso tempo (es. 1:00)","50 salti laterali sopra una linea"]},
+ {move:"HSPU (Kipping)", it:"piegamenti in verticale", cat:"gym", rx:"10", opts:["10 HSPU con uno o più abmat sotto la testa","10 Box Pike Push-Up (piedi sul box)","15 Pike Push-Up","10 DB Push Press leggero-moderato","20 Push-Up"]},
+ {move:"Chest-to-Bar Pull-Up", it:"trazioni petto alla sbarra", cat:"gym", rx:"10", opts:["10 Pull-Up (mento sopra la sbarra)","10-15 Banded Pull-Up","10-15 Jumping Chest-to-Bar","15 Ring Row"]},
+ {move:"Bar Muscle-Up", it:"muscle-up alla sbarra", cat:"gym", rx:"5", opts:["5 Jumping Bar Muscle-Up","10 Chest-to-Bar + 10 Dip","10 Pull-Up + 10 Push-Up","5 Banded Bar Muscle-Up"]},
+ {move:"Pistol", it:"squat su una gamba", cat:"gym", rx:"20 alternati", opts:["20 Pistol su box o con appoggio","20 Reverse Lunge alternati","30 Air Squat","20 Step-Up"]},
+ {move:"Box Jump", it:"salti sul box", cat:"mono", rx:"20 a 24\"/20\"", opts:["20 Box Jump su box più basso","20 Step-Up (una gamba alla volta)","20 Tuck Jump a terra"]},
+ {move:"Burpee", it:"burpee", cat:"mono", rx:"15", opts:["15 Burpee senza piegamento (step-back)","15 Burpee con le mani su un rialzo","20 Squat Thrust"]},
+ {move:"Wall Walk", it:"camminata al muro", cat:"gym", rx:"5", opts:["5 Wall Walk parziali (mani a 1 m dal muro)","10 Inchworm","30\" di plank con tocchi spalla per ripetizione"]},
+ {move:"Thruster", it:"thruster", cat:"bar", rx:"95/65", opts:["Thruster con peso ridotto (vedi calcolatore qui sopra)","DB Thruster (2 manubri leggeri)","Wall Ball allo stesso numero di ripetizioni"]},
+ {move:"Clean & Jerk", it:"slancio", cat:"bar", rx:"135/95", opts:["Power Clean + Push Press allo stesso peso","Hang Power Clean + Push Jerk (peso ridotto)","DB Clean & Jerk (1 manubrio)"]},
+ {move:"Deadlift", it:"stacco", cat:"bar", rx:"225/155", opts:["Stacco a peso ridotto per mantenere le serie","KB Deadlift (kettlebell pesante)","Stacco con trap bar"]}
+];
+function allScaling(){
+  return mayhemScaling.map(m=>Object.assign({cat:SC_CAT_OF[m.move]||"gym", it:SC_IT[m.move]||"", src:"mh"},m))
+    .concat(SC_GENERAL.map(m=>Object.assign({src:"gen"},m)))
+    .sort((a,b)=>a.move.localeCompare(b.move));
+}
+const kgOf=lb=>Math.round(lb*0.45359237*2)/2;
+function scLocal(t){
+  t=String(t);
+  /* pesi in libbre → aggiungo i kg: (135/95), 135/95 lbs, 150/100 Sandbag, RX "135/95" */
+  t=t.replace(/(\d+)\/(\d+)\s*lbs?\b/g,(m,a,b)=>`${a}/${b} lb (${numFmt(kgOf(+a))}/${numFmt(kgOf(+b))} kg)`);
+  t=t.replace(/\((\d{2,3})\/(\d{2,3})\)/g,(m,a,b)=>`(${a}/${b} lb · ${numFmt(kgOf(+a))}/${numFmt(kgOf(+b))} kg)`);
+  t=t.replace(/(\d{2,3})\/(\d{2,3}) Sandbag/g,(m,a,b)=>`${a}/${b} lb (${numFmt(kgOf(+a))}/${numFmt(kgOf(+b))} kg) Sandbag`);
+  t=t.replace(/^(\d{2,3})\/(\d{2,3})$/,(m,a,b)=>`${a}/${b} lb · ${numFmt(kgOf(+a))}/${numFmt(kgOf(+b))} kg`);
+  t=t.replace(/= (\d+) lbs/g,(m,a)=>`= ${a} lb (${numFmt(kgOf(+a))} kg)`);
+  /* distanze in piedi → metri */
+  t=t.replace(/(\d+)'(?!\d)/g,(m,a)=>`${a}' (${Math.round(+a*0.3048)} m)`);
+  /* altezze box in pollici */
+  t=t.replace(/(\d+)"\/(\d+)"/g,(m,a,b)=>`${a}"/${b}" (${Math.round(+a*2.54)}/${Math.round(+b*2.54)} cm)`);
+  return t;
+}
+function scaleFilter(){
+  const q=(scaleQ||"").toLowerCase().trim(); let n=0;
+  document.querySelectorAll(".sc-cats [data-cat]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-cat")===scaleCat));
+  document.querySelectorAll("#scList .sc").forEach(c=>{ const show=(scaleCat==="all"||c.getAttribute("data-cat")===scaleCat)&&(!q||c.getAttribute("data-q").includes(q)); c.style.display=show?"":"none"; if(show) n++; if(q&&show) c.open=true; });
+  const none=document.getElementById("scNone"); if(none) none.style.display=n?"none":"block";
+}
 
 /* ============== CONVERSIONI CARDIO (convertitore) ============== */
 /* Tutto passa per i metri di corsa equivalenti, con i rapporti delle tabelle Mayhem:
