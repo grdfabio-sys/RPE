@@ -735,6 +735,52 @@ input[type=date].f-in{color-scheme:dark;}
 .fold-in p{font-size:13px;line-height:1.6;color:var(--chalk-dim);margin:0 0 6px;}
 .fold-in p b{color:var(--chalk);}
 details.fold>.table-scroll{margin:0 12px 10px;}
+
+/* andamento */
+.pg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pg-t{background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;}
+.pg-t small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim);}
+.pg-t b{display:block;font-family:'Oswald',sans-serif;font-size:18px;text-transform:uppercase;letter-spacing:.02em;color:var(--chalk);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pg-t i{display:block;font-style:normal;font-size:11.5px;color:var(--chalk-dim);margin-top:1px;}
+.pg-note{font-size:12.5px;line-height:1.5;color:var(--chalk-dim);margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--panel-alt);border-left:3px solid var(--steel);}
+.pg-note.warn-n{border-left-color:var(--brass);}
+.pg-note b{color:var(--chalk);}
+.mx-tabs{margin-top:12px;}
+.ch-wrap{margin-top:12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;}
+.ch{width:100%;height:auto;display:block;}
+.ch-grid{stroke:var(--line);stroke-width:1;}
+.ch-ax{fill:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:9.5px;}
+.ch-line{fill:none;stroke:var(--brass);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+.ch-pt{fill:var(--panel-alt);stroke:var(--brass);stroke-width:2;}
+.ch-pt.pr{fill:var(--brass);stroke:var(--panel-alt);}
+.ch-lab{fill:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;}
+.ch-hit{fill:transparent;cursor:pointer;}
+.ch-tip{font-size:12px;color:var(--chalk-dim);padding:6px 6px 2px;min-height:22px;}
+.ch-tip b{color:var(--chalk);font-family:'IBM Plex Mono',monospace;}
+.ch-tip .up{color:var(--moss);} .ch-tip .down{color:var(--rust);}
+.ch-key{white-space:nowrap;}
+.k-pr{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brass);margin:0 3px 0 4px;}
+.ch-empty{margin-top:12px;font-size:12.5px;color:var(--chalk-dim);background:var(--panel-alt);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;}
+/* come migliorare */
+.imp{margin-top:12px;}
+.imp-st{border-radius:12px;padding:11px 13px;background:var(--panel-alt);border-left:3px solid var(--steel);}
+.imp-st.good{border-left-color:var(--moss);} .imp-st.warn{border-left-color:var(--brass);}
+.imp-st b{display:block;font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.03em;}
+.imp-st span{display:block;font-size:12.5px;line-height:1.5;color:var(--chalk-dim);margin-top:3px;}
+.plan{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.plan-r{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:13px;}
+.plan-r:first-child{border-top:0;}
+.plan-r span:first-child{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);}
+.plan-r b{font-family:'IBM Plex Mono',monospace;color:var(--chalk);}
+.plan-r b i{font-style:normal;color:var(--brass);font-size:11px;margin-left:4px;}
+.rt{background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;}
+.rt.lo,.rt.hi{border-color:var(--brass-dim);}
+.rt-h{display:flex;justify-content:space-between;font-family:'Oswald',sans-serif;font-size:14px;text-transform:uppercase;letter-spacing:.03em;}
+.rt-h b{font-family:'IBM Plex Mono',monospace;color:var(--brass);}
+.rt-s{font-size:12.5px;line-height:1.5;color:var(--chalk-dim);margin-top:3px;}
+.rt-s b{color:var(--chalk);}
+.imp-l{margin:0;padding-left:18px;}
+.imp-l li{font-size:13px;line-height:1.55;color:var(--chalk-dim);margin-bottom:4px;}
 </style>
 </head>
 <body>
@@ -1202,11 +1248,13 @@ function toast(t){ let el=document.getElementById("toast"); if(!el){ el=document
   el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800); }
 
 /* ============== MASSIMALI ============== */
-let maxOpen=null;
+let maxOpen=null, maxTab="trend";
+function setMaxTab(t){ maxTab=t; renderMaxView(); }
 function renderMaxView(){
   const v=document.getElementById("v-max"); if(!v) return;
   const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
-  let h=`<div class="card2 accent">
+  let h=lifts.length?progressSummary(lifts):"";
+  h+=`<div class="card2 accent">
     <div class="eyebrow">Nuovo massimale</div>
     <label class="f-l" style="margin-top:0;">Esercizio</label>
     <select id="mxLift" class="f-in" onchange="document.getElementById('mxNewWrap').style.display=this.value==='__new'?'block':'none'">${liftOptions(lifts[0]&&lifts[0].name)}</select>
@@ -1233,8 +1281,12 @@ function renderMaxView(){
           <div class="mx-val">${numFmt(c.one)}<small> kg</small>${d!==null&&d!==0?`<span class="mx-d ${d>0?"up":"down"}">${d>0?"+":""}${numFmt(d)}</span>`:""}</div>
         </button>
         ${open?`<div class="mx-body">
+          <div class="segm steel mx-tabs"><button class="${maxTab==="trend"?"on":""}" onclick="setMaxTab('trend')">Andamento</button><button class="${maxTab==="imp"?"on":""}" onclick="setMaxTab('imp')">Come migliorare</button></div>
+          ${maxTab==="imp"?improveBox(l):`
+          ${liftChart(l)}
           ${best&&best!==c?`<div class="mx-pr">Record: <b>${numFmt(best.one)} kg</b> (${fmtDate(best.date)})</div>`:""}
-          <div class="mx-hist">${hist.map(e=>`<div class="mx-row"><span>${fmtDate(e.date)}</span><span>${e.reps>1?`${e.reps}×${numFmt(e.kg)} → `:""}<b>${numFmt(e.one)} kg</b></span><button aria-label="Elimina" onclick="delEntry('${l.id}',${e.t})">✕</button></div>`).join("")}</div>
+          <div class="lbl">Storico</div>
+          <div class="mx-hist">${hist.map(e=>`<div class="mx-row"><span>${fmtDate(e.date)}</span><span>${e.reps>1?`${e.reps}×${numFmt(e.kg)} → `:""}<b>${numFmt(e.one)} kg</b></span><button aria-label="Elimina" onclick="delEntry('${l.id}',${e.t})">✕</button></div>`).join("")}</div>`}
           <div class="mx-act"><button class="btn" onclick="useMax('${l.id}')">Calcola i carichi →</button><button class="btn ghost" onclick="renameLift('${l.id}')">Rinomina</button></div>
         </div>`:""}
       </div>`;
@@ -1258,6 +1310,133 @@ function delEntry(id,t){ if(!confirm("Eliminare questo massimale?")) return;
 function renameLift(id){ const lifts=getLifts(); const l=lifts.find(x=>x.id===id); if(!l) return;
   const n=prompt("Nuovo nome", l.name); if(n&&n.trim()){ l.name=n.trim(); setLifts(lifts); renderMaxView(); } }
 function useMax(id){ st.src=id; saveSt(); showView("calc"); }
+
+/* ============== MASSIMALI: ANDAMENTO & COME MIGLIORARE ============== */
+function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+function liftHist(l){ return l.entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.t-b.t); } /* dal più vecchio */
+function liftStats(l){
+  const h=liftHist(l), first=h[0], cur=liftCurrent(l), best=liftBest(l);
+  let prs=0, run=-1; h.forEach(e=>{ if(e.one>run){ if(run>=0) prs++; run=e.one; } });
+  const gain=cur.one-first.one, days=Math.max(0,daysBetween(first.date,cur.date));
+  const since=Math.max(0,daysBetween(cur.date,today()));
+  /* stallo: ultimi 3 test senza superare il record precedente */
+  let stall=false;
+  if(h.length>=3){ const before=h.slice(0,-2).reduce((m,e)=>Math.max(m,e.one),0); stall=h.slice(-2).every(e=>e.one<=before); }
+  return {h, first, cur, best, prs, gain, pct:first.one?gain/first.one*100:0, days, since, stall, perMonth:days>=28?gain/(days/30.4):null};
+}
+
+/* grafico: una serie, linea 2px oro, punti ≥8px, record pieni, griglia leggera, tocco = dettaglio */
+function liftChart(l){
+  const h=liftHist(l);
+  if(h.length<2) return `<div class="ch-empty">Il grafico compare dal secondo massimale salvato.</div>`;
+  const W=320,H=150,PL=34,PR=14,PT=14,PB=24;
+  const t0=new Date(h[0].date).getTime(), t1=new Date(h[h.length-1].date).getTime();
+  const span=Math.max(1,t1-t0);
+  let lo=Math.min(...h.map(e=>e.one)), hi=Math.max(...h.map(e=>e.one));
+  const pad=Math.max(2.5,(hi-lo)*0.15); lo=Math.floor((lo-pad)/2.5)*2.5; hi=Math.ceil((hi+pad)/2.5)*2.5;
+  const x=(e,i)=> t1===t0 ? PL+(W-PL-PR)*i/(h.length-1) : PL+(W-PL-PR)*(new Date(e.date).getTime()-t0)/span;
+  const y=v=>PT+(H-PT-PB)*(1-(v-lo)/(hi-lo));
+  const ticks=[lo,roundTo((lo+hi)/2,2.5),hi];
+  let run=-1; const pts=h.map((e,i)=>{ const pr=e.one>run; if(pr) run=e.one; return {e,i,x:x(e,i),y:y(e.one),pr}; });
+  const path=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+  const last=pts[pts.length-1];
+  return `<div class="ch-wrap"><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Andamento del massimale di ${esc(l.name)}">
+    ${ticks.map(v=>`<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" class="ch-grid"/><text x="${PL-6}" y="${y(v)+3.5}" class="ch-ax" text-anchor="end">${numFmt(Math.round(v*2)/2)}</text>`).join("")}
+    <text x="${PL}" y="${H-6}" class="ch-ax">${fmtDate(h[0].date)}</text><text x="${W-PR}" y="${H-6}" class="ch-ax" text-anchor="end">${fmtDate(h[h.length-1].date)}</text>
+    <path d="${path}" class="ch-line"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" class="ch-pt${p.pr?" pr":""}"/>`).join("")}
+    <text x="${Math.min(last.x,W-PR)}" y="${Math.max(10,last.y-10)}" class="ch-lab" text-anchor="end">${numFmt(last.e.one)} kg</text>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="15" class="ch-hit" onclick="chTip('${l.id}',${p.i})"><title>${fmtDate(p.e.date)}: ${numFmt(p.e.one)} kg</title></circle>`).join("")}
+  </svg><div class="ch-tip" id="tip-${l.id}">Tocca un punto per il dettaglio · <span class="ch-key"><i class="k-pr"></i> nuovo record</span></div></div>`;
+}
+function chTip(id,i){
+  const l=getLifts().find(x=>x.id===id); if(!l) return; const h=liftHist(l), e=h[i], prev=h[i-1];
+  const d=prev?e.one-prev.one:null;
+  document.getElementById("tip-"+id).innerHTML=`<b>${numFmt(e.one)} kg</b> · ${fmtDate(e.date)}${e.reps>1?` · da ${e.reps}×${numFmt(e.kg)} kg`:""}${d!==null?` · <span class="${d>0?"up":d<0?"down":""}">${d>0?"+":""}${numFmt(d)} kg</span>`:""}`;
+}
+
+/* riepilogo in cima */
+function progressSummary(lifts){
+  const st=lifts.map(l=>({l,s:liftStats(l)}));
+  const withHist=st.filter(x=>x.s.h.length>=2);
+  const totalPr=st.reduce((n,x)=>n+x.s.prs,0);
+  const top=withHist.slice().sort((a,b)=>b.s.pct-a.s.pct)[0];
+  const lastPr=st.filter(x=>x.s.prs>0).map(x=>({l:x.l,e:x.s.best})).sort((a,b)=>(b.e.date||"").localeCompare(a.e.date||""))[0];
+  const stale=st.filter(x=>x.s.since>=84).map(x=>x.l.name);
+  const stalled=st.filter(x=>x.s.stall).map(x=>x.l.name);
+  const tile=(lab,val,sub)=>`<div class="pg-t"><small>${lab}</small><b>${val}</b>${sub?`<i>${sub}</i>`:""}</div>`;
+  let h=`<div class="card2"><div class="eyebrow">Andamento</div><div class="pg-grid">
+    ${tile("Esercizi", lifts.length, `${st.reduce((n,x)=>n+x.s.h.length,0)} test salvati`)}
+    ${tile("Nuovi record", totalPr, totalPr?"rispetto al primo test":"dal 2° test in poi")}
+    ${top&&top.s.gain>0?tile("Più migliorato", esc(top.l.name), `+${numFmt(top.s.gain)} kg (+${numFmt(Math.round(top.s.pct*10)/10)}%)`):tile("Più migliorato","—","serve un 2° test")}
+    ${lastPr?tile("Ultimo record", esc(lastPr.l.name), `${numFmt(lastPr.e.one)} kg · ${fmtDate(lastPr.e.date)}`):tile("Ultimo record","—","")}
+  </div>`;
+  if(stalled.length) h+=`<div class="pg-note warn-n">Fermo da 3 test: <b>${stalled.map(esc).join(", ")}</b>. Apri l'esercizio per i consigli.</div>`;
+  if(stale.length) h+=`<div class="pg-note">Da ritestare (oltre 12 settimane): <b>${stale.map(esc).join(", ")}</b>.</div>`;
+  return h+`</div>`;
+}
+
+/* come migliorare */
+const LIFT_GROUP={"Back Squat":"squat","Front Squat":"squat","Overhead Squat":"oly","Thruster":"squat","Deadlift":"hinge",
+ "Bench Press":"press","Strict Press":"press","Push Press":"press","Push Jerk":"oly","Split Jerk":"oly",
+ "Power Clean":"oly","Squat Clean":"oly","Clean & Jerk":"oly","Power Snatch":"oly","Squat Snatch":"oly"};
+const GROUP_TIPS={
+ squat:{t:"Squat", tech:["Stessa profondità a ogni ripetizione: il massimale vale solo se è confrontabile.","Respira e blocca il tronco (bracing) prima di scendere, mantienilo fino in piedi."],
+   acc:["Pause squat (2\" in buca) 3×3 al 70-75%","Tempo squat 3-1-0 per il controllo","Squat bulgaro 3×8 per gamba","Plank / core anti-estensione"]},
+ hinge:{t:"Stacco", tech:["Setup ripetibile: bilanciere sopra metà piede, dorsali attivi, tensione prima di tirare.","Spingi il pavimento con le gambe, il bilanciere resta attaccato al corpo."],
+   acc:["Stacco rumeno 3×6-8","Stacco in deficit 3×3 al 70% (partenza)","Rematore con bilanciere 4×8","Hip thrust 3×8-10"]},
+ press:{t:"Distensioni", tech:["Gomiti sotto al bilanciere e glutei contratti per una base stabile.","Stessa traiettoria a ogni ripetizione; nella panca scapole addotte e piedi fermi."],
+   acc:["Versione con fermo 3×3 al 75%","Presa stretta / push press per il lockout","Dip o french press per i tricipiti","Rematori e trazioni per equilibrio delle spalle"]},
+ oly:{t:"Olimpici", tech:["Lavora a singole o doppie al 70-85% con tecnica perfetta: la velocità conta più del carico.","Filma le alzate: posizione di partenza, estensione completa e ricezione."],
+   acc:["Tirate (clean/snatch pull) 3×3 al 90-110% del sollevamento","Front squat / overhead squat per la forza in ricezione","Varianti hang o dai blocchi per la posizione","Jerk dai rack (dietro la nuca) per l'incastro"]},
+ gen:{t:"Generale", tech:["Testa sempre nello stesso modo (riscaldamento, attrezzatura, orario) per confronti onesti.","Ogni 6-8 settimane fai un nuovo test o una RM a ripetizioni (es. 3RM)."],
+   acc:["Lavora sul punto debole dell'alzata con una variante specifica","Aumenta gradualmente le serie totali settimanali","Cura sonno e proteine: il recupero fa parte dell'allenamento"]}
+};
+/* rapporti indicativi tra alzate (riferimenti di coaching comuni) */
+const RATIOS=[
+ {a:"Front Squat",b:"Back Squat",r:0.85,lo:0.8,hi:0.9,txt:"Front squat ≈ 85% del back squat"},
+ {a:"Squat Clean",b:"Front Squat",r:0.875,lo:0.8,hi:0.95,txt:"Clean ≈ 85-90% del front squat"},
+ {a:"Squat Snatch",b:"Squat Clean",r:0.8,lo:0.75,hi:0.85,txt:"Snatch ≈ 80% del clean"},
+ {a:"Power Clean",b:"Squat Clean",r:0.85,lo:0.8,hi:0.9,txt:"Power clean ≈ 85% dello squat clean"},
+ {a:"Push Press",b:"Strict Press",r:1.3,lo:1.2,hi:1.45,txt:"Push press ≈ 130% dello strict press"},
+ {a:"Deadlift",b:"Back Squat",r:1.2,lo:1.1,hi:1.35,txt:"Stacco ≈ 120% del back squat"}
+];
+function ratioHints(l){
+  const byName={}; getLifts().forEach(x=>{ const c=liftCurrent(x); if(c) byName[x.name]=c.one; });
+  const out=[];
+  RATIOS.forEach(R=>{ if(R.a!==l.name&&R.b!==l.name) return; const A=byName[R.a],B=byName[R.b]; if(!A||!B) return;
+    const r=A/B, pct=Math.round(r*100);
+    let msg, cls="ok";
+    if(r<R.lo){ cls="lo"; msg=`${R.a} è basso rispetto al ${R.b}: c'è margine soprattutto su <b>${R.a}</b> (tecnica / specificità).`; }
+    else if(r>R.hi){ cls="hi"; msg=`${R.a} è alto rispetto al ${R.b}: a limitarti è probabilmente la forza del <b>${R.b}</b>.`; }
+    else msg="Rapporto nella norma.";
+    out.push(`<div class="rt ${cls}"><div class="rt-h"><span>${esc(R.a)} / ${esc(R.b)}</span><b>${pct}%</b></div><div class="rt-s">${R.txt}. ${msg}${cls!=="ok"?` Obiettivo indicativo: <b>${numFmt(roundTo(B*R.r,2.5))} kg</b> di ${esc(R.a)}.`:""}</div></div>`);
+  });
+  return out.join("");
+}
+function improvePlan(one){
+  const wk=[["Sett. 1","4 × 6",70],["Sett. 2","4 × 5",75],["Sett. 3","5 × 3",80],["Sett. 4","4 × 2",85],["Sett. 5","3 × 1-2",90],["Sett. 6","Scarico, poi test",null]];
+  return `<div class="plan">${wk.map(w=>`<div class="plan-r"><span>${w[0]}</span><span>${w[1]}</span><b>${w[2]?fmtKg(one*w[2]/100)+` <i>${w[2]}%</i>`:"—"}</b></div>`).join("")}</div>`;
+}
+function improveBox(l){
+  const s=liftStats(l), g=GROUP_TIPS[LIFT_GROUP[l.name]||"gen"];
+  let status;
+  if(s.h.length===1) status={c:"info",t:"Primo test salvato",d:"Allenati 6-8 settimane con il blocco qui sotto, poi ritesta per vedere l'andamento."};
+  else if(s.stall) status={c:"warn",t:"Sei fermo da 3 test",d:"Cambia stimolo: prova un blocco a ripetizioni diverse (es. 5×5 → 3×3), una variante (con fermo, tempo) e fai una settimana di scarico prima del test."};
+  else if(s.since>=84) status={c:"info",t:`Ultimo test ${Math.round(s.since/7)} settimane fa`,d:"È ora di ritestare: fai un 1RM o una 3RM e salvala qui."};
+  else if(s.gain>0) status={c:"good",t:`+${numFmt(s.gain)} kg dal primo test`,d:s.perMonth?`Circa ${numFmt(Math.round(s.perMonth*10)/10)} kg al mese. Continua così: aumenta il carico poco e spesso.`:"Continua così: aumenta il carico poco e spesso."};
+  else status={c:"warn",t:"Nessun miglioramento dal primo test",d:"Controlla recupero, costanza e tecnica; usa il blocco qui sotto e ritesta tra 6 settimane."};
+  const rh=ratioHints(l);
+  return `<div class="imp">
+    <div class="imp-st ${status.c}"><b>${status.t}</b><span>${status.d}</span></div>
+    <div class="lbl">Blocco di 6 settimane <span class="lbl-sub">— dal tuo ${numFmt(s.cur.one)} kg</span></div>
+    ${improvePlan(s.cur.one)}
+    <div class="f-hint">Progressione lineare indicativa, 1-2 sedute a settimana su questa alzata. Se una seduta è troppo pesante (oltre RPE 9) resta allo stesso carico la settimana dopo.</div>
+    ${rh?`<div class="lbl">Rapporti con le altre alzate</div>${rh}`:""}
+    <div class="lbl">Tecnica · ${g.t}</div><ul class="imp-l">${g.tech.map(t=>`<li>${t}</li>`).join("")}</ul>
+    <div class="lbl">Complementari utili</div><ul class="imp-l">${g.acc.map(t=>`<li>${t}</li>`).join("")}</ul>
+  </div>`;
+}
 
 /* ============== PROFILI (UI) ============== */
 function renderProfPill(){ const p=document.getElementById("profPill"); if(p) p.innerHTML=`<span class="pp-av">${esc((pActive().name||"?").trim().charAt(0).toUpperCase())}</span>${esc(pActive().name)}<span class="pp-ch">▾</span>`; }
