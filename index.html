@@ -657,7 +657,7 @@ details.fold .table-scroll{margin:0 12px 12px;}
 .lbl-sub{text-transform:none;letter-spacing:0;font-family:'Inter',sans-serif;font-size:11px;}
 .warn{font-size:12px;color:var(--brass);margin-top:6px;}
 .warn:empty{display:none;}
-.src-lift{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;}
+.src-lift{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:0;background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:11px 13px;}
 .src-lift b{display:block;font-family:'Oswald',sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:.03em;}
 .src-lift span{font-size:12px;color:var(--chalk-dim);}
 .link-btn{background:none;border:0;color:var(--brass);font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;padding:6px;}
@@ -1119,12 +1119,9 @@ function renderCalcView(){
   const v=document.getElementById("v-calc"); if(!v) return;
   const lifts=liftsWithData();
   if(st.src!=="rm" && !lifts.some(l=>l.id===st.src)) st.src="rm";
-  const srcChips=`<button class="${st.src==="rm"?"on":""}" onclick="setSrc('rm')">Una mia RM</button>`+
-    lifts.map(l=>`<button class="${st.src===l.id?"on":""}" onclick="setSrc('${l.id}')">${esc(l.name)} · ${numFmt(liftCurrent(l).one)}</button>`).join("");
   v.innerHTML=`
   <div class="card2 accent">
-    <div class="eyebrow">Parti da</div>
-    <div class="quick wrap" style="margin-top:0;">${srcChips}</div>
+    <div class="eyebrow">${st.src==="rm"?"Conosco il mio RM":"Massimale salvato"}</div>
     <div id="srcBox"></div>
     <div id="heroBox"></div>
   </div>
@@ -1135,13 +1132,13 @@ function renderCalcView(){
     <div id="modeBox"></div>
     <div class="round-row"><span>Arrotonda a</span><div class="segm mini" id="roundSeg">${[0.5,1,2.5].map(r=>`<button data-round="${r}" onclick="setRound(${r})">${numFmt(r)} kg</button>`).join("")}</div></div>
   </div>
-  ${lifts.length?"":`<div class="card2"><div class="eyebrow">Suggerimento</div><p style="margin:0;">Salva i tuoi massimali nella scheda <b>Massimali</b>: poi li scegli qui con un tocco, senza riscriverli.</p></div>`}`;
+  ${lifts.length?"":`<div class="card2"><div class="eyebrow">Suggerimento</div><p style="margin:0;">Salva i tuoi massimali nella scheda <b>Massimali</b>: da lì, con <b>Calcola i carichi →</b>, li apri qui senza riscriverli.</p></div>`}`;
   renderSrcBox(); computeCalc();
 }
 function renderSrcBox(){
   const b=document.getElementById("srcBox"); if(!b) return;
   if(st.src==="rm"){
-    b.innerHTML=`<div class="big-in" style="margin-top:12px;">
+    b.innerHTML=`<div class="big-in">
       <input id="inRmReps" class="num sm" type="number" min="1" max="${MAX_REPS}" step="1" inputmode="numeric" oninput="onRm()" aria-label="Ripetizioni" value="${st.rmReps??""}">
       <span class="unit">RM =</span>
       <input id="inRmKg" class="num lg" type="number" min="1" step="0.5" inputmode="decimal" placeholder="60" oninput="onRm()" aria-label="Chilogrammi" value="${st.rmKg??""}">
@@ -1150,7 +1147,7 @@ function renderSrcBox(){
     renderRmQuick();
   } else {
     const l=getLifts().find(x=>x.id===st.src), c=liftCurrent(l);
-    b.innerHTML=`<div class="src-lift"><div><b>${esc(l.name)}</b><span>${c.reps>1?`da ${c.reps} rip × ${numFmt(c.kg)} kg · `:""}${fmtDate(c.date)}</span></div><button class="link-btn" onclick="showView('max')">Modifica</button></div>`;
+    b.innerHTML=`<div class="src-lift"><div><b>${esc(l.name)}</b><span>${c.reps>1?`da ${c.reps} rip × ${numFmt(c.kg)} kg · `:""}${fmtDate(c.date)}</span></div><button class="link-btn" onclick="setSrc('rm')">✕ Chiudi</button></div>`;
   }
 }
 function setSrc(id){ st.src=id; saveSt(); renderCalcView(); }
