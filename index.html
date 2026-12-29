@@ -715,7 +715,7 @@ input[type=date].f-in{color-scheme:dark;}
 .mx-pr b{color:var(--chalk);}
 .mx-hist{margin-top:8px;}
 .mx-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
-.mx-row span:first-child{font-family:'IBM Plex Mono',monospace;color:var(--chalk-dim);font-size:12px;width:68px;}
+.mx-row span:first-child{font-family:'IBM Plex Mono',monospace;color:var(--chalk-dim);font-size:12px;width:80px;white-space:nowrap;}
 .mx-row span:nth-child(2){flex:1;color:var(--chalk-dim);}
 .mx-row b{color:var(--chalk);}
 .mx-row button{background:none;border:0;color:var(--chalk-dim);font-size:14px;padding:6px 8px;cursor:pointer;}
@@ -853,6 +853,10 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .ws-big{font-family:'Oswald',sans-serif;font-size:30px;font-weight:700;color:var(--chalk);margin:6px 0 0;line-height:1.15;}
 .ws-l2{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--chalk-dim);margin-top:2px;}
 .ws-why{font-size:13.5px;line-height:1.55;color:var(--chalk);margin:10px 0 0 !important;}
+.date-head{display:flex;align-items:flex-end;justify-content:space-between;}
+.nodate{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--chalk-dim);margin-bottom:6px;cursor:pointer;}
+.nodate input{width:18px;height:18px;accent-color:var(--brass);}
+.f-in:disabled{opacity:.35;}
 </style>
 </head>
 <body>
@@ -1174,7 +1178,8 @@ function numFmt(v){ v=Math.round(v*100)/100; return Number.isInteger(v)?(""+v):(
 function roundTo(v,r){ return Math.round(v/r)*r; }
 function fmtKg(v,r){ return numFmt(roundTo(v, r||st.round||0.5))+" kg"; }
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function fmtDate(iso){ if(!iso) return ""; const [y,m,d]=iso.split("-"); return d+"/"+m+"/"+y.slice(2); }
+function eD(e){ return e.date || (e.t?new Date(e.t).toISOString().slice(0,10):""); } /* data effettiva: se manca uso il giorno in cui l'hai salvato */
+function fmtDate(iso){ if(!iso) return "senza data"; const [y,m,d]=iso.split("-"); return d+"/"+m+"/"+y.slice(2); }
 
 const ST_DEF={src:"rm", rmReps:10, rmKg:null, mode:"rm", round:0.5, rpeReps:5, rpe:8};
 let st={};
@@ -1186,7 +1191,7 @@ stLoad();
 const COMMON_LIFTS=["Back Squat","Front Squat","Overhead Squat","Deadlift","Bench Press","Strict Press","Push Press","Push Jerk","Split Jerk","Power Clean","Squat Clean","Clean & Jerk","Power Snatch","Squat Snatch","Thruster"];
 function getLifts(){ return pGet("maxes",[]); }
 function setLifts(l){ pSet("maxes",l); }
-function liftCurrent(l){ return l.entries.length ? l.entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.t-a.t)[0] : null; }
+function liftCurrent(l){ return l.entries.length ? l.entries.slice().sort((a,b)=>eD(b).localeCompare(eD(a))||b.t-a.t)[0] : null; }
 function liftBest(l){ return l.entries.reduce((m,e)=>!m||e.one>m.one?e:m,null); }
 function liftsWithData(){ return getLifts().filter(l=>l.entries.length); }
 
@@ -1306,7 +1311,7 @@ function openSaveMax(){
     <p class="sheet-p">1RM stimato <b>${numFmt(roundTo(a.one,0.5))} kg</b> dal tuo ${a.reps}RM di ${numFmt(a.kg)} kg.</p>
     <label class="f-l">Esercizio</label><select id="smLift" class="f-in" onchange="document.getElementById('smNewWrap').style.display=this.value==='__new'?'block':'none'">${liftOptions()}</select>
     <div id="smNewWrap" style="display:none;"><label class="f-l">Nome esercizio</label><input id="smNew" class="f-in" placeholder="es. Hip Thrust"></div>
-    <label class="f-l">Data</label><input id="smDate" class="f-in" type="date" value="${today()}">
+    <div class="date-head"><label class="f-l">Data</label><label class="nodate"><input type="checkbox" id="smNoDate" onchange="document.getElementById('smDate').disabled=this.checked"> Senza data</label></div><input id="smDate" class="f-in" type="date" value="${today()}">
     <div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Annulla</button><button class="btn" onclick="doSaveMax()">Salva</button></div>`);
 }
 function addEntry(name, kg, reps, date){
@@ -1314,13 +1319,13 @@ function addEntry(name, kg, reps, date){
   reps=clampReps(reps||1);
   const lifts=getLifts(); let l=lifts.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!l){ l={id:newId(), name, entries:[]}; lifts.push(l); }
-  l.entries.push({kg, reps, one:Math.round(kg/(pctFromReps(reps)/100)*2)/2, date:date||today(), t:Date.now()});
+  l.entries.push({kg, reps, one:Math.round(kg/(pctFromReps(reps)/100)*2)/2, date:date||"", t:Date.now()});
   setLifts(lifts); return l;
 }
 function doSaveMax(){
   const a=activeOne(); if(!a) return;
   let name=document.getElementById("smLift").value; if(name==="__new") name=document.getElementById("smNew").value;
-  const l=addEntry(name, a.kg, a.reps, document.getElementById("smDate").value);
+  const l=addEntry(name, a.kg, a.reps, (document.getElementById("smNoDate").checked?"":document.getElementById("smDate").value));
   if(!l){ alert("Scrivi il nome dell'esercizio."); return; }
   closeSheet(); st.src=l.id; saveSt(); renderCalcView(); toast(`Salvato: ${l.name}`);
 }
@@ -1343,7 +1348,7 @@ function renderMaxView(){
       <div><label class="f-l">Kg</label><input id="mxKg" class="f-in" type="number" inputmode="decimal" min="1" step="0.5" placeholder="100"></div>
       <div><label class="f-l">Ripetizioni</label><input id="mxReps" class="f-in" type="number" inputmode="numeric" min="1" max="${MAX_REPS}" value="1"></div>
     </div>
-    <label class="f-l">Data</label><input id="mxDate" class="f-in" type="date" value="${today()}">
+    <div class="date-head"><label class="f-l">Data</label><label class="nodate"><input type="checkbox" id="mxNoDate" onchange="document.getElementById('mxDate').disabled=this.checked"> Senza data</label></div><input id="mxDate" class="f-in" type="date" value="${today()}">
     <div class="f-hint">Con più di 1 ripetizione calcolo il 1RM stimato.</div>
     <button class="btn wide" onclick="saveNewMax()">Salva massimale</button>
   </div>`;
@@ -1352,7 +1357,7 @@ function renderMaxView(){
     h+=`<div class="section-label"><span>Massimali di ${esc(pActive().name)}</span><div class="line"></div></div>`;
     h+=lifts.map(l=>{
       const c=liftCurrent(l), best=liftBest(l);
-      const hist=l.entries.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.t-a.t);
+      const hist=l.entries.slice().sort((a,b)=>eD(b).localeCompare(eD(a))||b.t-a.t);
       const prev=hist[1]; const d=prev?c.one-prev.one:null;
       const open=maxOpen===l.id;
       return `<div class="mx-card${open?" open":""}">
@@ -1379,7 +1384,7 @@ function saveNewMax(){
   const kg=parseFloat((document.getElementById("mxKg").value||"").replace(",","."));
   const reps=parseInt(document.getElementById("mxReps").value,10)||1;
   if(!(kg>0)){ alert("Scrivi i kg."); return; }
-  const l=addEntry(name, kg, reps, document.getElementById("mxDate").value);
+  const l=addEntry(name, kg, reps, (document.getElementById("mxNoDate").checked?"":document.getElementById("mxDate").value));
   if(!l){ alert("Scrivi il nome dell'esercizio."); return; }
   maxOpen=l.id; renderMaxView(); toast(`Salvato: ${l.name}`);
 }
@@ -1393,12 +1398,12 @@ function useMax(id){ st.src=id; saveSt(); showView("calc"); }
 
 /* ============== MASSIMALI: ANDAMENTO & COME MIGLIORARE ============== */
 function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
-function liftHist(l){ return l.entries.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.t-b.t); } /* dal più vecchio */
+function liftHist(l){ return l.entries.slice().sort((a,b)=>eD(a).localeCompare(eD(b))||a.t-b.t); } /* dal più vecchio */
 function liftStats(l){
   const h=liftHist(l), first=h[0], cur=liftCurrent(l), best=liftBest(l);
   let prs=0, run=-1; h.forEach(e=>{ if(e.one>run){ if(run>=0) prs++; run=e.one; } });
-  const gain=cur.one-first.one, days=Math.max(0,daysBetween(first.date,cur.date));
-  const since=Math.max(0,daysBetween(cur.date,today()));
+  const gain=cur.one-first.one, days=Math.max(0,daysBetween(eD(first),eD(cur)));
+  const since=Math.max(0,daysBetween(eD(cur),today()));
   /* stallo: ultimi 3 test senza superare il record precedente */
   let stall=false;
   if(h.length>=3){ const before=h.slice(0,-2).reduce((m,e)=>Math.max(m,e.one),0); stall=h.slice(-2).every(e=>e.one<=before); }
@@ -1410,11 +1415,11 @@ function liftChart(l){
   const h=liftHist(l);
   if(h.length<2) return `<div class="ch-empty">Il grafico compare dal secondo massimale salvato.</div>`;
   const W=320,H=150,PL=34,PR=14,PT=14,PB=24;
-  const t0=new Date(h[0].date).getTime(), t1=new Date(h[h.length-1].date).getTime();
+  const t0=new Date(eD(h[0])).getTime(), t1=new Date(eD(h[h.length-1])).getTime();
   const span=Math.max(1,t1-t0);
   let lo=Math.min(...h.map(e=>e.one)), hi=Math.max(...h.map(e=>e.one));
   const pad=Math.max(2.5,(hi-lo)*0.15); lo=Math.floor((lo-pad)/2.5)*2.5; hi=Math.ceil((hi+pad)/2.5)*2.5;
-  const x=(e,i)=> t1===t0 ? PL+(W-PL-PR)*i/(h.length-1) : PL+(W-PL-PR)*(new Date(e.date).getTime()-t0)/span;
+  const x=(e,i)=> t1===t0 ? PL+(W-PL-PR)*i/(h.length-1) : PL+(W-PL-PR)*(new Date(eD(e)).getTime()-t0)/span;
   const y=v=>PT+(H-PT-PB)*(1-(v-lo)/(hi-lo));
   const ticks=[lo,roundTo((lo+hi)/2,2.5),hi];
   let run=-1; const pts=h.map((e,i)=>{ const pr=e.one>run; if(pr) run=e.one; return {e,i,x:x(e,i),y:y(e.one),pr}; });
@@ -1441,7 +1446,7 @@ function progressSummary(lifts){
   const withHist=st.filter(x=>x.s.h.length>=2);
   const totalPr=st.reduce((n,x)=>n+x.s.prs,0);
   const top=withHist.slice().sort((a,b)=>b.s.pct-a.s.pct)[0];
-  const lastPr=st.filter(x=>x.s.prs>0).map(x=>({l:x.l,e:x.s.best})).sort((a,b)=>(b.e.date||"").localeCompare(a.e.date||""))[0];
+  const lastPr=st.filter(x=>x.s.prs>0).map(x=>({l:x.l,e:x.s.best})).sort((a,b)=>eD(b.e).localeCompare(eD(a.e)))[0];
   const stale=st.filter(x=>x.s.since>=84).map(x=>x.l.name);
   const stalled=st.filter(x=>x.s.stall).map(x=>x.l.name);
   const tests=st.reduce((n,x)=>n+x.s.h.length,0);
