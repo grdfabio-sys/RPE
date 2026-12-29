@@ -939,12 +939,13 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 <main id="v-calc" class="view"></main>
 
 <main id="v-max" class="view" style="display:none;"></main>
+<main id="v-plan" class="view" style="display:none;"></main>
 
 <div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
 
 <main id="v-lib" class="view" style="display:none;"><div id="guideContent"></div></main>
 
-<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="max" onclick="showView('max')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Massimali</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button></div></nav>
+<nav class="bnav"><div class="bnav-in"><button data-nav="calc" onclick="showView('calc')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Carichi</button><button data-nav="max" onclick="showView('max')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>Massimali</button><button data-nav="plan" onclick="showView('plan')"><span class="bn-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14l2.2 2.2L15.5 13"/></svg></span>Piano</button><button data-nav="cardio" onclick="showView('cardio')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Cardio</button><button data-nav="scaling" onclick="showView('scaling')"><span class="bn-ic"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg></span>Scaling</button></div></nav>
 
 <script>
 /* ============== PROFILI & MEMORIA ==============
@@ -1659,7 +1660,7 @@ function toast(t){ let el=document.getElementById("toast"); if(!el){ el=document
    corretti del 2,5% a passo in base all'RPE registrato. */
 let maxMode="list", planWeek=null, planRpeOpen=null, planEdit=false;
 let planDraft={ids:[],days:[0,2,4],weeks:6};
-function setMaxMode(m){ maxMode=m; planRpeOpen=null; renderMaxView(); window.scrollTo(0,0); }
+function renderPlan(){ const v=document.getElementById("v-plan"); if(v) v.innerHTML=renderPlanView(); }
 const PL_DAYS=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
 const PL_DAYS_L=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
 /* [serie, ripetizioni, %1RM, RPE atteso] */
@@ -1715,7 +1716,7 @@ function plSession(pl, ss, w){
 
 function renderPlanSetup(){
   const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
-  if(!lifts.length) return `<div class="card2"><div class="empty">Per creare un piano salva prima almeno un massimale nella scheda <b>Massimali</b>.</div></div>`;
+  if(!lifts.length) return `<div class="card2"><div class="empty">Per creare un piano salva prima almeno un massimale nella sezione <b>Massimali</b>.<br><br><button class="btn" onclick="showView('max')">Vai ai Massimali</button></div></div>`;
   planDraft.ids=planDraft.ids.filter(id=>lifts.some(l=>l.id===id));
   const sel=planDraft.ids.map(id=>lifts.find(l=>l.id===id));
   const sch=plSchedule(sel.map(l=>({name:l.name})), planDraft.days.slice().sort((a,b)=>a-b));
@@ -1732,10 +1733,10 @@ function renderPlanSetup(){
     <div class="ws-step"><span class="ws-n">2</span><div class="ws-q">In che giorni fai forza?</div></div>
     <div class="pl-days">${PL_DAYS.map((d,i)=>`<button class="${planDraft.days.includes(i)?"on":""}" onclick="plToggleDay(${i})">${d}</button>`).join("")}</div>
     <div class="ws-step"><span class="ws-n">3</span><div class="ws-q">Quanto dura il blocco?</div></div>
-    <div class="segm mini"><button class="${planDraft.weeks===6?"on":""}" onclick="planDraft.weeks=6;renderMaxView()">6 settimane</button><button class="${planDraft.weeks===8?"on":""}" onclick="planDraft.weeks=8;renderMaxView()">8 settimane</button></div>
+    <div class="segm mini"><button class="${planDraft.weeks===6?"on":""}" onclick="planDraft.weeks=6;renderPlan()">6 settimane</button><button class="${planDraft.weeks===8?"on":""}" onclick="planDraft.weeks=8;renderPlan()">8 settimane</button></div>
     ${prev}
     <button class="btn wide" style="margin-top:14px;" onclick="plCreate()" ${sel.length&&planDraft.days.length?"":"disabled"}>${getPlan()?"Ricrea il piano":"Crea il piano"}</button>
-    ${getPlan()?`<button class="btn ghost wide" style="margin-top:8px;" onclick="planEdit=false;renderMaxView()">Annulla</button>`:""}
+    ${getPlan()?`<button class="btn ghost wide" style="margin-top:8px;" onclick="planEdit=false;renderPlan()">Annulla</button>`:""}
   </div>
   <details class="fold"><summary>Come funziona il piano</summary><div class="fold-in"><ul class="mini-list">
     <li>Ogni esercizio ha un <b>giorno pesante</b> (poche ripetizioni, carico alto) e, se fai forza almeno 2 giorni, un <b>giorno di volume</b> (più ripetizioni, carico medio).</li>
@@ -1744,8 +1745,8 @@ function renderPlanSetup(){
     <li>Dopo ogni sessione segna l'RPE: se è più alto del previsto abbasso del 2,5% i carichi delle settimane successive, se è più basso li alzo.</li>
     <li>Fai la parte di forza prima del WOD, a fresco.</li></ul></div></details>`;
 }
-function plToggleLift(id){ const i=planDraft.ids.indexOf(id); if(i>=0) planDraft.ids.splice(i,1); else { if(planDraft.ids.length>=3){ toast("Massimo 3 esercizi"); return; } planDraft.ids.push(id); } renderMaxView(); }
-function plToggleDay(d){ const i=planDraft.days.indexOf(d); if(i>=0) planDraft.days.splice(i,1); else { if(planDraft.days.length>=6){ toast("Lascia almeno un giorno di riposo"); return; } planDraft.days.push(d); } renderMaxView(); }
+function plToggleLift(id){ const i=planDraft.ids.indexOf(id); if(i>=0) planDraft.ids.splice(i,1); else { if(planDraft.ids.length>=3){ toast("Massimo 3 esercizi"); return; } planDraft.ids.push(id); } renderPlan(); }
+function plToggleDay(d){ const i=planDraft.days.indexOf(d); if(i>=0) planDraft.days.splice(i,1); else { if(planDraft.days.length>=6){ toast("Lascia almeno un giorno di riposo"); return; } planDraft.days.push(d); } renderPlan(); }
 function plCreate(){
   const lifts=getLifts(); const sel=planDraft.ids.map(id=>lifts.find(l=>l.id===id)).filter(Boolean);
   if(!sel.length||!planDraft.days.length) return;
@@ -1754,18 +1755,18 @@ function plCreate(){
   const pl={start:isoOf(new Date(dOf(today()).getTime()-wdToday()*864e5)), weeks:planDraft.weeks, days,
     lifts:sel.map(l=>({id:l.id,name:l.name,base:liftCurrent(l).one})), log:{}};
   pl.sched=plSchedule(pl.lifts, days);
-  setPlan(pl); planEdit=false; planWeek=null; renderMaxView(); toast("Piano creato");
+  setPlan(pl); planEdit=false; planWeek=null; renderPlan(); toast("Piano creato");
 }
-function plDelete(){ if(!confirm("Eliminare il piano?")) return; setPlan(null); planDraft={ids:[],days:[0,2,4],weeks:6}; renderMaxView(); }
-function plEditOpen(){ const pl=getPlan(); if(pl) planDraft={ids:pl.lifts.map(l=>l.id),days:pl.days.slice(),weeks:pl.weeks}; planEdit=true; renderMaxView(); }
-function plWeekGo(d){ const pl=getPlan(); planWeek=Math.max(1,Math.min(pl.weeks,(planWeek||1)+d)); planRpeOpen=null; renderMaxView(); }
-function plTap(key){ const pl=getPlan(); if(pl.log[key]){ delete pl.log[key]; setPlan(pl); planRpeOpen=null; } else planRpeOpen=planRpeOpen===key?null:key; renderMaxView(); }
-function plRpe(key,r){ const pl=getPlan(); pl.log[key]={rpe:r,done:today()}; setPlan(pl); planRpeOpen=null; renderMaxView(); }
+function plDelete(){ if(!confirm("Eliminare il piano?")) return; setPlan(null); planDraft={ids:[],days:[0,2,4],weeks:6}; renderPlan(); }
+function plEditOpen(){ const pl=getPlan(); if(pl) planDraft={ids:pl.lifts.map(l=>l.id),days:pl.days.slice(),weeks:pl.weeks}; planEdit=true; renderPlan(); }
+function plWeekGo(d){ const pl=getPlan(); planWeek=Math.max(1,Math.min(pl.weeks,(planWeek||1)+d)); planRpeOpen=null; renderPlan(); }
+function plTap(key){ const pl=getPlan(); if(pl.log[key]){ delete pl.log[key]; setPlan(pl); planRpeOpen=null; } else planRpeOpen=planRpeOpen===key?null:key; renderPlan(); }
+function plRpe(key,r){ const pl=getPlan(); pl.log[key]={rpe:r,done:today()}; setPlan(pl); planRpeOpen=null; renderPlan(); }
 function plSaveTest(key, idx){
   const pl=getPlan(); const l=pl.lifts[idx]; const v=parseFloat(String(document.getElementById("plT_"+idx).value).replace(",","."));
   if(!(v>0)){ toast("Scrivi il nuovo massimale"); return; }
   addEntry(l.name, v, 1, today()); pl.log[key]={rpe:10,done:today(),kg:v}; setPlan(pl);
-  toast(v>l.base?`Nuovo record: +${numFmt(v-l.base)} kg!`:"Massimale salvato"); renderMaxView();
+  toast(v>l.base?`Nuovo record: +${numFmt(v-l.base)} kg!`:"Massimale salvato"); renderPlan();
 }
 function renderPlanView(){
   const pl=getPlan();
@@ -1813,9 +1814,7 @@ function setMaxTab(t){ maxTab=t; renderMaxView(); }
 function renderMaxView(){
   const v=document.getElementById("v-max"); if(!v) return;
   const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
-  const modeSeg=`<div class="segm steel cd-tabs"><button class="${maxMode==="list"?"on":""}" onclick="setMaxMode('list')">Massimali</button><button class="${maxMode==="plan"?"on":""}" onclick="setMaxMode('plan')">Piano${getPlan()?" ●":""}</button></div>`;
-  if(maxMode==="plan"){ v.innerHTML=modeSeg+renderPlanView(); return; }
-  let h=modeSeg+(lifts.length?progressSummary(lifts):"");
+  let h=lifts.length?progressSummary(lifts):"";
   h+=`<div class="card2 accent">
     <div class="eyebrow">Nuovo massimale</div>
     <label class="f-l" style="margin-top:0;">Esercizio</label>
@@ -2141,6 +2140,7 @@ function reloadAll(){ stLoad(); cvLoad(); wsLoad(); pcLoad(); planWeek=null; pla
 const VIEWS={
  calc:{t:"Carichi", s:"Carichi per RM, per RPE e % del massimale"},
  max:{t:"Massimali", s:"I tuoi 1RM salvati, con lo storico"},
+ plan:{t:"Piano", s:"I massimali da migliorare, settimana per settimana"},
  cardio:{t:"Cardio", s:"Converti i macchinari e calcola il passo"},
  scaling:{t:"Scaling", s:"Scala il peso del WOD e sostituisci i movimenti"}
 };
@@ -2156,12 +2156,14 @@ function showView(v){
   document.getElementById("pageSub").textContent=VIEWS[v].s;
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on", b.getAttribute("data-nav")===v));
   const lib=document.getElementById("v-lib");
-  ["calc","max"].forEach(k=>{ document.getElementById("v-"+k).style.display = v===k ? "block" : "none"; });
-  lib.style.display = (v==="calc"||v==="max") ? "none" : "block";
+  const own=["calc","max","plan"];
+  own.forEach(k=>{ document.getElementById("v-"+k).style.display = v===k ? "block" : "none"; });
+  lib.style.display = own.includes(v) ? "none" : "block";
   if(v==="calc") renderCalcView();
   else if(v==="max") renderMaxView();
+  else if(v==="plan") renderPlan();
   else { guideView=v; renderGuideDetail(); }
-  const cur=document.getElementById("v-"+(v==="calc"||v==="max"?v:"lib")); cur.style.animation="none"; void cur.offsetWidth; cur.style.animation="";
+  const cur=document.getElementById("v-"+(own.includes(v)?v:"lib")); cur.style.animation="none"; void cur.offsetWidth; cur.style.animation="";
   window.scrollTo(0,0);
 }
 
