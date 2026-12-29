@@ -836,6 +836,23 @@ details.fold>.table-scroll{margin:0 12px 10px;}
 .wr-r .ub{color:var(--moss);} .wr-r .brk{color:var(--brass);}
 .wr-h{background:var(--panel-alt);}
 .wr-h b,.wr-h span{font-family:'IBM Plex Mono',monospace;font-size:10px !important;letter-spacing:.08em;text-transform:uppercase;color:var(--chalk-dim) !important;}
+.ws-intro{font-size:13px;line-height:1.5;color:var(--chalk-dim);margin:-4px 0 4px;}
+.ws-step{display:flex;gap:10px;align-items:flex-start;margin:18px 0 9px;}
+.ws-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brass);color:#1a1508;font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;}
+.ws-q{font-family:'Oswald',sans-serif;font-size:15.5px;letter-spacing:.02em;color:var(--chalk);line-height:1.3;padding-top:1px;}
+.ws-q small{display:block;font-family:'Inter',sans-serif;font-size:12px;color:var(--chalk-dim);letter-spacing:0;margin-top:2px;}
+.ws-dur{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.ws-dur>span{font-size:12.5px;color:var(--chalk-dim);}
+.ws-dur .segm{flex:1 1 220px;}
+.ws-wait{font-size:13.5px;color:var(--chalk-dim);border-style:dashed;}
+.ws-wait b{color:var(--brass);}
+.ws-ans{border-width:2px;}
+.ws-ans.good{border-color:rgba(124,154,91,.6);} .ws-ans.warn{border-color:rgba(201,162,75,.6);}
+.ws-l1{font-size:13.5px;color:var(--chalk-dim);}
+.ws-l1 b{text-transform:uppercase;font-family:'Oswald',sans-serif;letter-spacing:.03em;font-size:15px;}
+.ws-big{font-family:'Oswald',sans-serif;font-size:30px;font-weight:700;color:var(--chalk);margin:6px 0 0;line-height:1.15;}
+.ws-l2{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--chalk-dim);margin-top:2px;}
+.ws-why{font-size:13.5px;line-height:1.55;color:var(--chalk);margin:10px 0 0 !important;}
 </style>
 </head>
 <body>
@@ -1504,12 +1521,12 @@ function improveBox(l){
 
 /* ============== SCALING DEL PESO DEL WOD ============== */
 const LB=0.45359237;
-const WS_DEF={lift:"manual", manualOne:null, rx:null, unit:"lb", reps:"21-15-9", stim:"med"};
+const WS_DEF={manualOne:null, liftName:null, rx:null, unit:"kg", reps:"21-15-9", stim:"med"};
 let ws={};
 function wsLoad(){ ws=Object.assign({},WS_DEF,pGet("wscale",{})); }
 function wsSave(){ pSet("wscale", ws); }
 wsLoad();
-const WS_STIM={short:{t:"Sprint", s:"<7'", f:0.6}, med:{t:"Medio", s:"7–15'", f:0.5}, long:{t:"Lungo", s:">15'", f:0.4}};
+const WS_STIM={short:{t:"Sprint", s:"< 7 min", f:0.6}, med:{t:"Medio", s:"7–15 min", f:0.5}, long:{t:"Lungo", s:"> 15 min", f:0.4}};
 const WS_ZONES=[
  {max:50, c:"#2f9e57", t:"Leggero", k:"conditioning", d:"Peso da metcon veloce: lavori sul motore, serie lunghe senza spezzare."},
  {max:65, c:"#c9a24b", t:"Moderato", k:"intensità allenante", d:"Il classico carico da metcon: fatica muscolare e cardio insieme, serie che si reggono."},
@@ -1519,75 +1536,75 @@ const WS_ZONES=[
 /* ripetizioni di fila a velocità da WOD: formula di Epley (1RM = kg × (1 + rip/30)) */
 function wsMaxReps(pct){ return pct>=100?1:Math.max(1,30*(100/pct-1)); }
 function wsPctForReps(r){ return 100/(1+r/30); }
-function wsOne(){
-  if(ws.lift!=="manual"){ const l=getLifts().find(x=>x.id===ws.lift); const c=l&&liftCurrent(l); if(c) return {one:c.one,name:l.name}; ws.lift="manual"; }
-  const v=parseFloat(ws.manualOne); return v>0?{one:v,name:null}:null;
-}
+function wsOne(){ const v=parseFloat(ws.manualOne); return v>0?{one:v,name:ws.liftName||null}:null; }
 function wsKg(v){ return ws.unit==="lb"?v*LB:v; }
-function wsFmtBoth(kg){ return `${numFmt(roundTo(kg,0.5))} kg · ${Math.round(kg/LB)} lb`; }
+function wsRerender(){ const y=window.scrollY; renderGuideDetail(); window.scrollTo(0,y); }
+function wsPickLift(id){ const l=getLifts().find(x=>x.id===id); const c=l&&liftCurrent(l); if(!c) return; ws.manualOne=c.one; ws.liftName=l.name; wsSave(); wsRerender(); }
 function renderWsCard(){
   const lifts=liftsWithData().sort((a,b)=>a.name.localeCompare(b.name));
-  const quick=ws.unit==="lb"?[45,65,75,95,115,135,155,185,225]:[20,30,40,43,50,60,61,70,80,100];
+  const quick=ws.unit==="lb"?[45,65,75,95,115,135,155,185,225]:[20,30,35,40,43,50,60,61,70];
   return `<div class="card2 accent">
-    <div class="eyebrow">Scala il peso del WOD</div>
-    <label class="f-l" style="margin-top:0;">Movimento · il tuo 1RM</label>
-    <select id="wsLift" class="f-in" onchange="wsSet('lift',this.value)">
-      <option value="manual"${ws.lift==="manual"?" selected":""}>Scrivo io il mio 1RM</option>
-      ${lifts.map(l=>`<option value="${l.id}"${ws.lift===l.id?" selected":""}>${esc(l.name)} — ${numFmt(liftCurrent(l).one)} kg</option>`).join("")}
-    </select>
-    ${ws.lift==="manual"?`<div class="big-in" style="margin-top:8px;"><input id="wsOneIn" class="num lg${parseFloat(ws.manualOne)>0?"":" need"}" type="number" inputmode="decimal" min="1" placeholder="es. 60" value="${ws.manualOne??""}" oninput="this.classList.toggle('need',!(parseFloat(this.value)>0));wsSet('manualOne',this.value,true)"><span class="unit">kg · il tuo 1RM</span></div>`:""}
-    <label class="f-l">Peso RX del WOD</label>
-    <div class="big-in"><input id="wsRx" class="num lg" type="number" inputmode="decimal" min="1" placeholder="${ws.unit==="lb"?"95":"43"}" value="${ws.rx??""}" oninput="wsSet('rx',this.value,true)">
-      <div class="segm mini" style="flex:0 0 110px;"><button class="${ws.unit==="lb"?"on":""}" onclick="wsUnit('lb')">lb</button><button class="${ws.unit==="kg"?"on":""}" onclick="wsUnit('kg')">kg</button></div></div>
+    <div class="eyebrow">Che peso uso nel WOD?</div>
+    <p class="ws-intro">Rispondi a 3 domande: ti dico se il peso del WOD per te va bene o quanto mettere sul bilanciere.</p>
+
+    <div class="ws-step"><span class="ws-n">1</span><div class="ws-q">Quanto pesa il bilanciere nel WOD?</div></div>
+    <div class="big-in"><input id="wsRx" class="num lg${parseFloat(ws.rx)>0?"":" need"}" type="number" inputmode="decimal" min="1" placeholder="es. ${ws.unit==="lb"?"95":"43"}" value="${ws.rx??""}" oninput="this.classList.toggle('need',!(parseFloat(this.value)>0));wsSet('rx',this.value,true)">
+      <div class="segm mini" style="flex:0 0 110px;"><button class="${ws.unit==="kg"?"on":""}" onclick="wsUnit('kg')">kg</button><button class="${ws.unit==="lb"?"on":""}" onclick="wsUnit('lb')">lb</button></div></div>
     <div class="quick">${quick.map(q=>`<button class="${+ws.rx===q?"on":""}" onclick="wsSet('rx',${q})">${q}</button>`).join("")}</div>
-    <div class="f-grid">
-      <div><label class="f-l">Ripetizioni</label><input id="wsReps" class="f-in" type="text" inputmode="text" placeholder="21-15-9" value="${esc(ws.reps??"")}" oninput="wsSet('reps',this.value,true)"></div>
-      <div><label class="f-l">Durata WOD</label><select class="f-in" onchange="wsSet('stim',this.value)">${Object.entries(WS_STIM).map(([k,v])=>`<option value="${k}"${ws.stim===k?" selected":""}>${v.t} ${v.s}</option>`).join("")}</select></div>
-    </div>
+
+    <div class="ws-step"><span class="ws-n">2</span><div class="ws-q">Qual è il tuo massimale su questo movimento?<small>Il peso più alto con cui fai 1 ripetizione</small></div></div>
+    <div class="big-in"><input id="wsOneIn" class="num lg${parseFloat(ws.manualOne)>0?"":" need"}" type="number" inputmode="decimal" min="1" placeholder="es. 60" value="${ws.manualOne??""}" oninput="this.classList.toggle('need',!(parseFloat(this.value)>0));ws.liftName=null;wsSet('manualOne',this.value,true)"><span class="unit">kg</span></div>
+    ${lifts.length?`<div class="quick">${lifts.map(l=>`<button class="${ws.liftName===l.name?"on":""}" onclick="wsPickLift('${l.id}')">${esc(l.name)} ${numFmt(liftCurrent(l).one)}</button>`).join("")}</div><div class="f-hint">Oppure tocca un tuo massimale salvato.</div>`:""}
+
+    <div class="ws-step"><span class="ws-n">3</span><div class="ws-q">Quante ripetizioni?<small>Un numero (es. 15) o lo schema a calare (es. 21-15-9)</small></div></div>
+    <input id="wsReps" class="f-in" type="text" placeholder="21-15-9" value="${esc(ws.reps??"")}" oninput="wsSet('reps',this.value,true)">
     <div class="quick">${["10","15","21-15-9","21-18-15-12-9","15-12-9","10-8-6-4-2","50-40-30-20-10"].map(q=>`<button class="${String(ws.reps)===q?"on":""}" onclick="wsSetReps('${q}')">${q}</button>`).join("")}</div>
-    <div class="f-hint">Un numero per round uguali (es. 15) oppure lo schema a scalare (es. 21-15-9).</div>
-    <div id="wsOut"></div>
-  </div>`;
+    <div class="ws-dur"><span>Il WOD dura</span><div class="segm mini">${Object.entries(WS_STIM).map(([k,v])=>`<button class="${ws.stim===k?"on":""}" onclick="wsSet('stim','${k}')">${v.s}</button>`).join("")}</div></div>
+  </div>
+  <div id="wsOut"></div>`;
 }
-function wsSet(k,v,soft){ ws[k]=v; wsSave(); if(soft) wsRender(); else { const y=window.scrollY; renderGuideDetail(); window.scrollTo(0,y); } }
-function wsSetReps(q){ ws.reps=q; wsSave(); const y=window.scrollY; renderGuideDetail(); window.scrollTo(0,y); }
+function wsSet(k,v,soft){ ws[k]=v; wsSave(); if(soft) wsRender(); else wsRerender(); }
+function wsUnit(u){ if(u===ws.unit) return; const v=parseFloat(ws.rx); if(v>0) ws.rx=u==="kg"?numFmt(roundTo(v*LB,0.5)).replace(",","."):String(Math.round(v/LB)); ws.unit=u; wsSave(); wsRerender(); }
+function wsSetReps(q){ ws.reps=q; wsSave(); wsRerender(); }
 function wsRounds(){ return String(ws.reps??"").split(/[^0-9]+/).map(x=>parseInt(x,10)).filter(x=>x>0).slice(0,15); }
 function wsSplit(n,cap){ cap=Math.max(1,cap); const k=Math.ceil(n/cap); if(k<=1) return {k:1,txt:"di fila"};
   const base=Math.floor(n/k), extra=n%k; const parts=[]; for(let i=0;i<k;i++) parts.push(base+(i<extra?1:0));
   return {k, txt:k>4?`${k} serie da ~${base}`:parts.join("+")}; }
-function wsUnit(u){ if(u===ws.unit) return; const v=parseFloat(ws.rx); if(v>0) ws.rx=u==="kg"?numFmt(roundTo(v*LB,0.5)).replace(",","."):String(Math.round(v/LB)); ws.unit=u; wsSave(); const y=window.scrollY; renderGuideDetail(); window.scrollTo(0,y); }
 function wsRender(){
   const out=document.getElementById("wsOut"); if(!out) return;
   const o=wsOne(), rx=parseFloat(ws.rx), rounds=wsRounds();
-  if(!o){ out.innerHTML='<div class="ws-need">↑ Scrivi il tuo <b>1RM</b> di questo movimento nel campo evidenziato, oppure scegli un massimale salvato dal menu. Senza il tuo massimale non posso dirti che intensità è il peso RX.</div>'; return; }
-  if(!(rx>0)){ out.innerHTML='<div class="ws-need">↑ Scrivi il peso RX del WOD.</div>'; return; }
-  if(!rounds.length){ out.innerHTML='<div class="ws-need">↑ Scrivi le ripetizioni (es. 15 oppure 21-15-9).</div>'; return; }
+  const miss=[]; if(!(rx>0)) miss.push("1 · il peso del WOD"); if(!o) miss.push("2 · il tuo massimale"); if(!rounds.length) miss.push("3 · le ripetizioni");
+  if(miss.length){ out.innerHTML=`<div class="card2 ws-wait"><b>Manca ancora:</b> ${miss.join(", ")}.</div>`; return; }
   const rxKg=wsKg(rx), pct=rxKg/o.one*100;
   const z=WS_ZONES.find(z=>pct<z.max);
   const mr=wsMaxReps(pct), stim=WS_STIM[ws.stim]||WS_STIM.med;
-  const multi=rounds.length>1, scheme=rounds.join("-");
+  const multi=rounds.length>1;
   const avg=rounds.reduce((a,b)=>a+b,0)/rounds.length;
-  /* peso con cui le ripetizioni medie del round sono ~f delle ripetizioni possibili a fresco */
   const target=o.one*wsPctForReps(avg/stim.f)/100;
   const ok=rxKg<=target*1.03;
   const lo=roundTo(target*0.9,2.5), hi=roundTo(target,2.5);
   const capRx=Math.floor(mr*0.7), capSc=Math.floor(wsMaxReps(hi/o.one*100)*0.7);
+  const rxTxt=`${numFmt(rx)} ${ws.unit}`;
+  const brokenRx=rounds.filter(n=>wsSplit(n,capRx).k>1).length;
   const pos=Math.max(0,Math.min(100,(pct-30)/(100-30)*100));
-  const rowsHtml=(multi?rounds:[rounds[0]]).map(n=>{ const a=wsSplit(n,capRx), b=wsSplit(n,capSc);
+  const why = ok
+    ? (brokenRx? `Spezzerai solo ${brokenRx===1?"il round più lungo":"i round più lunghi"}: è normale, lo stimolo resta quello giusto.` : `Riesci a fare tutte le ripetizioni senza fermarti troppo: è il peso giusto.`)
+    : `Con ${rxTxt} dovresti fermarti spesso (${brokenRx===rounds.length?"in ogni round":"in quasi tutti i round"}) e il WOD diventerebbe un lavoro di forza. Con ${numFmt(hi)} kg resti in movimento, come vuole il WOD.`;
+  const rowsHtml=rounds.map(n=>{ const a=wsSplit(n,capRx), b=wsSplit(n,capSc);
     return `<div class="wr-r"><b>${n}</b><span class="${a.k>1?"brk":"ub"}">${a.txt}</span>${ok?"":`<span class="${b.k>1?"brk":"ub"}">${b.txt}</span>`}</div>`; }).join("");
-  out.innerHTML=`<div class="ws-res">
-    <div class="ws-top"><div><div class="hero-lab">RX = ${numFmt(rx)} ${ws.unit}${ws.unit==="lb"?` (${numFmt(roundTo(rxKg,0.5))} kg)`:""}</div><div class="ws-pct">${Math.round(pct)}%<small> del tuo 1RM</small></div></div>
-      <div class="ws-zone" style="--c:${z.c}"><b>${z.t}</b><span>${z.k}</span></div></div>
-    <div class="ws-bar"><span style="flex:20"></span><span style="flex:15"></span><span style="flex:15"></span><span style="flex:20"></span><i style="left:${pos}%"></i></div>
-    <div class="ws-scale">${[30,50,65,80,100].map(v=>`<span style="left:${(v-30)/70*100}%">${v}%</span>`).join("")}</div>
-    <p class="ws-d">${z.d}</p>
-    <div class="ws-reps">A fresco riesci a fare circa <b>${mr>=40?"40+":Math.round(mr)} rip di fila</b> con il peso RX.</div>
-    <div class="ws-verdict ${ok?"good":"warn"}">${ok
-      ?`<b>✓ RX adatto</b><span>Per un WOD ${stim.t.toLowerCase()} con ${multi?scheme:rounds[0]+" rip a round"} il peso RX mantiene lo stimolo.${pct<50?" Se vuoi più forza puoi anche salire.":""}</span>`
-      :`<b>Scala a ${numFmt(lo)}–${numFmt(hi)} kg</b><span>${Math.round(lo/LB)}–${Math.round(hi/LB)} lb · circa ${Math.round(hi/rxKg*100)}% del peso RX. Così ${multi?"i round":"le ripetizioni"} restano quasi di fila e mantieni lo stimolo di un WOD ${stim.t.toLowerCase()} (${stim.s})${pct>=65?" invece di trasformarlo in un lavoro di forza":""}.</span>`}</div>
-    <div class="lbl">Come spezzare ${multi?"ogni round":"il round"}</div>
-    <div class="wr"><div class="wr-r wr-h"><b>Rip</b><span>RX ${numFmt(roundTo(rxKg,0.5))} kg</span>${ok?"":`<span>Scalato ${numFmt(hi)} kg</span>`}</div>${rowsHtml}</div>
-    <div class="foot-note">Stima con la formula di Epley (ripetizioni a velocità da WOD). Se il WOD è dichiaratamente "heavy" o di forza, restare in zona pesante va bene: è lo stimolo voluto.</div>
+  out.innerHTML=`<div class="card2 ws-ans ${ok?"good":"warn"}">
+    <div class="ws-l1">Per te ${rxTxt} ${{"Leggero":"sono <b style=\"color:"+z.c+"\">leggeri</b>","Moderato":"sono un peso <b style=\"color:"+z.c+"\">moderato</b>","Pesante":"sono <b style=\"color:"+z.c+"\">pesanti</b>","Molto pesante":"sono <b style=\"color:"+z.c+"\">molto pesanti</b>"}[z.t]} · ${Math.round(pct)}% del tuo massimale</div>
+    <div class="ws-big">${ok?`👍 Usa il peso RX`:`👉 Usa ${numFmt(lo)}–${numFmt(hi)} kg`}</div>
+    ${ok?"":`<div class="ws-l2">${Math.round(lo/LB)}–${Math.round(hi/LB)} lb al posto di ${rxTxt}</div>`}
+    <p class="ws-why">${why}</p>
+    <div class="lbl">Come spezzare le ripetizioni</div>
+    <div class="wr"><div class="wr-r wr-h"><b>Rip</b><span>Con ${rxTxt}</span>${ok?"":`<span>Con ${numFmt(hi)} kg</span>`}</div>${rowsHtml}</div>
+    <details class="fold" style="margin:12px 0 0;"><summary>Perché? Le zone di intensità</summary><div class="fold-in">
+      <div class="ws-bar"><span style="flex:20"></span><span style="flex:15"></span><span style="flex:15"></span><span style="flex:20"></span><i style="left:${pos}%"></i></div>
+      <div class="ws-scale">${[30,50,65,80,100].map(v=>`<span style="left:${(v-30)/70*100}%">${v}%</span>`).join("")}</div>
+      <ul class="imp-l" style="margin-top:8px;">${WS_ZONES.map((q,i)=>`<li><b style="color:${q.c}">${q.t}</b> (${i?WS_ZONES[i-1].max:"0"}${q.max<999?"–"+q.max:"+"}%): ${q.d}</li>`).join("")}</ul>
+      <div class="foot-note">A fresco con ${rxTxt} fai circa ${mr>=40?"40+":Math.round(mr)} ripetizioni di fila (stima con la formula di Epley). Se il WOD è dichiaratamente "heavy", stare in zona pesante va bene: è lo stimolo voluto.</div>
+    </div></details>
   </div>`;
 }
 
