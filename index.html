@@ -991,6 +991,15 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 .eq-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 10px;padding:9px 12px;background:var(--panel-alt);border:1px dashed var(--line);border-radius:10px;color:var(--chalk);font-size:12.5px;text-align:left;cursor:pointer;}
 .eq-chip b{color:var(--brass);font-size:16px;} .pl-where2{margin-bottom:6px;} .pl-where2 button{padding:9px 4px;font-size:12px;}
 .sk-miss{color:#e07b6c!important;} .sk-ok{color:var(--moss)!important;} .eq-q button{font-size:13px;} .eq-v button{padding:8px 2px;font-size:12px;}
+.pl-load{background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;display:grid;gap:8px;}
+.pl-lr{display:flex;align-items:center;justify-content:space-between;gap:8px;} .pl-lr>span{font-size:12.5px;color:var(--chalk);margin:0!important;display:inline!important;} .pl-lr small{color:var(--chalk-dim);font-size:11px;}
+.pl-step{display:flex;align-items:center;gap:4px;} .pl-step button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--chalk);font-size:18px;padding:0!important;}
+.pl-step input{width:64px;height:34px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--chalk);font-family:'IBM Plex Mono',monospace;font-size:16px;}
+.pl-vs{width:auto;} .pl-vs button{padding:7px 9px!important;font-size:12px!important;color:var(--chalk-dim)!important;background:none!important;} .pl-vs button.on{background:var(--brass)!important;color:#1a1508!important;}
+.pl-recs{display:grid;gap:6px;margin-bottom:8px;} .pl-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+.pl-rec b{font-size:12.5px;color:var(--chalk);display:block;} .pl-rec small{font-size:11px;color:var(--chalk-dim);margin:0!important;display:block!important;} .pl-rec>span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);text-align:right;white-space:nowrap;margin:0!important;display:inline!important;}
+.pl-rec.on{border-color:var(--brass);background:rgba(201,162,75,.1);} .pl-rec.on>span{color:var(--brass);}
+.pl-rpe .eq-chip{font-family:Inter,sans-serif!important;font-size:12.5px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;color:var(--chalk)!important;background:var(--panel-alt)!important;border:1px dashed var(--line)!important;padding:9px 12px!important;line-height:1.35;}
 </style>
 </head>
 <body>
@@ -1017,7 +1026,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-31.4";
+const APP_VER="2026-12-31.6";
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 let _lastTap=0; document.addEventListener("touchend",e=>{ const n=Date.now(); if(n-_lastTap<300&&!e.target.closest("input,textarea,select")) e.preventDefault(); _lastTap=n; },{passive:false});
@@ -1892,14 +1901,67 @@ function plHomeEq(x){
   else v=e.db?`${/Squat/.test(n)?"Squat clean":"Power clean"} con manubri`:e.kb?"Clean con il kettlebell":`Squat jump${e.vest?" con gilet":""} + ${row}`;
   return {v, wt};
 }
+/* Consiglio a casa in base ai kg che hai: ogni variante ha un fattore che stima a quanti kg di bilanciere
+   corrisponde il carico esterno (stime pratiche da coach, indicative: dipendono da tecnica, peso corporeo, equilibrio).
+   Dai kg equivalenti → % del tuo 1RM → ripetizioni all'RPE della sessione (stessa formula del resto dell'app). */
+const PL_HV={
+ squat:[{n:"Squat bulgaro",u:2,f:0.65,leg:1,vest:1},{n:"Front squat con manubri",u:2,f:0.65,vest:1},{n:"Goblet squat",u:1,f:0.45,vest:1}],
+ "Thruster":[{n:"Thruster con manubri",u:2,f:0.7,vest:1},{n:"Thruster con un manubrio",u:1,f:0.38}],
+ "Overhead Squat":[{n:"Overhead squat a un braccio",u:1,f:0.35,leg:0},{n:"Overhead squat con due manubri",u:2,f:0.6}],
+ hinge:[{n:"Stacco rumeno con manubri",u:2,f:0.55,vest:1},{n:"Stacco rumeno a una gamba",u:2,f:0.35,leg:1}],
+ "Bench Press":[{n:"Floor press con manubri",u:2,f:0.72},{n:"Floor press a un braccio",u:1,f:0.38,arm:1}],
+ "Strict Press":[{n:"Lento avanti con manubri, in piedi",u:2,f:0.8},{n:"Lento avanti a un braccio",u:1,f:0.43,arm:1}],
+ press:[{n:"Push press con manubri",u:2,f:0.8},{n:"Push press a un braccio",u:1,f:0.45,arm:1}],
+ jerk:[{n:"Push jerk con manubri",u:2,f:0.75},{n:"Split jerk a un braccio",u:1,f:0.42,arm:1}],
+ clean:[{n:"Power clean con manubri",u:2,f:0.65},{n:"Clean a un braccio",u:1,f:0.4,arm:1}],
+ snatch:[{n:"Snatch con un manubrio",u:1,f:0.45,arm:1},{n:"Snatch con due manubri",u:2,f:0.65}]};
+function plHvList(name){ const g=LIFT_GROUP[name]||"squat";
+  return PL_HV[name]||(g==="squat"?PL_HV.squat:g==="hinge"?PL_HV.hinge:g==="press"?PL_HV.press:/Jerk/.test(name)?PL_HV.jerk:/Snatch/.test(name)?PL_HV.snatch:PL_HV.clean); }
+function homeLoad(){ return Object.assign({db:0,vest:0}, pGet("homeLoad",{})); }
+function plLoad(k,v){ const h=homeLoad(); h[k]=Math.max(0,Math.round(v*2)/2); pSet("homeLoad",h); renderPlan(); }
+function plHomeRec(x){
+  const e=homeEq(), L=homeLoad(), oly=LIFT_GROUP[x.l.name]==="oly", one=x.l.base*(1+0.025*x.step);
+  const rpe=oly?7:Math.min(8.5,x.rpe), rir=10-rpe;
+  if(!(e.db||e.kb)||!L.db) return null;
+  const want=oly?3:Math.max(x.reps,5), lo=oly?2:3, hi=oly?5:15;
+  const vl=[0]; if(e.vest){ const mx=Math.max(e.vest,e.vestMax||0); for(let v=5;v<=mx;v+=5) vl.push(v); if(!vl.includes(e.vest)) vl.push(e.vest); }
+  const score=c=>(c.reps>=lo&&c.reps<=hi?0:100)+Math.abs(c.reps-want)+c.vest*0.01;
+  const opts=plHvList(x.l.name).map(o=>{
+    const cs=(o.vest?vl:[0]).map(v=>{ const ext=L.db*o.u+v, pct=Math.min(100,ext/o.f/one*100);
+      let reps=Math.floor(wsMaxReps(pct)-rir); if(oly) reps=Math.min(5,reps);
+      return {vest:v, pct, reps}; });
+    const c=cs.slice().sort((a,b)=>score(a)-score(b))[0];
+    const load=`${o.u===2?"2×":""}${numFmt(L.db)} kg${c.vest?` + gilet ${c.vest} kg`:""}`;
+    return {...o, ...c, load}; });
+  const ok=opts.filter(o=>o.reps>=lo&&o.reps<=hi);
+  let best=(ok.length?ok:opts).slice().sort((a,b)=>score(a)-score(b))[0];
+  return {opts, best, rpe, oly, tooLight:!ok.length&&best.reps>hi, tooHeavy:!ok.length&&best.reps<lo};
+}
 function plHomeOf(x,mode){
-  if(mode==="home"){ const h=plHomeEq(x), oly=LIFT_GROUP[x.l.name]==="oly";
-    return {v:h.v, sets:x.sets, reps:oly?String(Math.max(3,Math.min(5,x.reps))):h.wt?String(Math.min(12,Math.max(6,x.reps*2))):"8-15", rpe:oly?7:Math.min(8.5,x.rpe), oly, wt:h.wt}; }
+  if(mode==="home"){ const r=plHomeRec(x);
+    if(r){ const b=r.best, sfx=b.leg?" per gamba":b.arm?" per braccio":"", reps=r.tooLight?"15 lente":String(Math.max(1,b.reps));
+      return {v:`${b.n} · ${b.load}`, sets:x.sets, reps:reps+sfx, rpe:r.rpe, oly:r.oly, wt:true, rec:r, noSfx:true}; }
+    const h=plHomeEq(x), oly=LIFT_GROUP[x.l.name]==="oly";
+    return {v:h.v, need:true, sets:x.sets, reps:oly?String(Math.max(3,Math.min(5,x.reps))):h.wt?String(Math.min(12,Math.max(6,x.reps*2))):"8-15", rpe:oly?7:Math.min(8.5,x.rpe), oly, wt:h.wt}; }
   const v=(PL_HOME[x.l.name]||PL_HOME_G[LIFT_GROUP[x.l.name]]||["Variante con manubri","Variante a corpo libero"])[mode==="db"?0:1];
   const oly=LIFT_GROUP[x.l.name]==="oly";
   const reps=oly?Math.max(3,Math.min(5,x.reps)):mode==="db"?Math.min(12,Math.max(6,x.reps*2)):null;
   const rpe=oly?7:Math.min(8.5,x.rpe);
   return {v, sets:x.sets, reps:reps?String(reps):"8-15", rpe, oly, wt:mode==="db"};
+}
+function plLoadUI(x,hm){
+  const e=homeEq(), L=homeLoad(); if(!(e.db||e.kb)) return "";
+  const vs=[]; if(e.vest){ const mx=Math.max(e.vest,e.vestMax||0); for(let v=0;v<=mx;v+=5) vs.push(v); }
+  let h=`<div class="pl-load"><div class="pl-lr"><span>${e.db?"Manubri":"Kettlebell"} <small>kg l'uno</small></span><div class="pl-step"><button onclick="plLoad('db',${L.db}-2.5)">−</button><input type="number" inputmode="decimal" value="${L.db||""}" placeholder="kg" onchange="plLoad('db',parseFloat(this.value.replace(',','.'))||0)"><button onclick="plLoad('db',${L.db}+2.5)">+</button></div></div>
+</div>`;
+  const r=hm&&hm.rec;
+  if(!r) return h+`<div class="pl-hnote">Scrivi quanti kg pesa ${e.db?"un manubrio":"il kettlebell"}: ti dico quale esercizio fare e quante ripetizioni.</div>`;
+  h+=`<div class="pl-recs">${r.opts.map(o=>{ const on=o===r.best, sfx=o.leg?" per gamba":o.arm?" per braccio":"";
+    const txt=on&&r.tooLight?`${x.sets}×15${sfx} lente`:o.reps>15?"troppo leggero":o.reps<2?"troppo pesante":`${x.sets}×${o.reps}${sfx}`;
+    return `<div class="pl-rec${on?" on":""}"><div><b>${o.n}</b><small>${o.load} ≈ ${Math.round(o.pct)}% del tuo ${esc(x.l.name)}</small></div><span>${on?"✓ ":""}${txt}</span></div>`; }).join("")}</div>`;
+  if(r.tooLight) h+=`<div class="pl-hnote">Con questo peso è leggero per te: fai la discesa in 4 secondi con 2 secondi di pausa in basso, oppure usa manubri più pesanti.</div>`;
+  else if(r.tooHeavy) h+=`<div class="pl-hnote">Troppo pesante per queste ripetizioni: usa manubri più leggeri.</div>`;
+  return h;
 }
 function plHome(key,mode){ const pl=getPlan(); pl.home=pl.home||{}; if(!mode||pl.home[key]===mode) delete pl.home[key]; else pl.home[key]=mode; setPlan(pl); renderPlan(); }
 function plAfterCut(name){ return LIFT_GROUP[name]==="press"?0.05:0.075; }
@@ -1969,7 +2031,7 @@ function plDelete(){ if(!confirm("Eliminare il piano?")) return; setPlan(null); 
 function plEditOpen(){ const pl=getPlan(); if(pl) planDraft={ids:pl.lifts.map(l=>l.id),days:pl.days.slice(),weeks:pl.weeks}; planEdit=true; renderPlan(); }
 function plWeekGo(d){ const pl=getPlan(); planWeek=Math.max(1,Math.min(pl.weeks,(planWeek||1)+d)); planRpeOpen=null; renderPlan(); }
 function plTap(key){ const pl=getPlan(); if(pl.log[key]){ delete pl.log[key]; setPlan(pl); planRpeOpen=null; } else planRpeOpen=planRpeOpen===key?null:key; renderPlan(); }
-function plRpe(key,r){ const pl=getPlan(); const after=!!(pl.after||{})[key], home=(pl.home||{})[key]||null; pl.log[key]={rpe:r,done:today(),after}; if(home) pl.log[key].home=home; setPlan(pl); planRpeOpen=null; renderPlan(); }
+function plRpe(key,r){ const pl=getPlan(); const after=!!(pl.after||{})[key], home=(pl.home||{})[key]||null; pl.log[key]={rpe:r,done:today(),after}; if(home){ pl.log[key].home=home; const L=homeLoad(); if(home==="home"&&L.db) pl.log[key].load=L.db; } setPlan(pl); planRpeOpen=null; renderPlan(); }
 function plAfter(key){ const pl=getPlan(); pl.after=pl.after||{}; if(pl.after[key]) delete pl.after[key]; else pl.after[key]=true; setPlan(pl); renderPlan(); }
 function plSaveTest(key, idx){
   const pl=getPlan(); const l=pl.lifts[idx]; const v=parseFloat(String(document.getElementById("plT_"+idx).value).replace(",","."));
@@ -2007,13 +2069,13 @@ function renderPlanView(){
         const hm=x.home?plHomeOf(x,x.home):null;
         return `<div class="pl-s${lg?" done":""}${hm?" home":""}">
           <button class="pl-sh" onclick="plTap('${x.key}')"><div><b>${esc(x.l.name)}</b><i class="pl-t ${x.t}">${x.t==="H"?"pesante":"volume"}</i>
-            ${hm?`<div class="pl-hv">🏠 ${hm.v}</div><div class="pl-sets">${hm.sets}×${hm.reps}${/bulgaro|una gamba|affondi/i.test(hm.v)?" per gamba":""} @ RPE ${numFmt(hm.rpe)}</div>`
+            ${hm?`<div class="pl-hv">🏠 ${hm.v}</div><div class="pl-sets">${hm.sets}×${hm.reps}${!hm.noSfx&&/bulgaro|una gamba|affondi/i.test(hm.v)?" per gamba":""} @ RPE ${numFmt(hm.rpe)}</div>`
             :`<div class="pl-sets">${x.sets}×${x.reps} @ ${x.pct}%${x.step?` <small class="pl-adj">${x.step>0?"+":""}${numFmt(x.step*2.5)}%</small>`:""}${x.after?` <small class="pl-aw">dopo il WOD −${numFmt(x.cut*100)}%</small>`:""}</div>`}</div>
             ${hm?`<div class="pl-kg pl-kgh">casa</div>`:`<div class="pl-kg">${numFmt(x.kg)}<small> kg</small></div>`}<span class="pl-chk">${lg?"✓":""}</span></button>
           ${lg?`<div class="pl-res">Fatto${lg.home?" a casa":""}${lg.after?" dopo il WOD":""} · RPE ${numFmt(lg.rpe)}</div>`:planRpeOpen===x.key?`<div class="pl-rpe">
             <span>Dove la fai?</span><div class="segm mini pl-where2"><button class="${x.home?"":"on"}" onclick="plHome('${x.key}',null)">🏋️ Palestra</button><button class="${x.home?"on":""}" onclick="plHome('${x.key}','home')">🏠 A casa</button></div>
-            ${x.home?eqChip():""}
-            ${hm?`<div class="pl-hnote">${hm.oly?"A casa lavora sulla velocità e sulla tecnica: movimenti esplosivi, lontano dalla fatica.":`Scegli ${hm.wt?"un peso":"una variante"} con cui arrivi a <b>RPE ${numFmt(hm.rpe)}</b>: alla fine di ogni serie ti restano circa ${numFmt(10-hm.rpe)} ripetizioni.`} ${x.t==="H"?"<b>È un giorno pesante:</b> per il massimale servono carichi alti, se puoi fallo in palestra.":"Va bene per i giorni di volume."} L'RPE di una sessione a casa non cambia i carichi delle settimane dopo.</div>`:""}
+            ${x.home?eqChip():""}${x.home==="home"?plLoadUI(x,hm):""}
+            ${hm?`<div class="pl-hnote">${hm.oly?"A casa lavora sulla velocità e sulla tecnica: movimenti esplosivi, lontano dalla fatica.":hm.rec?`Ripetizioni calcolate per arrivare a <b>RPE ${numFmt(hm.rpe)}</b> (ti restano circa ${numFmt(10-hm.rpe)} ripetizioni): se a fine serie ne avresti molte di più o di meno, aggiusta. Le corrispondenze tra manubri e bilanciere sono stime.`:`Scegli ${hm.wt?"un peso":"una variante"} con cui arrivi a <b>RPE ${numFmt(hm.rpe)}</b>: alla fine di ogni serie ti restano circa ${numFmt(10-hm.rpe)} ripetizioni.`} ${x.t==="H"?"<b>È un giorno pesante:</b> per il massimale servono carichi alti, se puoi fallo in palestra.":"Va bene per i giorni di volume."} L'RPE di una sessione a casa non cambia i carichi delle settimane dopo.</div>`:""}
             ${hm?"":`<label class="pl-awt"><input type="checkbox" ${x.after?"checked":""} onchange="plAfter('${x.key}')"><span>La faccio <b>dopo il WOD</b><small>Carico −${numFmt(x.cut*100)}%. L'RPE di oggi non cambia le settimane dopo. Se il WOD era leggero o non usava questi muscoli, puoi non spuntarlo.</small></span></label>
             ${x.after&&(x.t==="H"||LIFT_GROUP[x.l.name]==="oly")?`<div class="pl-warn">${LIFT_GROUP[x.l.name]==="oly"?"Clean e snatch sono esplosivi e risentono di più della fatica: se puoi, falli prima del WOD.":"Questo è un giorno pesante: se puoi, fallo prima del WOD."}</div>`:""}`}
             <span>Com'è andata? (previsto RPE ${numFmt(hm?hm.rpe:x.rpe)})</span><div class="pl-rg">${[6,7,8,9,10].map(r=>`<button style="background:${rpeColor(r)}" onclick="plRpe('${x.key}',${r})">${r}</button>`).join("")}</div></div>`:""}
