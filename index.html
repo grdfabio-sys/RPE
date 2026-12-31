@@ -976,6 +976,12 @@ body.offline .tb-title::after{content:" · offline";font-family:'IBM Plex Mono',
 .bn-row .bn-v{font-family:'IBM Plex Mono',monospace;font-size:14px;white-space:nowrap;}
 html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 ::-webkit-scrollbar{display:none;width:0;height:0;background:transparent;}
+.sk-pre{list-style:none;padding-left:0;} .sk-pre li,.sk-prog li{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:5px 0;-webkit-tap-highlight-color:transparent;}
+.sk-prog{list-style:none;padding-left:0;}
+.ck{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);margin-top:-1px;}
+.ck.on{background:var(--moss);border-color:var(--moss);color:#0f1a10;font-weight:700;font-size:13px;}
+.sk-prog li.done{text-decoration:none;} .sk-prog li.done span:last-child{text-decoration:line-through;}
+.sk-prog li.cur .ck{border-color:var(--brass);color:var(--brass);}
 </style>
 </head>
 <body>
@@ -1002,7 +1008,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-29.8";
+const APP_VER="2026-12-31.1";
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 let _lastTap=0; document.addEventListener("touchend",e=>{ const n=Date.now(); if(n-_lastTap<300&&!e.target.closest("input,textarea,select")) e.preventDefault(); _lastTap=n; },{passive:false});
@@ -2262,9 +2268,12 @@ function skillHow(b){
   const best=bBest(b), M=best.v, lvl=skillLevel(sk,M);
   const unit=sk.hold?"s":sk.dist?"m":"rip", f=v=>sk.hold?fmtT(v,1):numFmt(v);
   const lvHtml=`<div class="sk-lv">${SK_LV.map((t,i)=>`<span class="${i===lvl?"on":""}">${t}<small>${i===0?"0":i<4?`${f(sk.lv[i-1])}–${sk.hold?fmtT(sk.lv[i]-1,1):sk.lv[i]-1}`:`${f(sk.lv[3])}+`}</small></span>`).join("")}</div>`;
-  const pre=sk.pre.map(([t,bn,min])=>{ if(!bn) return `<li class="pq">${t}</li>`; const v=bLatest(bn); const ok=v&&v.v>=min;
-    return `<li class="pq ${v?(ok?"ok":"no"):""}">${t}${v?` <small>(il tuo: ${SKILL[bn]&&SKILL[bn].hold?fmtT(v.v,1):SKILL[bn]&&SKILL[bn].dist?numFmt(v.v)+" m":v.v+" rip"})</small>`:""}</li>`; }).join("");
-  const step=Math.min(sk.prog.length-1, lvl===0?0:lvl<=2?Math.max(0,sk.prog.length-2):sk.prog.length-1);
+  const ck=skChk(b.name), nm=esc(b.name).replace(/'/g,"\\'");
+  const pre=sk.pre.map(([t,bn,min],i)=>{ const v=bn?bLatest(bn):null; const auto=!!(v&&v.v>=min); const man=!!ck.pre[i]; const ok=auto||man;
+    const mine=v?` <small>(il tuo: ${SKILL[bn]&&SKILL[bn].hold?fmtT(v.v,1):SKILL[bn]&&SKILL[bn].dist?numFmt(v.v)+" m":v.v+" rip"})</small>`:"";
+    return `<li class="pq ${ok?"ok":v?"no":""}" onclick="skTogPre('${nm}',${i})"><span class="ck${ok?" on":""}">${ok?"✓":""}</span><span>${t}${mine}</span></li>`; }).join("");
+  let step=Math.min(sk.prog.length-1, lvl===0?0:lvl<=2?Math.max(0,sk.prog.length-2):sk.prog.length-1);
+  if(typeof ck.done==="number") step=Math.min(sk.prog.length, ck.done+1);
   let train;
   if(sk.hold&&M>=1){ const a=Math.max(10,Math.round(M*0.6)); train=`<li><b>3 volte a settimana: 5 tenute da ${fmtT(a,1)}</b>, recupero 1 min.</li><li>Una volta a settimana: 1 tenuta al massimo.</li>`; }
   else if(sk.dist){ const a=Math.max(2,Math.round(M*0.5)); train=`<li><b>3 volte a settimana · EMOM 8-10 min: ${a} m</b> a ogni minuto, puliti.</li><li>A fine seduta: 3 tentativi lunghi, recupero 2 min.</li><li>Se cadi spesso, aggiungi tenute al muro e spostamenti del peso da una mano all'altra.</li>`; }
@@ -2279,7 +2288,8 @@ function skillHow(b){
   return `<div class="imp">
     <div class="lbl">Il tuo livello <span class="lbl-sub">— record ${f(M)} ${sk.hold?"":unit}</span></div>${lvHtml}
     <div class="lbl">Prerequisiti</div><ul class="imp-l sk-pre">${pre}</ul>
-    <div class="lbl">Progressione</div><ol class="sk-prog">${sk.prog.map((t,i)=>`<li class="${i===step?"cur":i<step?"done":""}">${t}${i===step?` <em>sei qui</em>`:""}</li>`).join("")}</ol>
+    <div class="lbl">Progressione</div><ol class="sk-prog">${sk.prog.map((t,i)=>`<li class="${i===step?"cur":i<step?"done":""}" onclick="skTogStep('${nm}',${i},${step})"><span class="ck${i<step?" on":""}">${i<step?"✓":i+1}</span><span>${t}${i===step?` <em>sei qui</em>`:""}</span></li>`).join("")}</ol>
+    <div class="f-hint" style="margin-top:4px;">Tocca un prerequisito o un passo per spuntarlo quando lo sai fare.${step>=sk.prog.length?" <b>Progressione completata!</b>":""}</div>
     <div class="lbl">Come allenarlo · 4-6 settimane</div><ul class="imp-l">${train}</ul>
     <div class="f-hint">Fallo a inizio seduta, a fresco, 2-3 volte a settimana. Ritesta tra 4-6 settimane: obiettivo indicativo <b>${goal}${sk.hold?"":" "+unit}</b>.</div>
     <div class="lbl">Tecnica</div><ul class="imp-l">${sk.tech.map(t=>`<li>${t}</li>`).join("")}</ul>
@@ -2332,7 +2342,12 @@ function wodHow(b){
     <div class="f-hint">Ritesta ogni 2-3 mesi, alle stesse condizioni (stesso peso, stessi standard), per confrontare bene i tempi.</div>
   </div>`;
 }
-function skillGuide(name){
+let skSheet=null;
+function skChk(n){ const a=pGet("skChk",{})[n]||{}; if(!a.pre) a.pre=[]; return a; }
+function skSave(n,a){ const all=pGet("skChk",{}); all[n]=a; pSet("skChk",all); if(skSheet===n&&document.getElementById("sheetBg").classList.contains("open")) skillGuide(n); else renderMaxView(); }
+function skTogPre(n,i){ const a=skChk(n); a.pre[i]=!a.pre[i]; skSave(n,a); }
+function skTogStep(n,i,cur){ const a=skChk(n); a.done = i<cur ? i-1 : i; if(a.done<0) a.done=-1; skSave(n,a); }
+function skillGuide(name){ skSheet=name;
   const b=getBench().find(x=>x.name===name&&x.entries.length)||{name, kind:SKILL[name].hold?"hold":SKILL[name].dist?"dist":"reps", entries:[{v:0,t:0,rx:true,date:""}]};
   openSheet(`<h3>${esc(name)}</h3>${skillHow(b)}<div class="sheet-act"><button class="btn ghost" onclick="closeSheet()">Chiudi</button></div>`);
 }
