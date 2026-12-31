@@ -1000,6 +1000,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 .pl-rec b{font-size:12.5px;color:var(--chalk);display:block;} .pl-rec small{font-size:11px;color:var(--chalk-dim);margin:0!important;display:block!important;} .pl-rec>span{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);text-align:right;white-space:nowrap;margin:0!important;display:inline!important;}
 .pl-rec.on{border-color:var(--brass);background:rgba(201,162,75,.1);} .pl-rec.on>span{color:var(--brass);}
 .pl-rpe .eq-chip{font-family:Inter,sans-serif!important;font-size:12.5px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important;color:var(--chalk)!important;background:var(--panel-alt)!important;border:1px dashed var(--line)!important;padding:9px 12px!important;line-height:1.35;}
+.link-eq{display:block;width:100%;margin:4px 0 14px;background:none;border:0;color:var(--chalk-dim);font-size:12px;text-align:center;cursor:pointer;padding:8px;}
 </style>
 </head>
 <body>
@@ -1026,7 +1027,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-31.6";
+const APP_VER="2026-12-31.7";
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 let _lastTap=0; document.addEventListener("touchend",e=>{ const n=Date.now(); if(n-_lastTap<300&&!e.target.closest("input,textarea,select")) e.preventDefault(); _lastTap=n; },{passive:false});
@@ -2074,7 +2075,7 @@ function renderPlanView(){
             ${hm?`<div class="pl-kg pl-kgh">casa</div>`:`<div class="pl-kg">${numFmt(x.kg)}<small> kg</small></div>`}<span class="pl-chk">${lg?"✓":""}</span></button>
           ${lg?`<div class="pl-res">Fatto${lg.home?" a casa":""}${lg.after?" dopo il WOD":""} · RPE ${numFmt(lg.rpe)}</div>`:planRpeOpen===x.key?`<div class="pl-rpe">
             <span>Dove la fai?</span><div class="segm mini pl-where2"><button class="${x.home?"":"on"}" onclick="plHome('${x.key}',null)">🏋️ Palestra</button><button class="${x.home?"on":""}" onclick="plHome('${x.key}','home')">🏠 A casa</button></div>
-            ${x.home?eqChip():""}${x.home==="home"?plLoadUI(x,hm):""}
+            ${x.home&&!eqSet()?eqChip():""}${x.home==="home"?plLoadUI(x,hm):""}
             ${hm?`<div class="pl-hnote">${hm.oly?"A casa lavora sulla velocità e sulla tecnica: movimenti esplosivi, lontano dalla fatica.":hm.rec?`Ripetizioni calcolate per arrivare a <b>RPE ${numFmt(hm.rpe)}</b> (ti restano circa ${numFmt(10-hm.rpe)} ripetizioni): se a fine serie ne avresti molte di più o di meno, aggiusta. Le corrispondenze tra manubri e bilanciere sono stime.`:`Scegli ${hm.wt?"un peso":"una variante"} con cui arrivi a <b>RPE ${numFmt(hm.rpe)}</b>: alla fine di ogni serie ti restano circa ${numFmt(10-hm.rpe)} ripetizioni.`} ${x.t==="H"?"<b>È un giorno pesante:</b> per il massimale servono carichi alti, se puoi fallo in palestra.":"Va bene per i giorni di volume."} L'RPE di una sessione a casa non cambia i carichi delle settimane dopo.</div>`:""}
             ${hm?"":`<label class="pl-awt"><input type="checkbox" ${x.after?"checked":""} onchange="plAfter('${x.key}')"><span>La faccio <b>dopo il WOD</b><small>Carico −${numFmt(x.cut*100)}%. L'RPE di oggi non cambia le settimane dopo. Se il WOD era leggero o non usava questi muscoli, puoi non spuntarlo.</small></span></label>
             ${x.after&&(x.t==="H"||LIFT_GROUP[x.l.name]==="oly")?`<div class="pl-warn">${LIFT_GROUP[x.l.name]==="oly"?"Clean e snatch sono esplosivi e risentono di più della fatica: se puoi, falli prima del WOD.":"Questo è un giorno pesante: se puoi, fallo prima del WOD."}</div>`:""}`}
@@ -2083,7 +2084,8 @@ function renderPlanView(){
     </div>`;
   }).join("");
   h+=`<div class="foot-note" style="margin:4px 2px 12px;">Tocca un esercizio per segnarlo come fatto e scrivere l'RPE: i carichi delle settimane dopo si adattano. Se lo fai dopo il WOD, spunta l'opzione: il peso scende del 7,5% (5% per le spinte). Se sei a casa, scegli "Pesi" (manubri o KB) o "Corpo libero": ti do la variante dell'esercizio. Riscaldati con 2-3 serie in salita prima della prima serie.</div>
-    <div class="mx-act"><button class="btn ghost" onclick="plEditOpen()">Modifica piano</button><button class="btn ghost" onclick="plDelete()">Elimina piano</button></div>`;
+    <div class="mx-act"><button class="btn ghost" onclick="plEditOpen()">Modifica piano</button><button class="btn ghost" onclick="plDelete()">Elimina piano</button></div>
+    <button class="link-eq" onclick="eqOpen()">🏠 Attrezzatura di casa: ${esc(eqSet()?eqTxt():"non impostata")} ›</button>`;
   return h;
 }
 
@@ -2500,12 +2502,13 @@ function skillHow(b){
     <div class="lbl">Il tuo livello <span class="lbl-sub">— record ${f(M)} ${sk.hold?"":unit}</span></div>${lvHtml}
     <div class="lbl">Prerequisiti</div><ul class="imp-l sk-pre">${pre}</ul>
     ${hm?`<div class="segm mini sk-place"><button class="${home?"":"on"}" onclick="setSkPlace('gym','${nm}')">🏋️ In palestra</button><button class="${home?"on":""}" onclick="setSkPlace('home','${nm}')">🏠 A casa</button></div>`:""}
-    ${home?`${eqChip(b.name)}<div class="sk-need"><b>Ti serve:</b> ${skNeed(hm.need,eq)}${skHas(hm.need,eq)}${hm.note?`<br><span>${hm.note}</span>`:""}</div>`:""}
+    ${home?`${eqSet()?"":eqChip(b.name)}<div class="sk-need"><b>Ti serve:</b> ${skNeed(hm.need,eq)}${skHas(hm.need,eq)}${hm.note?`<br><span>${hm.note}</span>`:""}</div>`:""}
     <div class="lbl">Progressione${home?" a casa":""}</div><ol class="sk-prog">${prog.map((t,i)=>`<li class="${i===step?"cur":i<step?"done":""}" onclick="skTogStep('${sNm}',${i},${step})"><span class="ck${i<step?" on":""}">${i<step?"✓":i+1}</span><span>${t}${i===step?` <em>sei qui</em>`:""}</span></li>`).join("")}</ol>
     <div class="f-hint" style="margin-top:4px;">Tocca un prerequisito o un passo per spuntarlo quando lo sai fare.${step>=prog.length?" <b>Progressione completata!</b>":""}</div>
     <div class="lbl">Come allenarlo · 4-6 settimane</div><ul class="imp-l">${train}${home?`<li>A casa usa il passo della progressione su cui sei: le stesse serie e ripetizioni valgono anche lì.</li>`:""}${skVest(b.name,sk,M,eq)}</ul>
     <div class="f-hint">Fallo a inizio seduta, a fresco, 2-3 volte a settimana. Ritesta tra 4-6 settimane: obiettivo indicativo <b>${goal}${sk.hold?"":" "+unit}</b>.</div>
     <div class="lbl">Tecnica</div><ul class="imp-l">${sk.tech.map(t=>`<li>${t}</li>`).join("")}</ul>
+    ${home&&eqSet()?`<button class="link-eq" onclick="eqOpen('${nm}')">🏠 Attrezzatura di casa: ${esc(eqTxt())} ›</button>`:""}
     <div class="foot-note">Livelli e prerequisiti sono indicazioni pratiche degli allenatori: le fonti non danno numeri identici.</div>
   </div>`;
 }
@@ -2892,6 +2895,7 @@ function openProfiles(){
       ${profiles.list.length>1?`<button class="pf-ic" aria-label="Elimina" onclick="deleteProfile('${x.id}')">✕</button>`:""}
     </div>`).join("")}</div>
     <button class="btn wide" onclick="addProfile()">＋ Nuovo profilo</button>
+    <div class="lbl">Attrezzatura di casa</div><button class="btn ghost wide" onclick="eqOpen()">🏠 ${esc(eqSet()?eqTxt():"Imposta cosa hai a casa")}</button>
     <div class="lbl">Backup</div>
     <p class="sheet-p">I dati sono salvati solo su questo telefono. Salva una copia (su iPhone scegli <b>Salva su File</b> o mandala a te stesso): se cambi telefono o cancelli l'app, la ripristini da qui. Ultima copia: <b>${bkAgo()}</b>.</p>
     <button class="btn wide" onclick="backupAll()">Salva copia di tutti i profili</button>
