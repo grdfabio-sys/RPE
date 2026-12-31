@@ -982,6 +982,8 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 .ck.on{background:var(--moss);border-color:var(--moss);color:#0f1a10;font-weight:700;font-size:13px;}
 .sk-prog li.done{text-decoration:none;} .sk-prog li.done span:last-child{text-decoration:line-through;}
 .sk-prog li.cur .ck{border-color:var(--brass);color:var(--brass);}
+.sk-place{margin:14px 0 4px;} .sk-place button{padding:8px 6px;font-size:12px;}
+.sk-need{background:var(--panel-alt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;color:var(--chalk);margin-top:8px;} .sk-need span{color:var(--chalk-dim);font-size:12px;}
 </style>
 </head>
 <body>
@@ -1008,7 +1010,7 @@ html,body,*{scrollbar-width:none;-ms-overflow-style:none;}
 /* ============== AGGIORNAMENTI E OFFLINE ==============
    APP_VER va cambiato a ogni pubblicazione: l'app confronta il suo numero con quello online
    e, se è diverso, mostra "Nuova versione disponibile". */
-const APP_VER="2026-12-31.1";
+const APP_VER="2026-12-31.2";
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener("touchmove",e=>{ if(e.touches&&e.touches.length>1) e.preventDefault(); },{passive:false});
 let _lastTap=0; document.addEventListener("touchend",e=>{ const n=Date.now(); if(n-_lastTap<300&&!e.target.closest("input,textarea,select")) e.preventDefault(); _lastTap=n; },{passive:false});
@@ -2263,6 +2265,55 @@ function bLatest(name){ const b=getBench().find(x=>x.name===name); if(!b||!b.ent
 function skillLevel(sk,v){ let i=0; sk.lv.forEach((t,k)=>{ if(v>=t) i=k+1; }); return i; }
 function rxSex(){ return pGet("rxSex","M"); }
 function setRxSex(x){ pSet("rxSex",x); renderMaxView(); }
+
+/* Varianti per allenarsi a casa: attrezzatura minima e progressione alternativa */
+const H_BAR="Sbarra da porta (o una sbarra al parco)", H_RING="Anelli da appendere a una sbarra, a una trave o a un ramo robusto";
+const H_DOOR="Le sbarre da porta a pressione non reggono il kipping: a casa allena le versioni strette.";
+const SK_HOME={
+ "Max Pull-Up":{need:H_BAR, alt:["Rematore sotto un tavolo robusto: corpo dritto, petto al bordo","Negative alla sbarra: sali da una sedia, scendi in 3-5 s","Trazioni strette con i piedi su una sedia per aiutarti","Trazioni strette complete, serie da 3-5"], note:H_DOOR},
+ "Max Strict Pull-Up":{need:H_BAR+" e un tavolo robusto", alt:["Rematore sotto il tavolo, piedi sempre più avanti","Tenuta in alto: sali da una sedia e resta con il mento sopra la sbarra 5-10 s","Negative: scendi in 3-5 s (3-5 per serie)","Trazioni con i piedi su una sedia, spingendo sempre meno","Trazioni complete"]},
+ "Max Chest-to-Bar":{need:H_BAR, alt:["Trazioni strette alte (mento ben sopra)","Negative partendo con il petto alla sbarra","Chest-to-bar stretti"], note:H_DOOR},
+ "Max Toes-to-Bar":{need:"Tappetino; per gli ultimi passi una sbarra", alt:["Hollow rock a terra","Tuck-up e V-up","Leg raise da sdraiato, gambe tese","Knee raise appeso alla sbarra, poi gambe tese"], note:H_DOOR},
+ "Max Double Under":{need:"Corda per saltare e un soffitto alto (o fuori casa)", alt:["Salti sul posto ritmici senza corda, solo polsi e piedi","Single under per 1-2 minuti di fila","Salti più alti battendo le mani due volte sulle cosce (simula il doppio)","1 doppio ogni 3-4 singoli, poi doppi consecutivi"]},
+ "Max HSPU":{need:"Un muro libero, un cuscino o un tappetino piegato", alt:["Pike push-up a terra","Pike push-up con i piedi sul divano o su una sedia","Negative al muro con il cuscino sotto la testa","HSPU al muro con il cuscino, poi senza"]},
+ "Max Strict HSPU":{need:"Un muro libero e un cuscino", alt:["Pike push-up con i piedi sulla sedia, lenti","Negative al muro in 3-5 s","Stretti con il cuscino sotto la testa","Stretti completi"]},
+ "Max Ring Muscle-Up":{need:H_RING, alt:["Rematore profondo sotto il tavolo (petto fino al bordo)","Dip profondi tra due sedie","Transizione con gli anelli bassi e i piedi a terra","Muscle-up con i piedi che aiutano su una sedia"]},
+ "Max Bar Muscle-Up":{need:"Una sbarra alta e fissa (parco, garage): la sbarra da porta non va bene", alt:["Trazioni esplosive (petto alla sbarra)","Dip tra due sedie o all'angolo del piano cucina","Transizione su una sbarra bassa del parco con i piedi a terra"]},
+ "Max Push-Up":{need:"Niente; un tavolo o il divano per le versioni facili", alt:["Push-up con le mani sul tavolo","Push-up con le mani sul divano o su una sedia","Push-up completi a terra","Push-up con i piedi sulla sedia (più difficili)"]},
+ "Handstand Hold":{need:"Un muro libero e un tappetino", alt:["Pike hold con i piedi sul divano","Wall walk fino a metà, tenuta","Tenuta al muro (schiena o petto verso il muro)","Tenute lunghe al muro"]},
+ "Max Ring Dip":{need:"Due sedie robuste (o anelli)", alt:["Dip con le mani sul bordo della sedia e piedi a terra","Dip tra due sedie con le gambe piegate","Negative tra due sedie in 3-5 s","Dip completi tra due sedie, poi agli anelli se li hai"]},
+ "Max Bar Dip":{need:"Due sedie robuste schiena contro schiena o l'angolo del piano cucina", alt:["Dip sulla sedia con i piedi a terra","Tenuta in appoggio tra due sedie","Negative in 3-5 s","Dip completi"]},
+ "Max Strict Toes-to-Bar":{need:"Tappetino e sbarra da porta", alt:["Leg raise da sdraiato lenti","Knee raise appeso, fermo","Leg raise appeso fino a 90°","Strict toes-to-bar"]},
+ "Max Knees-to-Elbows":{need:"Tappetino; sbarra da porta per l'ultimo passo", alt:["Tuck-up a terra","V-up","Knee raise appeso alla sbarra","Knees-to-elbows stretti"]},
+ "Max Pistol":{need:"Una sedia o il letto, uno stipite della porta", alt:["Pistol fino a sederti sulla sedia o sul letto","Pistol tenendoti allo stipite della porta","Pistol con una bottiglia o uno zaino tenuto davanti","Pistol liberi"]},
+ "Max Rope Climb":{need:H_BAR+" e un asciugamano robusto", alt:["Rematore sotto il tavolo tenendo un asciugamano","Trazioni con l'asciugamano appeso alla sbarra (presa da fune)","Negative con l'asciugamano","Alla fune vera: allena il bloccaggio dei piedi quando sei in palestra"]},
+ "Max Legless Rope Climb":{need:H_BAR+" e un asciugamano", alt:["Trazioni con l'asciugamano, gambe a L","Trazioni con una mano sulla sbarra e una sull'asciugamano, alternando","Tenute in alto con l'asciugamano"]},
+ "Max Wall Walk":{need:"Un muro libero e un tappetino", alt:["Plank e plank con i piedi al muro","Wall walk a metà","Wall walk completi","Serie"]},
+ "Handstand Walk":{need:"Un muro, spazio libero (meglio giardino o prato)", alt:["Spostamenti del peso al muro","Shoulder taps al muro","Tenute libere vicino al divano (per cadere morbido)","Passi liberi su prato"]},
+ "L-Sit":{need:"Due sedie robuste o due pile di libri grossi", alt:["Tuck sit sulle mani a terra o sui libri","Una gamba tesa alla volta","L-sit tra due sedie","L-sit sempre più lungo"]},
+ "Hollow Hold":{need:"Tappetino", alt:["Hollow con le ginocchia piegate","Braccia lungo i fianchi","Hollow completo","Hollow rock"]},
+ "Chest-to-Wall Hold":{need:"Un muro libero e un tappetino", alt:["Pike hold con i piedi sul divano","Wall walk con le mani lontane dal muro","Mani sempre più vicine al muro","Tenute da 60 s"]},
+ "Freestanding Handstand Hold":{need:"Prato o spazio libero, un tappetino", alt:["Al muro staccando un piede alla volta","Kick-up vicino al divano","Uscita a capovolta su prato o tappeto morbido","Tenute libere"]},
+ "Max Chest-to-Wall HSPU":{need:"Un muro libero e un cuscino", alt:["Pike push-up con i piedi sul divano","Negative fronte al muro","Con il cuscino sotto la testa","Completi"]},
+ "Max Wall-Facing Shoulder Taps":{need:"Un muro libero", alt:["Shoulder taps in plank","Shoulder taps con i piedi sul divano","Spostamenti del peso al muro","Tocchi completi"]},
+ "Max Deficit HSPU":{need:"Un muro e due rialzi stabili (pile di libri grossi su un tappetino)", alt:["HSPU dal pavimento","Deficit basso (un libro)","Deficit più alto"]},
+ "Max Parallette HSPU":{need:"Parallette (si trovano economiche) e un muro", alt:["Pike push-up con le mani sulle parallette","Pike push-up con i piedi sul divano e le mani sulle parallette","Negative al muro sulle parallette"]},
+ "Max Freestanding HSPU":{need:"Prato o tappeto morbido", alt:["HSPU stretti al muro","Negative in verticale libera vicino al divano","Mezzi HSPU liberi"]},
+ "Max Pike Push-Up":{need:"Niente; divano o sedia per i piedi", alt:["Pike push-up a terra","Piedi su un gradino","Piedi sul divano o sulla sedia"]},
+ "Max Ring Push-Up":{need:"Anelli o due asciugamani su pavimento liscio", alt:["Push-up con le mani su due sedie","Push-up con le mani su due asciugamani (scivolano: più instabili)","Ring push-up se hai gli anelli"]},
+ "Max Butterfly Pull-Up":{need:"Una sbarra fissa e robusta: non quella da porta", alt:["Trazioni strette a casa per costruire la forza","Hollow e arch hold a terra","Butterfly solo su sbarra fissa (parco o palestra)"]},
+ "Max Strict Chest-to-Bar":{need:H_BAR, alt:["Trazioni alte","Negative con il petto alla sbarra","Strict chest-to-bar"]},
+ "Max Strict Ring Muscle-Up":{need:H_RING, alt:["Rematore profondo con false grip sul tavolo","Dip profondi tra due sedie","Transizione con gli anelli bassi","Strict muscle-up"]},
+ "Max Strict Bar Muscle-Up":{need:"Una sbarra alta e fissa (parco)", alt:["Trazioni alte fino alla pancia","Dip tra due sedie","Transizione su sbarra bassa del parco"]},
+ "Max Pegboard":{need:H_BAR+" e un asciugamano", alt:["Trazioni con l'asciugamano","Trazioni con una mano più alta dell'altra","Tenute a un braccio con l'altro che aiuta"]},
+ "Max GHD Sit-Up":{need:"Divano o un amico che ti tiene i piedi, fitball se ce l'hai", alt:["Sit-up con i piedi bloccati sotto il divano","Sit-up sulla fitball, scendendo oltre il parallelo","Hollow rock"]},
+ "Dead Hang":{need:H_BAR, alt:["Appeso con i piedi su una sedia","Appeso completo","Appeso a una mano alternato"]},
+ "Ring Support Hold":{need:"Due sedie robuste o anelli", alt:["Tenuta tra due sedie con i piedi a terra","Tenuta tra due sedie","Tenuta agli anelli se li hai"]},
+ "Max Crossover Double Under":{need:"Corda per saltare, soffitto alto o fuori casa", alt:["Crossover con i singoli","Doppio + crossover","Crossover doppi"]},
+ "Max Triple Under":{need:"Corda leggera, soffitto alto o fuori casa", alt:["Double under alti","1 triplo ogni 3-4 doppi","Tripli consecutivi"]}
+};
+function skPlace(){ return pGet("skPlace","gym"); }
+function setSkPlace(x,n){ pSet("skPlace",x); if(skSheet===n&&document.getElementById("sheetBg").classList.contains("open")) skillGuide(n); else renderMaxView(); }
 function skillHow(b){
   const sk=SKILL[b.name]; if(!sk) return "";
   const best=bBest(b), M=best.v, lvl=skillLevel(sk,M);
@@ -2272,8 +2323,9 @@ function skillHow(b){
   const pre=sk.pre.map(([t,bn,min],i)=>{ const v=bn?bLatest(bn):null; const auto=!!(v&&v.v>=min); const man=!!ck.pre[i]; const ok=auto||man;
     const mine=v?` <small>(il tuo: ${SKILL[bn]&&SKILL[bn].hold?fmtT(v.v,1):SKILL[bn]&&SKILL[bn].dist?numFmt(v.v)+" m":v.v+" rip"})</small>`:"";
     return `<li class="pq ${ok?"ok":v?"no":""}" onclick="skTogPre('${nm}',${i})"><span class="ck${ok?" on":""}">${ok?"✓":""}</span><span>${t}${mine}</span></li>`; }).join("");
-  let step=Math.min(sk.prog.length-1, lvl===0?0:lvl<=2?Math.max(0,sk.prog.length-2):sk.prog.length-1);
-  if(typeof ck.done==="number") step=Math.min(sk.prog.length, ck.done+1);
+  const hm=SK_HOME[b.name], home=skPlace()==="home"&&!!hm, prog=home?hm.alt:sk.prog, sKey=home?b.name+"|casa":b.name, sk2=home?skChk(sKey):ck, sNm=esc(sKey).replace(/'/g,"\\'");
+  let step=Math.min(prog.length-1, lvl===0?0:lvl<=2?Math.max(0,prog.length-2):prog.length-1);
+  if(typeof sk2.done==="number") step=Math.min(prog.length, sk2.done+1);
   let train;
   if(sk.hold&&M>=1){ const a=Math.max(10,Math.round(M*0.6)); train=`<li><b>3 volte a settimana: 5 tenute da ${fmtT(a,1)}</b>, recupero 1 min.</li><li>Una volta a settimana: 1 tenuta al massimo.</li>`; }
   else if(sk.dist){ const a=Math.max(2,Math.round(M*0.5)); train=`<li><b>3 volte a settimana · EMOM 8-10 min: ${a} m</b> a ogni minuto, puliti.</li><li>A fine seduta: 3 tentativi lunghi, recupero 2 min.</li><li>Se cadi spesso, aggiungi tenute al muro e spostamenti del peso da una mano all'altra.</li>`; }
@@ -2288,9 +2340,11 @@ function skillHow(b){
   return `<div class="imp">
     <div class="lbl">Il tuo livello <span class="lbl-sub">— record ${f(M)} ${sk.hold?"":unit}</span></div>${lvHtml}
     <div class="lbl">Prerequisiti</div><ul class="imp-l sk-pre">${pre}</ul>
-    <div class="lbl">Progressione</div><ol class="sk-prog">${sk.prog.map((t,i)=>`<li class="${i===step?"cur":i<step?"done":""}" onclick="skTogStep('${nm}',${i},${step})"><span class="ck${i<step?" on":""}">${i<step?"✓":i+1}</span><span>${t}${i===step?` <em>sei qui</em>`:""}</span></li>`).join("")}</ol>
-    <div class="f-hint" style="margin-top:4px;">Tocca un prerequisito o un passo per spuntarlo quando lo sai fare.${step>=sk.prog.length?" <b>Progressione completata!</b>":""}</div>
-    <div class="lbl">Come allenarlo · 4-6 settimane</div><ul class="imp-l">${train}</ul>
+    ${hm?`<div class="segm mini sk-place"><button class="${home?"":"on"}" onclick="setSkPlace('gym','${nm}')">🏋️ In palestra</button><button class="${home?"on":""}" onclick="setSkPlace('home','${nm}')">🏠 A casa</button></div>`:""}
+    ${home?`<div class="sk-need"><b>Ti serve:</b> ${hm.need}${hm.note?`<br><span>${hm.note}</span>`:""}</div>`:""}
+    <div class="lbl">Progressione${home?" a casa":""}</div><ol class="sk-prog">${prog.map((t,i)=>`<li class="${i===step?"cur":i<step?"done":""}" onclick="skTogStep('${sNm}',${i},${step})"><span class="ck${i<step?" on":""}">${i<step?"✓":i+1}</span><span>${t}${i===step?` <em>sei qui</em>`:""}</span></li>`).join("")}</ol>
+    <div class="f-hint" style="margin-top:4px;">Tocca un prerequisito o un passo per spuntarlo quando lo sai fare.${step>=prog.length?" <b>Progressione completata!</b>":""}</div>
+    <div class="lbl">Come allenarlo · 4-6 settimane</div><ul class="imp-l">${train}${home?`<li>A casa usa il passo della progressione su cui sei: le stesse serie e ripetizioni valgono anche lì.</li>`:""}</ul>
     <div class="f-hint">Fallo a inizio seduta, a fresco, 2-3 volte a settimana. Ritesta tra 4-6 settimane: obiettivo indicativo <b>${goal}${sk.hold?"":" "+unit}</b>.</div>
     <div class="lbl">Tecnica</div><ul class="imp-l">${sk.tech.map(t=>`<li>${t}</li>`).join("")}</ul>
     <div class="foot-note">Livelli e prerequisiti sono indicazioni pratiche degli allenatori: le fonti non danno numeri identici.</div>
@@ -2344,7 +2398,7 @@ function wodHow(b){
 }
 let skSheet=null;
 function skChk(n){ const a=pGet("skChk",{})[n]||{}; if(!a.pre) a.pre=[]; return a; }
-function skSave(n,a){ const all=pGet("skChk",{}); all[n]=a; pSet("skChk",all); if(skSheet===n&&document.getElementById("sheetBg").classList.contains("open")) skillGuide(n); else renderMaxView(); }
+function skSave(n,a){ const all=pGet("skChk",{}); all[n]=a; pSet("skChk",all); const base=n.split("|")[0]; if(skSheet===base&&document.getElementById("sheetBg").classList.contains("open")) skillGuide(base); else renderMaxView(); }
 function skTogPre(n,i){ const a=skChk(n); a.pre[i]=!a.pre[i]; skSave(n,a); }
 function skTogStep(n,i,cur){ const a=skChk(n); a.done = i<cur ? i-1 : i; if(a.done<0) a.done=-1; skSave(n,a); }
 function skillGuide(name){ skSheet=name;
